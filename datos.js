@@ -183,7 +183,7 @@ window.AULA_MATERIAS = [
   {
     "id": "fisica-quimica-1eso",
     "title": "Física y Química",
-    "grade": "1.º ESO",
+    "grade": "2.º ESO",
     "glyph": "⚗",
     "tone": "fyq",
     "desc": "Observa, experimenta y descubre la materia",
