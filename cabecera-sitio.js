@@ -21,7 +21,8 @@
    ['FactorLab','recursos/fisica-quimica-2eso/conversiones-compuestas/index.html']
   ]],
   ['Matemáticas','laboratorios/matematicas.html',[
-   ['Bingo Matemático','bingo-matematico.html']
+   ['Bingo Matemático','bingo-matematico.html'],
+   ['Carrera de Cerebros','https://classroom-impostor.onrender.com/carrera.html']
   ]],
   ['Química','laboratorios/quimica.html',[
    ['Tabla periódica interactiva','recursos/tabla-periodica/index.html']
