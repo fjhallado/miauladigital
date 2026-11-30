@@ -27,8 +27,7 @@
 #views-backup-form label {display: flex; align-items: center; gap: 9px; font-size: .89rem}
 #views-backup-form input {accent-color: #82cfff}
 #views-backup-form .views-backup-actions {justify-content: flex-end}
-body[data-ficha-mode] .views-backup {max-width: 1200px; margin-inline: auto}
+.workspace > .views-backup {grid-column: 1 / -1; margin: 12px 0 0}
 @media (max-width: 620px) {
  .views-backup {grid-template-columns: minmax(0, 1fr)}
- body[data-ficha-mode] .views-backup {margin-inline: 10px}
 }

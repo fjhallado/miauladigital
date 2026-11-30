@@ -33,7 +33,7 @@ body[data-ficha-mode="exam"] .practice-source{display:none}
 .multi-ramp{display:inline-flex;gap:7px;align-items:center;border:1px solid #79a9d8;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:750;color:#fff;background:#19426d}.multi-ramp input{accent-color:#60c0ff;width:16px;height:16px}</style><style id="access-ficha-style">
 .ficha-access{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:5px 0 12px;padding:10px;background:#1e436b;border:1px solid #648eb9;border-radius:9px;color:#fff;font-size:12px}
 .ficha-access label{font-weight:750}.ficha-access select{padding:7px 9px;border-radius:7px;background:#102e54;color:#fff;border:1px solid #8abbeb}.ficha-access span{font-size:11px;color:#e1edf9}.ficha-access .legend-v{display:inline-flex;gap:4px;align-items:center}.ficha-swatch{display:inline-block;width:21px;height:21px;border:1px solid #152b41;background-color:#fff;border-radius:3px}.ficha-diag{background-image:repeating-linear-gradient(125deg,transparent 0px,transparent 5px,#3a5166 5px,#3a5166 6.5px)}.ficha-cross{background-image:repeating-linear-gradient(45deg,transparent 0 6px,#3a5166 6px,#3a5166 7.5px),repeating-linear-gradient(-45deg,transparent 0 6px,#3a5166 6px,#3a5166 7.5px)}.ficha-dots{background-image:radial-gradient(#3a5166 1.6px,transparent 2px);background-size:9px 9px}
-</style><link rel="stylesheet" href="recorrido-vistas.css?v=1.4.136"><link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"><link rel="stylesheet" href="copia-vistas.css?v=1.4.164"></head><body><script src="../../../cabecera-sitio.js?v=1.4.159"></script>
+</style><link rel="stylesheet" href="recorrido-vistas.css?v=1.4.136"><link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"><link rel="stylesheet" href="copia-vistas.css?v=1.4.165"></head><body><script src="../../../cabecera-sitio.js?v=1.4.159"></script>
 <nav class="site" aria-label="Laboratorio de vistas"><strong>Mi Aula Digital · Laboratorio de vistas</strong><a href="index.html">← Todas las actividades</a></nav>
 <section class="intro">
 <nav class="ficha-steps" aria-label="Actividades de la ficha">
@@ -45,6 +45,28 @@ body[data-ficha-mode="exam"] .practice-source{display:none}
 </nav>
 <h1 id="fichaTitle">02 · Proyectar · Dibujar las vistas</h1><p id="fichaDescription">Identifica las caras de la figura y dibuja su alzado, perfil izquierdo y planta. Las marcas y los trazos se guardan en este navegador.</p>
 <div class="tabs"><button id="prev">← Anterior</button><button id="next">Siguiente →</button><button id="toggleGallery">▦ Ir al catálogo de figuras</button><span class="project-only ficha-export"><button id="download">⇩ Descargar mi plano (PDF)</button><label class="logo-control" for="logoFile">⇧ Cargar logo</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hidden"><label class="logo-choice"><input type="checkbox" id="logoEnabled" checked> Incluir logo</label><small id="logoStatus" class="muted"></small></span></div></section>
+<section class="intro panel" id="viewExamPanel" hidden aria-label="Convocatoria y entrega del examen">
+ <p id="viewExamStatus" role="status">Consultando el horario…</p>
+ <p class="exam-navigation-warning" id="viewExamWarning">Si cambias de pestaña o sales de la página, el examen finalizará y se intentará descargar el trabajo guardado. Entrega el examen antes de ir a Teams.</p>
+ <form id="viewExamStart" class="ficha-exam-form" hidden>
+  <label>Nombre y apellidos<input name="name" maxlength="80" required autocomplete="name"></label>
+  <label>Curso<input name="course" maxlength="40" required></label>
+  <label>Grupo<input name="group" maxlength="20" required></label>
+  <button type="submit">Comenzar examen</button>
+ </form>
+ <p id="viewExamClock" hidden></p>
+ <div class="view-exam-bar">
+  <nav id="viewExamSheets" aria-label="Láminas del examen" hidden></nav>
+  <div class="view-exam-actions">
+   <button type="button" id="viewExamDownload" hidden>Entregar y descargar PDF</button>
+   <button type="button" id="viewExamDismiss" hidden>Cerrar examen</button>
+   <button type="button" id="viewExamReset" hidden>Nuevo intento autorizado</button>
+   <a class="ficha-action" id="viewExamBack" href="index.html" hidden>Volver al Laboratorio de vistas</a>
+  </div>
+ </div>
+ <p id="viewExamError" role="alert"></p>
+</section>
+<section class="workspace">
 <section class="views-backup" id="views-backup" aria-labelledby="views-backup-title" hidden>
  <div>
   <h2 id="views-backup-title">Copia de seguridad</h2>
@@ -70,28 +92,6 @@ body[data-ficha-mode="exam"] .practice-source{display:none}
   </form>
  </dialog>
 </section>
-<section class="intro panel" id="viewExamPanel" hidden aria-label="Convocatoria y entrega del examen">
- <p id="viewExamStatus" role="status">Consultando el horario…</p>
- <p class="exam-navigation-warning" id="viewExamWarning">Si cambias de pestaña o sales de la página, el examen finalizará y se intentará descargar el trabajo guardado. Entrega el examen antes de ir a Teams.</p>
- <form id="viewExamStart" class="ficha-exam-form" hidden>
-  <label>Nombre y apellidos<input name="name" maxlength="80" required autocomplete="name"></label>
-  <label>Curso<input name="course" maxlength="40" required></label>
-  <label>Grupo<input name="group" maxlength="20" required></label>
-  <button type="submit">Comenzar examen</button>
- </form>
- <p id="viewExamClock" hidden></p>
- <div class="view-exam-bar">
-  <nav id="viewExamSheets" aria-label="Láminas del examen" hidden></nav>
-  <div class="view-exam-actions">
-   <button type="button" id="viewExamDownload" hidden>Entregar y descargar PDF</button>
-   <button type="button" id="viewExamDismiss" hidden>Cerrar examen</button>
-   <button type="button" id="viewExamReset" hidden>Nuevo intento autorizado</button>
-   <a class="ficha-action" id="viewExamBack" href="index.html" hidden>Volver al Laboratorio de vistas</a>
-  </div>
- </div>
- <p id="viewExamError" role="alert"></p>
-</section>
-<section class="workspace">
 <div class="panel ficha-figure"><h2 id="figTitle">Figura 1 de 24</h2><div class="ficha-access"><label for="fichaAccessMode">◈ Identificación accesible:</label><select id="fichaAccessMode" aria-label="Representación de caras sin depender de los colores"><option value="color">Colores originales</option><option value="pattern">Tramas en blanco y negro</option><option value="number">Números grandes</option><option value="both">Tramas y números</option></select><span class="legend-v"><i class="ficha-swatch ficha-diag"></i><b>1</b> Alzado</span><span class="legend-v"><i class="ficha-swatch ficha-cross"></i><b>2</b> Perfil</span><span class="legend-v"><i class="ficha-swatch ficha-dots"></i><b>3</b> Planta</span></div><div class="row colors" id="colors"><button type="button" data-color="front" class="active"><i class="dot" style="background:#ef7389"></i> 1 · Alzado</button><button type="button" data-color="side"><i class="dot" style="background:#e8bf45"></i> 2 · Perfil izquierdo</button><button type="button" data-color="top"><i class="dot" style="background:#60abea"></i> 3 · Planta</button><button type="button" data-color="erase">⌫ Borrar marca</button></div>
 <div class="row"><label class="multi-ramp"><input type="checkbox" id="fichaMixRamp"> ◩ Combinar vistas en una misma cara (rampas)</label><small>Actívalo y pulsa la misma superficie con 1, 2 y/o 3. Repite para quitar una marca.</small></div><div class="row"><button id="clearColor">Limpiar marcas</button><small>Pulsa una cara para identificarla: 1 alzado, 2 perfil, 3 planta. Puedes usar colores, tramas o números.</small></div>
 <div class="figure-frame" id="frame"><div id="vectorFigure" role="group" aria-label="Ilustración original con superficies coloreables. Haz clic sobre una cara."></div><div id="scaleGuide" class="scale-guide" aria-hidden="true"></div></div><div id="figRef" class="fig-ref muted"></div>
