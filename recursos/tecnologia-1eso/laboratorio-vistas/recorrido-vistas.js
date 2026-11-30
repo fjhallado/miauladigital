@@ -127,8 +127,8 @@
   updateUrl(mode, currentExercise?.number);
  });
 
- window.addEventListener('storage', event => {
-  if (event.key !== saved.key || usingLibrary || document.body.dataset.training !== 'isometric') return;
+ function refreshSavedExercises() {
+  if (usingLibrary || document.body.dataset.training !== 'isometric') return;
   const exercise = loadExercises(currentExercise?.number);
   if (exercise && exercise.number === currentExercise?.number) {
    const gridChanged = JSON.stringify(currentExercise.grids) !== JSON.stringify(exercise.grids);
@@ -139,7 +139,11 @@
    }
   }
   chooseExercise(exercise);
+ }
+ window.addEventListener('storage', event => {
+  if (event.key === saved.key) refreshSavedExercises();
  });
+ window.addEventListener('mad-views-backup-restored', refreshSavedExercises);
 
  function openRoute() {
   const mode = Object.keys(routes).find(key => routes[key] === location.hash);

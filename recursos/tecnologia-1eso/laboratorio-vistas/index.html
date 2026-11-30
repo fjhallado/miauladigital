@@ -263,7 +263,7 @@ body[data-training]:not([data-training="menu"]) .vistas-cover{display:none}
  .vistas-cover-art{width:min(70%,234px)}
 }
 </style><link rel="stylesheet" href="recorrido-vistas.css?v=1.4.126"><link rel="stylesheet" href="../../../redes-sociales.css">
-<link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"></head><body><script src="../../../cabecera-sitio.js?v=1.4.159"></script><div class="aula-lab-title"><div><span>TECNOLOGÍA · 1.º ESO · TEMA 2</span><h1>Laboratorio de vistas <small>V1.4.138</small></h1><p>Identifica caras, proyecta las vistas y reconstruye la pieza en perspectiva isométrica o caballera.</p></div><a href="../../../tema.html?asignatura=tecnologia-1eso&amp;unidad=Expresi%C3%B3n%20y%20comunicaci%C3%B3n%20t%C3%A9cnica">← Volver al tema 2</a></div><main>
+<link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"><link rel="stylesheet" href="copia-vistas.css?v=1.4.164"></head><body><script src="../../../cabecera-sitio.js?v=1.4.159"></script><div class="aula-lab-title"><div><span>TECNOLOGÍA · 1.º ESO · TEMA 2</span><h1>Laboratorio de vistas <small>V1.4.138</small></h1><p>Identifica caras, proyecta las vistas y reconstruye la pieza en perspectiva isométrica o caballera.</p></div><a href="../../../tema.html?asignatura=tecnologia-1eso&amp;unidad=Expresi%C3%B3n%20y%20comunicaci%C3%B3n%20t%C3%A9cnica">← Volver al tema 2</a></div><main>
 <section class="vistas-cover" aria-labelledby="vistas-cover-title">
  <div class="vistas-cover-copy">
   <p class="vistas-cover-course">Tecnología · 1.º ESO · Tema 2</p>
@@ -281,6 +281,31 @@ body[data-training]:not([data-training="menu"]) .vistas-cover{display:none}
 </section>
 <section class="lab-workflow" id="actividades" aria-label="Actividades de vistas" tabindex="-1">
 <div class="workflow-heading"><div><span class="workflow-eyebrow">ELIGE UNA ACTIVIDAD</span><h2>Laboratorio de dibujo técnico</h2><p>Seis espacios de aprendizaje. Crea tus propios diseños y reutilízalos en cualquier ejercicio.</p></div><button type="button" id="openViewsHelp" class="help-trigger">ⓘ Cómo funciona</button></div>
+<section class="views-backup" id="views-backup" aria-labelledby="views-backup-title" hidden>
+ <div>
+  <h2 id="views-backup-title">Copia de seguridad</h2>
+  <p>Guarda tus figuras de la biblioteca, tus prácticas de vistas y tus planos 2D en un archivo que puedas recuperar en otro equipo.</p>
+ </div>
+ <div class="views-backup-actions">
+  <button type="button" id="views-backup-save">Guardar todo</button>
+  <button type="button" id="views-backup-open">Cargar copia</button>
+  <input type="file" id="views-backup-file" accept=".json,application/json" hidden>
+ </div>
+ <p id="views-backup-status" role="status"></p>
+ <dialog id="views-backup-dialog" aria-labelledby="views-backup-dialog-title">
+  <form id="views-backup-form">
+   <h2 id="views-backup-dialog-title">Cargar copia del laboratorio</h2>
+   <p id="views-backup-contents"></p>
+   <p id="views-backup-conflicts"></p>
+   <label id="views-backup-choice" hidden><input type="checkbox" id="views-backup-overwrite"> Usar la copia en los trabajos que coinciden</label>
+   <p id="views-backup-error" role="alert"></p>
+   <div class="views-backup-actions">
+    <button type="button" id="views-backup-cancel" autofocus>Cancelar</button>
+    <button type="submit">Importar trabajos</button>
+   </div>
+  </form>
+ </dialog>
+</section>
 <div class="workflow-choices" role="group" aria-label="Seleccionar actividad">
 <a href="ficha-1.html?modo=identificar&amp;v=1.4.138" class="workflow-choice"><span class="choice-art choice-identify" aria-hidden="true"><svg viewBox="0 0 96 70"><path d="M15 25 48 7 81 25 48 44Z" fill="#64b5ff"/><path d="M15 25 48 44 48 65 15 46Z" fill="#f5c752"/><path d="M48 44 81 25 81 46 48 65Z" fill="#ed7d91"/><path d="M15 25 48 7 81 25 81 46 48 65 15 46Z M48 44V65 M15 25 48 44 81 25" fill="none" stroke="#244468" stroke-width="2.2"/></svg></span><span class="choice-number">01 · Reconocer</span><strong>Identificar caras</strong><small>Identifica las caras con colores, tramas o números</small></a>
 <a href="ficha-1.html?modo=proyectar&amp;v=1.4.138" class="workflow-choice"><span class="choice-art choice-views" aria-hidden="true"><svg viewBox="0 0 96 70"><path d="M10 10H48V52H10Z M54 10H85V42H54Z M54 48H85V62H54Z" fill="none" stroke="#8cc5ff" stroke-width="2.3"/><path d="M10 32H48 M30 10V52 M54 27H85 M70 10V42 M70 48V62" stroke="#567aa7" stroke-width="1.2"/><path d="M10 52H48V32H30V10" stroke="#ffbd79" stroke-width="3" fill="none"/></svg></span><span class="choice-number">02 · Proyectar</span><strong>Dibujar las vistas</strong><small>Identifica caras y dibuja el alzado, la planta y el perfil</small></a>
@@ -1150,7 +1175,7 @@ function assignGeometry(item){
 }
 function loadDesign(item,practice){
  selectedExercise={...item};assignGeometry(item);setAppMode(practice?'practice':'construction');
- if(!practice){savedBuild=saveBuildState();modeSet('add')}
+ if(!practice){faceColors={...item.faceColors};sketchColors={...item.sketchColors};savedBuild=saveBuildState();modeSet('add')}
  draw();renderCatalog();catalogMessage('Figura «'+item.name+'» cargada en Construcción libre.')
 }
 $('saveDesign').onclick=()=>{
@@ -1177,7 +1202,9 @@ $('importFile').onchange=async e=>{
 };
 $('createDesign').onclick=()=>{selectTraining('build');clearCurrentBuild();catalogMessage('Construcción vacía. Diseña tu pieza y pulsa Guardar en la barra para incorporarla a tu colección.')};
 readCatalog();renderCatalog();
-window.addEventListener('storage',event=>{if(event.key===CATALOG_KEY){readCatalog();renderCatalog();}});
+function refreshLibrary(){readCatalog();renderCatalog();}
+window.addEventListener('storage',event=>{if(event.key===CATALOG_KEY)refreshLibrary();});
+window.addEventListener('mad-views-backup-restored',refreshLibrary);
 
 
 // Four independent educational workflows. The validated geometric projection routines above are unchanged.
@@ -1360,4 +1387,4 @@ window.MADViews160={
 window.MADViews161={rebuildFromViews:(cells)=>{if(!Array.isArray(cells)||!cells.length)return false;vox=new Set(cells);ramps.clear();isoLines=[];isoPolys=[];faceColors={};sketchColors={};mode='add';draw();return true},getSize:()=>N};
 window.MADViews158={getViewRect:type=>viewRects[type],addStroke:(type,a,b)=>{const n=N,xyz=p=>type==='front'?[n-p.x,0,n-p.y]:type==='side'?[n,p.x,n-p.y]:[n-p.x,p.y,n];const A=xyz(a),B=xyz(b);uniquePushLine(A,B);draw();return {a:A,b:B}},removeStroke:(a,b)=>{const id=edgeId(a,b);isoLines=isoLines.filter(l=>edgeId(l.a,l.b)!==id);draw()}};
 window.addEventListener('resize',draw);init();selectTraining('identify')})();
-</script><script src="redisenio-162.js?v=1.4.126"></script><script src="vistas-guardadas.js?v=1.4.138"></script><script src="recorrido-vistas.js?v=1.4.138"></script></body></html>
+</script><script src="redisenio-162.js?v=1.4.126"></script><script src="vistas-guardadas.js?v=1.4.164"></script><script src="recorrido-vistas.js?v=1.4.164"></script><script type="module" src="copia-vistas.js?v=1.4.164"></script></body></html>

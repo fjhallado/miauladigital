@@ -14,8 +14,10 @@
     const storageKey = 'mad-ficha1-v' + version;
     const raw = localStorage.getItem(storageKey);
     if (raw !== null) {
-     const figures = JSON.parse(raw);
-     return {storageKey, figures: Array.isArray(figures) ? figures : []};
+     try {
+      const figures = JSON.parse(raw);
+      if (Array.isArray(figures)) return {storageKey, figures};
+     } catch { /* Try an earlier stored revision if this one cannot be read. */ }
     }
    }
   } catch {}

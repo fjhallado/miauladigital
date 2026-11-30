@@ -1,0 +1,34 @@
+.views-backup {
+ display: grid; grid-template-columns: 1fr auto; align-items: center;
+ gap: 8px 14px; margin: 12px auto; padding: 11px 13px;
+ border: 1px solid #476d98; border-radius: 12px;
+ color: #edf6ff; background: #162e4b; min-width: 0;
+}
+.views-backup[hidden], .views-backup [hidden] {display: none!important}
+.views-backup h2 {font-size: 1.07rem; margin: 0 0 4px}
+.views-backup p {margin: 0; color: #bed7ee; font-size: .85rem; line-height: 1.45}
+.views-backup-actions {display: flex; align-items: center; gap: 7px; flex-wrap: wrap}
+.views-backup button {
+ padding: 7px 11px; min-height: 37px; cursor: pointer;
+ border: 1px solid #6086b1; border-radius: 8px;
+ background: #234b76; color: white; font: inherit; font-size: .85rem; font-weight: 730;
+}
+.views-backup button:hover {background: #335d8b}
+#views-backup-save {background: #83d4f6; border-color: #aff0ff; color: #0d253e}
+#views-backup-status {grid-column: 1 / -1}
+#views-backup-status:empty, #views-backup-error:empty {display: none}
+#views-backup-status[data-error], #views-backup-error {color: #ffc3cd}
+#views-backup-dialog {
+ box-sizing: border-box; width: min(520px, calc(100% - 32px)); padding: 22px;
+ background: #142c4a; color: #eef7ff; border: 1px solid #628bb5; border-radius: 14px;
+}
+#views-backup-dialog::backdrop {background: #040c1ad0}
+#views-backup-form {display: grid; gap: 10px}
+#views-backup-form label {display: flex; align-items: center; gap: 9px; font-size: .89rem}
+#views-backup-form input {accent-color: #82cfff}
+#views-backup-form .views-backup-actions {justify-content: flex-end}
+body[data-ficha-mode] .views-backup {max-width: 1200px; margin-inline: auto}
+@media (max-width: 620px) {
+ .views-backup {grid-template-columns: minmax(0, 1fr)}
+ body[data-ficha-mode] .views-backup {margin-inline: 10px}
+}
