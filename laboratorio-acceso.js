@@ -4,7 +4,10 @@ const script=document.currentScript;
 const lab=script.dataset.lab;
 const access=window.MAD_CONTROL;
 if(location.protocol==='file:')return;
-if(script.dataset.modeParam&&new URLSearchParams(location.search).get(script.dataset.modeParam)!=='1')return;
+if(script.dataset.modeParam){
+ const params=new URLSearchParams(location.search);
+ if(!script.dataset.modeParam.split(',').some(mode=>params.get(mode)==='1'))return;
+}
 
 if(lab){
  const root=document.documentElement;

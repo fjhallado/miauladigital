@@ -9,15 +9,15 @@
   <title>Dibujo de planos 2D · Mi Aula Digital</title>
   <link rel="stylesheet" href="../../../estilos.css?v=1.4.148">
   <link rel="stylesheet" href="../../../redes-sociales.css">
-  <link rel="stylesheet" href="planos.css?v=4">
+  <link rel="stylesheet" href="planos.css?v=5">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.154" defer></script>
-  <script src="../../../laboratorio-acceso.js?v=1.4.150" data-lab="vistas" data-mode-param="vistas" defer></script>
+  <script src="../../../laboratorio-acceso.js?v=1.4.162" data-lab="vistas" data-mode-param="vistas,acotacion" defer></script>
   <script src="../laboratorio-vistas/vistas-guardadas.js?v=1.4.138" defer></script>
   <script src="../laboratorio-vistas/vendor/qrcode-generator-1.4.4.js" defer></script>
   <script src="../laboratorio-vistas/lamina-vistas.js?v=1.4.131" defer></script>
   <script src="../laboratorio-vistas/lienzo-pdf.js?v=1" defer></script>
-  <script type="module" src="planos.js?v=4"></script>
+  <script type="module" src="planos.js?v=5"></script>
 <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"></head>
 <body class="cad-page">
   <svg class="cad-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -37,6 +37,8 @@
       <symbol id="i-horizontal" viewBox="0 0 24 24"><path d="M3 4v16m18-16v16M3 12h18m-14-3-4 3 4 3m10-6 4 3-4 3"/></symbol>
       <symbol id="i-vertical" viewBox="0 0 24 24"><path d="M4 3h16M4 21h16M12 3v18m-3-14 3-4 3 4m-6 10 3 4 3-4"/></symbol>
       <symbol id="i-aligned" viewBox="0 0 24 24"><path d="m3 15 6 6M15 3l6 6M6 18 18 6m-8 12H6v-4m8-8h4v4"/></symbol>
+      <symbol id="i-radius" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 12 5M11 13l6-6m-4 0h4v4"/><circle cx="11" cy="13" r="1"/></symbol>
+      <symbol id="i-diameter" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M4 20 20 4M6 13v5h5m2-12h5v5"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
       <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/><rect x="8" y="8" width="8" height="8"/></symbol>
@@ -56,6 +58,7 @@
         <p>Traza piezas a escala y acótalas en milímetros.</p>
       </div>
       <div class="cad-intro-actions">
+        <a class="cad-button" id="load-practice" href="?acotacion=1">Figuras para acotar</a>
         <a class="cad-button" id="load-views" href="?vistas=1">Abrir vistas guardadas</a>
         <button class="cad-button" type="button" id="load-example">Cargar plano de ejemplo</button>
       </div>
@@ -70,6 +73,18 @@
       <div class="cad-projection-actions">
         <button type="button" class="cad-button" id="refresh-projection" hidden>Recargar vistas de Proyectar</button>
         <a class="cad-button" id="edit-projection" href="../laboratorio-vistas/ficha-1.html?modo=proyectar">Ir a Proyectar</a>
+        <a class="cad-button" href="index.html">Dibujo libre</a>
+      </div>
+    </section>
+
+    <section class="cad-projection-bar cad-practice-bar" id="practice-bar" aria-label="Figuras de acotación" hidden>
+      <div class="cad-projection-summary">
+        <label for="practice-figure">Figura para acotar</label>
+        <select id="practice-figure"></select>
+        <p id="practice-scale"></p>
+      </div>
+      <div class="cad-projection-actions">
+        <button type="button" class="cad-button" id="restore-practice">Restaurar figura</button>
         <a class="cad-button" href="index.html">Dibujo libre</a>
       </div>
     </section>
@@ -111,6 +126,8 @@
             <button type="button" class="cad-tool" data-tool="horizontal" aria-pressed="false"><svg aria-hidden="true"><use href="#i-horizontal"/></svg>Horizontal<kbd aria-hidden="true">H</kbd></button>
             <button type="button" class="cad-tool" data-tool="vertical" aria-pressed="false"><svg aria-hidden="true"><use href="#i-vertical"/></svg>Vertical<kbd aria-hidden="true">T</kbd></button>
             <button type="button" class="cad-tool" data-tool="aligned" aria-pressed="false"><svg aria-hidden="true"><use href="#i-aligned"/></svg>Alineada<kbd aria-hidden="true">A</kbd></button>
+            <button type="button" class="cad-tool" data-tool="radius" aria-pressed="false"><svg aria-hidden="true"><use href="#i-radius"/></svg>Radio</button>
+            <button type="button" class="cad-tool" data-tool="diameter" aria-pressed="false"><svg aria-hidden="true"><use href="#i-diameter"/></svg>Diámetro</button>
           </div>
           <button type="button" class="cad-tool cad-delete" id="delete-entity" disabled><svg aria-hidden="true"><use href="#i-trash"/></svg>Eliminar</button>
         </aside>
@@ -181,6 +198,7 @@
       </div>
     </section>
     <p class="cad-message" id="workspace-message" role="status"></p>
+    <p class="cad-practice-credit" id="practice-credit" hidden>Figuras adaptadas de <a id="practice-source"></a> · <a id="practice-license"></a></p>
     <dialog class="cad-dialog" id="pdf-dialog" aria-labelledby="pdf-title" aria-describedby="pdf-intro">
       <h2 id="pdf-title">Descargar plano A4</h2>
       <p id="pdf-intro">El dibujo se ajusta al marco en horizontal. Rellena los datos que quieras incluir en el cajetín.</p>

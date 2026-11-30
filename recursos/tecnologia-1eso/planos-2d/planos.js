@@ -1,11 +1,12 @@
 import {
   anchorsOf, boundsOf, demoDrawing, dimensionAxes, dimensionOffset, dimensionValue,
-  distance, entityLimit, exportDrawing, format, hitDistance, moveEntity, nodeLimit,
-  point, properties, readDrawing, renderEntity, renderProjection, rounded, samePoint,
+  distance, entityLimit, exportDrawing, format, hitDistance, isCurve, isDimension, moveEntity, nodeLimit,
+  point, properties, radialAxes, radialDimensionFor, readDrawing, renderEntity, renderProjection, rounded, samePoint,
   svg, validEntity, writeDrawing
-} from './geometria.js?v=4';
-import { buildProjection, projectionRevision } from './proyecciones.js?v=4';
-import { downloadPlanPDF } from './plano-pdf.js?v=1';
+} from './geometria.js?v=5';
+import { buildProjection, projectionRevision } from './proyecciones.js?v=5';
+import { downloadPlanPDF } from './plano-pdf.js?v=2';
+import { practiceDrawing, practiceFigureNames, practiceGrid, practiceSource } from './figuras-acotacion.js?v=1';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('drawing');
@@ -22,11 +23,15 @@ const buttons = [...document.querySelectorAll('[data-tool]')];
 const storageKey = 'mi-aula-digital.planos-2d.v1';
 const url = new URL(location.href);
 const inProjectionMode = url.searchParams.get('vistas') === '1';
+const inPracticeMode = !inProjectionMode && url.searchParams.get('acotacion') === '1';
 const exercises = inProjectionMode ? (window.MADSavedViews?.completed() ?? []) : [];
 const requestedNumber = Number(url.searchParams.get('figura'));
 const requestedFigure = Number.isInteger(requestedNumber) && requestedNumber >= 1 && requestedNumber <= window.MADSavedViews?.practiceFigureCount ? requestedNumber : 0;
 const activeExercise = exercises.find(item => item.number === (requestedFigure || recentFigure())) ?? (requestedFigure ? undefined : exercises[0]);
-const draftKey = inProjectionMode ? `${storageKey}.figura-${activeExercise?.number ?? requestedFigure}` : storageKey;
+const activePractice = inPracticeMode ?
+  (Number.isInteger(requestedNumber) && practiceFigureNames[requestedNumber - 1] ? requestedNumber : 1) : null;
+const draftKey = inPracticeMode ? `${storageKey}.acotacion-${activePractice}` :
+  inProjectionMode ? `${storageKey}.figura-${activeExercise?.number ?? requestedFigure}` : storageKey;
 const activeRevision = activeExercise && projectionRevision(activeExercise);
 const toolInfo = {
   select: ['Seleccionar', 'Pulsa sobre un trazo para consultar sus medidas. Arrástralo para moverlo o recoloca una cota.'],
@@ -37,7 +42,9 @@ const toolInfo = {
   circle: ['Círculo', 'Marca el centro.', 'Marca un punto de la circunferencia para fijar el radio.'],
   horizontal: ['Cota horizontal', 'Marca el primer punto que quieres medir.', 'Marca el segundo punto.', 'Marca la altura a la que irá la línea de cota.'],
   vertical: ['Cota vertical', 'Marca el primer punto que quieres medir.', 'Marca el segundo punto.', 'Marca la posición lateral de la línea de cota.'],
-  aligned: ['Cota alineada', 'Marca el primer punto de la arista.', 'Marca el segundo punto de la arista.', 'Marca dónde irá la cota paralela a la arista.']
+  aligned: ['Cota alineada', 'Marca el primer punto de la arista.', 'Marca el segundo punto de la arista.', 'Marca dónde irá la cota paralela a la arista.'],
+  radius: ['Cota de radio', 'Pulsa sobre el trazo de un arco o una circunferencia.', 'Marca dónde colocarás la cota de radio.'],
+  diameter: ['Cota de diámetro', 'Pulsa sobre el trazo de una circunferencia.', 'Marca dónde colocarás la cota de diámetro.']
 };
 const shortcuts = { v: 'select', m: 'pan', l: 'line', p: 'polyline', r: 'rect', c: 'circle', h: 'horizontal', t: 'vertical', a: 'aligned' };
 
@@ -48,6 +55,7 @@ const history = { previous: [], next: [] };
 const view = { center: point(60, 38), zoom: 1, fitted: true, scale: 1, width: 1, height: 1 };
 let tool = 'select';
 let staged = [];
+let radialSource;
 let selected = -1;
 let interaction;
 let hovering;
@@ -64,18 +72,23 @@ function restoredDrawing() {
     const data = localStorage.getItem(draftKey);
     if (data) {
       const draft = readDrawing(data);
-      if (!activeExercise || draft.projection?.figure === activeExercise.number) return draft;
+      if (matchesWorkspace(draft)) return draft;
     }
   } catch { /* An unavailable store or an outdated draft does not prevent drawing. */ }
   if (activeExercise) {
     try { return buildProjection(activeExercise); }
     catch { projectionError = true; }
   }
+  if (activePractice) return practiceDrawing(activePractice);
   return inProjectionMode ? blankDrawing() : demoDrawing();
 }
 
+function matchesWorkspace(plan) {
+  if (activePractice) return plan.practice === activePractice;
+  return !activeExercise || plan.projection?.figure === activeExercise.number;
+}
 function storeDrawing() {
-  if (activeExercise && drawing.projection?.figure !== activeExercise.number) return;
+  if (!matchesWorkspace(drawing)) return;
   try { localStorage.setItem(draftKey, writeDrawing(drawing)); }
   catch { /* The user can still download the project as a file. */ }
 }
@@ -88,19 +101,20 @@ function message(text = '', error = false) {
 
 function useDrawing(next) {
   clearInteraction();
-  const changedScale = drawing.projection?.cell !== next.projection?.cell;
+  const changedScale = drawing.projection?.cell !== next.projection?.cell || !!drawing.practice !== !!next.practice;
   drawing = next;
-  if (changedScale) setProjectionStep(next.projection);
+  if (changedScale) setDrawingStep();
   staged = [];
+  radialSource = undefined;
   selected = -1;
   title.value = drawing.title;
   storeDrawing();
   refresh();
 }
 
-function setProjectionStep(projection) {
+function setDrawingStep() {
   gridStep.querySelector('[data-projection-step]')?.remove();
-  const step = projection?.cell ?? 5;
+  const step = drawing.projection?.cell ?? (drawing.practice ? practiceGrid : 5);
   if (![...gridStep.options].some(option => Number(option.value) === step)) {
     const option = new Option(`${format(step)} mm`, step);
     option.dataset.projectionStep = '';
@@ -142,6 +156,36 @@ function setupProjectionBar() {
   });
 }
 
+function setupPracticeBar() {
+  if (!inPracticeMode) return;
+  byId('practice-bar').hidden = false;
+  byId('load-practice').hidden = true;
+  byId('load-example').hidden = true;
+  const lab = byId('back-to-lab');
+  lab.href = '../laboratorio-vistas/index.html#actividades';
+  lab.textContent = 'Laboratorio de vistas';
+  const select = byId('practice-figure');
+  practiceFigureNames.forEach((name, index) => select.add(new Option(`Figura ${index + 1} · ${name}`, index + 1)));
+  select.value = activePractice;
+  byId('practice-scale').textContent = `1 cuadro = ${practiceGrid} mm`;
+  select.addEventListener('change', () => {
+    url.searchParams.set('figura', select.value);
+    location.assign(url);
+  });
+  byId('restore-practice').addEventListener('click', () => {
+    newSheet(practiceDrawing(activePractice), 'Contorno original recuperado. Pulsa Deshacer para recuperar tus cambios.');
+  });
+}
+
+function setupPracticeCredit() {
+  const source = byId('practice-source');
+  source.href = practiceSource.url;
+  source.textContent = `«${practiceSource.title}» · ${practiceSource.author}`;
+  const license = byId('practice-license');
+  license.href = practiceSource.licenseUrl;
+  license.textContent = practiceSource.license;
+}
+
 function rememberDrawing() {
   history.previous.push(drawing);
   if (history.previous.length > 60) history.previous.shift();
@@ -178,6 +222,7 @@ function setTool(next) {
   clearInteraction();
   tool = next;
   staged = [];
+  radialSource = undefined;
   selected = -1;
   hovering = undefined;
   canvas.classList.remove('cad-target');
@@ -189,7 +234,8 @@ function updatePanel() {
   canvas.dataset.tool = tool;
   byId('active-tool').textContent = toolInfo[tool][0];
   byId('active-icon').setAttribute('href', `#i-${tool === 'pan' ? 'hand' : tool}`);
-  byId('tool-hint').textContent = toolInfo[tool][Math.min(staged.length + 1, toolInfo[tool].length - 1)];
+  const step = radialSource ? 2 : staged.length + 1;
+  byId('tool-hint').textContent = toolInfo[tool][Math.min(step, toolInfo[tool].length - 1)];
   for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.tool === tool);
   byId('finish-polyline').hidden = tool !== 'polyline' || staged.length < 2;
   byId('undo').disabled = !history.previous.length;
@@ -197,6 +243,7 @@ function updatePanel() {
   byId('delete-entity').disabled = selected < 0;
   byId('export-svg').disabled = !drawing.entities.length;
   byId('export-pdf').disabled = !drawing.entities.length;
+  byId('practice-credit').hidden = !drawing.practice;
   byId('entity-count').textContent = `${drawing.entities.length} ${drawing.entities.length === 1 ? 'entidad' : 'entidades'}`;
   if (activeExercise && !projectionError) {
     const projection = drawing.projection;
@@ -284,7 +331,7 @@ function renderGrid() {
     pattern.firstElementChild.setAttribute('d', `M${size} 0H0V${size}`);
   }
   byId('minor-field').style.display = step * view.scale < 7 ? 'none' : '';
-  byId('drawing-axes').style.display = drawing.projection ? 'none' : '';
+  byId('drawing-axes').style.display = drawing.projection || drawing.practice ? 'none' : '';
   grid.style.display = showGrid.checked ? '' : 'none';
 }
 
@@ -314,7 +361,7 @@ function snapPoint(p) {
   let closest = Math.min(8 / view.scale, step * .85);
   let target;
   for (const entity of drawing.entities) {
-    if (entity.type === 'dimension') continue;
+    if (isDimension(entity)) continue;
     for (const anchor of anchorsOf(entity)) {
       const gap = distance(p, anchor);
       if (gap <= closest) {
@@ -332,10 +379,11 @@ function fontSize() {
   return Math.min(16, Math.max(.55, 13.5 / view.scale));
 }
 
-function entityIndex(p) {
+function entityIndex(p, filter) {
   let threshold = 9 / view.scale;
   let match = -1;
   drawing.entities.forEach((entity, index) => {
+    if (filter && !filter(entity)) return;
     const gap = hitDistance(entity, p, fontSize());
     if (gap <= threshold) {
       match = index;
@@ -351,7 +399,7 @@ function renderEntities() {
   else if (guides.hasChildNodes()) guides.replaceChildren();
   const live = drawing.entities.map((entity, index) => {
     const updated = index === selected && interaction?.moved ? interaction.moved : entity;
-    return renderEntity(updated, { fontSize: fontSize(), selected: index === selected });
+    return renderEntity(updated, { fontSize: fontSize(), selected: index === selected || entity === radialSource });
   });
   entityLayer.replaceChildren(...live);
 }
@@ -371,11 +419,11 @@ function entityFrom(pointNow) {
 }
 
 function renderPreview() {
-  if (!staged.length || !hovering) {
+  if ((!staged.length && !radialSource) || !hovering) {
     previewLayer.replaceChildren();
     return;
   }
-  const preview = entityFrom(hovering);
+  const preview = radialSource ? radialDimensionFor(tool, radialSource, hovering) : entityFrom(hovering);
   const markers = staged.map(p => svg('circle', { cx: p.x, cy: -p.y, r: 2.7 / view.scale, fill: '#ffd394' }));
   if (validEntity(preview)) markers.unshift(renderEntity(preview, { fontSize: fontSize(), preview: true }));
   previewLayer.replaceChildren(...markers);
@@ -407,6 +455,16 @@ function choosePoint(p) {
   }
   hovering = p;
   message();
+  if (radialAxes.includes(tool)) {
+    if (radialSource) addEntity(radialDimensionFor(tool, radialSource, p));
+    else {
+      const target = tool === 'diameter' ? entity => entity.type === 'circle' : isCurve;
+      radialSource = drawing.entities[entityIndex(p, target)];
+      if (!radialSource) message(tool === 'diameter' ? 'Selecciona el borde de una circunferencia.' : 'Selecciona el borde de un arco o una circunferencia.', true);
+      refresh();
+    }
+    return;
+  }
   const previous = staged.at(-1);
   if (!previous) {
     staged = [p];
@@ -462,7 +520,7 @@ canvas.addEventListener('pointermove', event => {
   const raw = worldPoint(event.clientX, event.clientY);
   const mode = interaction?.mode ?? tool;
   const drawingTool = mode !== 'pan' && mode !== 'select';
-  hovering = drawingTool ? snapPoint(raw) : raw;
+  hovering = drawingTool && !radialAxes.includes(mode) ? snapPoint(raw) : raw;
   coordinateLabel.textContent = `X ${format(hovering.x)} · Y ${format(hovering.y)}`;
   if (interaction && mode === 'pan') {
     view.fitted = false;
@@ -500,7 +558,8 @@ canvas.addEventListener('pointerup', event => {
     }
     refresh();
   } else if (mode !== 'pan' && mode !== 'select' && Math.hypot(event.clientX - x, event.clientY - y) < 9) {
-    choosePoint(snapPoint(worldPoint(event.clientX, event.clientY)));
+    const raw = worldPoint(event.clientX, event.clientY);
+    choosePoint(radialAxes.includes(mode) ? raw : snapPoint(raw));
   }
 });
 
@@ -530,7 +589,7 @@ function newBlank() {
 }
 
 byId('new-drawing').addEventListener('click', () => {
-  if (inProjectionMode) location.assign('index.html?nuevo=1');
+  if (inProjectionMode || inPracticeMode) location.assign('index.html?nuevo=1');
   else newBlank();
 });
 byId('load-example').addEventListener('click', () => newSheet(demoDrawing(), 'Plano de ejemplo cargado.'));
@@ -577,7 +636,7 @@ drawingFile.addEventListener('change', async () => {
   }
   try {
     const imported = readDrawing(await file.text());
-    const note = activeExercise && imported.projection?.figure !== activeExercise.number ? ' Guarda una copia para conservar tus cambios.' : '';
+    const note = !matchesWorkspace(imported) ? ' Guarda una copia para conservar tus cambios.' : '';
     newSheet(imported, `Plano abierto: ${file.name}.${note}`);
   }
   catch { message('No se pudo abrir ese archivo. Selecciona un plano JSON guardado desde este editor.', true); }
@@ -655,6 +714,7 @@ document.addEventListener('keydown', event => {
   if (key === 'escape') {
     clearInteraction();
     staged = [];
+    radialSource = undefined;
     selected = -1;
     refresh();
     message();
@@ -670,8 +730,10 @@ new ResizeObserver(() => {
 }).observe(canvas);
 
 setupProjectionBar();
-if (drawing.projection) setProjectionStep(drawing.projection);
-if (!inProjectionMode && url.searchParams.get('nuevo') === '1') {
+setupPracticeBar();
+setupPracticeCredit();
+if (drawing.projection || drawing.practice) setDrawingStep();
+if (!inProjectionMode && !inPracticeMode && url.searchParams.get('nuevo') === '1') {
   url.searchParams.delete('nuevo');
   window.history.replaceState(null, '', url);
   newBlank();

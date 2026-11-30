@@ -1,4 +1,5 @@
-import { boundsOf, format, renderPrintDrawing, svg } from './geometria.js?v=4';
+import { boundsOf, format, renderPrintDrawing, svg } from './geometria.js?v=5';
+import { practiceCredit, practiceSource } from './figuras-acotacion.js?v=1';
 
 async function drawPlot(ctx, drawing, area) {
   const { width: sheetWidth, height: sheetHeight } = window.MADSheetPDF;
@@ -43,7 +44,9 @@ async function getFigureStamp(figure) {
 export async function downloadPlanPDF(drawing, student, filename) {
   const figure = drawing.projection?.figure;
   const { createSheet, drawTitleBlock, jpgPage, downloadPDF } = window.MADSheetPDF;
-  const heading = figure ? 'TECNOLOGÍA · PLANO DE VISTAS DIÉDRICAS' : 'TECNOLOGÍA · PLANO 2D';
+  const practice = drawing.practice;
+  const heading = figure ? 'TECNOLOGÍA · PLANO DE VISTAS DIÉDRICAS' :
+    practice ? 'TECNOLOGÍA · PRÁCTICA DE ACOTACIÓN' : 'TECNOLOGÍA · PLANO 2D';
   const { canvas, ctx } = createSheet(heading, 'MI AULA DIGITAL / COTAS EN MILÍMETROS');
   const [scale, stamp] = await Promise.all([
     drawPlot(ctx, drawing, { x: 96, y: 217, width: canvas.width - 192, height: 1245 }),
@@ -54,13 +57,19 @@ export async function downloadPlanPDF(drawing, student, filename) {
   const fields = [
     ['ALUMNO / ALUMNA', 530, student.name || '________________________'],
     ['CURSO / GRUPO', 300, [student.course, student.group].filter(Boolean).join(' · ') || '________________'],
-    ...(figure ? [['FIGURA', 145, String(figure).padStart(2, '0')]] : []),
+    ...(figure || practice ? [['FIGURA', 145, String(figure || practice).padStart(2, '0')]] : []),
     ['ESCALA', 236, scaleLabel(scale)],
     ['FECHA Y HORA DE CREACIÓN', 450, window.MADLamina.formatTime(createdAt)],
     ['PLANO', null, drawing.title]
   ];
   const block = drawTitleBlock(ctx, fields, qrWidth);
   if (stamp) window.MADLamina.drawSeal(ctx, stamp.code, { x: block.left + 7, y: block.top + 4, width: qrWidth - 14, height: block.height - 8 });
+  if (practice) {
+    ctx.font = '17px system-ui';
+    ctx.fillStyle = '#536a81';
+    ctx.fillText(practiceCredit, block.left, block.top + block.height + 22);
+    ctx.fillText(practiceSource.url, block.left, block.top + block.height + 42);
+  }
   downloadPDF([jpgPage(canvas)], filename, createdAt);
   return figure && !stamp ? 'Plano PDF A4 descargado. El servicio de sellado no estaba disponible.' : 'Plano PDF A4 descargado.';
 }
