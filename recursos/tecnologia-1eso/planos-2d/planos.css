@@ -116,8 +116,9 @@
 .cad-dialog form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .cad-dialog label { display: grid; gap: 5px; color: #e2efff; font-size: .83rem; font-weight: 650; }
 .cad-dialog input { max-width: 100%; min-height: 39px; padding: 7px 9px; border: 1px solid #456785; border-radius: 7px; color: #f5faff; background: #0d1d34; }
-.cad-pdf-name, .cad-pdf-status, .cad-dialog-actions { grid-column: 1 / -1; }
+.cad-pdf-name, .cad-pdf-scale, .cad-pdf-status, .cad-dialog-actions { grid-column: 1 / -1; }
 .cad-dialog .cad-pdf-status { margin: 0; color: #b3ddf1; }
+.cad-pdf-scale small { color: var(--muted); font-weight: 400; }
 .cad-pdf-status:empty { display: none; }
 .cad-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
 .cad-footer { padding: 15px 0 24px; }

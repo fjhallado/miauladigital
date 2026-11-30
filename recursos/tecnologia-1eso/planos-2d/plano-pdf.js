@@ -1,14 +1,40 @@
-import { boundsOf, format, renderPrintDrawing, svg } from './geometria.js?v=5';
+import { boundsOf, format, renderPrintDrawing, svg } from './geometria.js?v=6';
 import { practiceCredit, practiceSource } from './figuras-acotacion.js?v=1';
 
-async function drawPlot(ctx, drawing, area) {
+export class PlanScaleError extends Error {}
+
+function requestedScale(text) {
+  if (!text) return null;
+  const match = /^(\d+(?:[.,]\d+)?)\s*:\s*(\d+(?:[.,]\d+)?)$/.exec(text);
+  const ratio = match ? Number(match[1].replace(',', '.')) / Number(match[2].replace(',', '.')) : 0;
+  if (!Number.isFinite(ratio) || ratio <= 0) throw new PlanScaleError('Introduce una escala como 1:1, 1:2 o 2:1.');
+  return { ratio, label: match.slice(1).join(':').replace(/\./g, ',') };
+}
+
+function plotLayout(drawing, area, manualScale) {
   const { width: sheetWidth, height: sheetHeight } = window.MADSheetPDF;
   const width = area.width * 297 / sheetWidth;
   const height = area.height * 210 / sheetHeight;
-  const { left, right, top, bottom } = boundsOf(drawing.entities, drawing.projection);
-  const scale = Math.min(20, (width - 18) / Math.max(right - left, .001), (height - 18) / Math.max(top - bottom, .001));
-  const x = width / 2 - (left + right) * scale / 2;
-  const y = height / 2 + (bottom + top) * scale / 2;
+  const bounds = size => boundsOf(drawing.entities, drawing.projection, size);
+  const fit = ({ left, right, top, bottom }) => Math.min(
+    (width - 18) / Math.max(right - left, .001),
+    (height - 18) / Math.max(top - bottom, .001)
+  );
+  let scale = manualScale?.ratio ?? Math.min(20, fit(bounds()));
+  let frame = bounds(3.3 / scale);
+  if (manualScale && scale > fit(frame) + 1e-9) {
+    throw new PlanScaleError(`El plano a escala ${manualScale.label} no cabe en el marco A4. Introduce una escala menor o deja el campo vacío.`);
+  }
+  if (!manualScale && scale > fit(frame)) {
+    scale = fit(frame);
+    frame = bounds(3.3 / scale);
+  }
+  const x = width / 2 - (frame.left + frame.right) * scale / 2;
+  const y = height / 2 + (frame.bottom + frame.top) * scale / 2;
+  return { width, height, scale, x, y };
+}
+
+async function drawPlot(ctx, drawing, area, { width, height, scale, x, y }) {
   const plot = svg('svg', { width: area.width, height: area.height, viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none' });
   const drawingLayer = renderPrintDrawing(drawing, { scale, fontSize: 3.3 / scale });
   drawingLayer.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
@@ -23,7 +49,15 @@ async function drawPlot(ctx, drawing, area) {
   } finally {
     URL.revokeObjectURL(url);
   }
-  return scale;
+}
+
+async function drawCrest(ctx, sheetWidth) {
+  const image = new Image();
+  image.src = new URL('../laboratorio-vistas/escudo-la-asuncion.png', import.meta.url).href;
+  await image.decode();
+  const scale = Math.min(280 / image.naturalWidth, 106 / image.naturalHeight);
+  const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+  ctx.drawImage(image, sheetWidth - 88 - width, 68 + (106 - height) / 2, width, height);
 }
 
 function scaleLabel(scale) {
@@ -32,12 +66,14 @@ function scaleLabel(scale) {
   return `≈ ${ratio}`;
 }
 
-async function getFigureStamp(figure) {
-  if (!figure) return null;
+async function getPlanStamp(drawing) {
+  const view = drawing.projection?.figure;
+  const figure = view ?? drawing.practice ?? 0;
+  const kind = view ? 'p' : 'd';
   try {
-    const stamp = await window.MADLamina.request('/view-stamp', { figure });
-    if (stamp.figure === figure && Number.isSafeInteger(stamp.createdAt) && typeof stamp.code === 'string' && stamp.code) return stamp;
-  } catch { /* The drawing can still be downloaded if the seal service is unavailable. */ }
+    const stamp = await window.MADLamina.request('/view-stamp', view ? { figure } : { figure, kind });
+    if (stamp.kind === kind && stamp.figure === figure && Number.isSafeInteger(stamp.createdAt) && typeof stamp.code === 'string' && stamp.code) return stamp;
+  } catch { /* A network outage must not prevent exporting the drawing. */ }
   return null;
 }
 
@@ -48,9 +84,13 @@ export async function downloadPlanPDF(drawing, student, filename) {
   const heading = figure ? 'TECNOLOGÍA · PLANO DE VISTAS DIÉDRICAS' :
     practice ? 'TECNOLOGÍA · PRÁCTICA DE ACOTACIÓN' : 'TECNOLOGÍA · PLANO 2D';
   const { canvas, ctx } = createSheet(heading, 'MI AULA DIGITAL / COTAS EN MILÍMETROS');
-  const [scale, stamp] = await Promise.all([
-    drawPlot(ctx, drawing, { x: 96, y: 217, width: canvas.width - 192, height: 1245 }),
-    getFigureStamp(figure)
+  const manualScale = requestedScale(student.scale);
+  const area = { x: 96, y: 217, width: canvas.width - 192, height: 1245 };
+  const layout = plotLayout(drawing, area, manualScale);
+  const [stamp] = await Promise.all([
+    getPlanStamp(drawing),
+    drawPlot(ctx, drawing, area, layout),
+    drawCrest(ctx, canvas.width)
   ]);
   const createdAt = stamp?.createdAt ?? Date.now();
   const qrWidth = stamp ? 164 : 0;
@@ -58,7 +98,7 @@ export async function downloadPlanPDF(drawing, student, filename) {
     ['ALUMNO / ALUMNA', 530, student.name || '________________________'],
     ['CURSO / GRUPO', 300, [student.course, student.group].filter(Boolean).join(' · ') || '________________'],
     ...(figure || practice ? [['FIGURA', 145, String(figure || practice).padStart(2, '0')]] : []),
-    ['ESCALA', 236, scaleLabel(scale)],
+    ['ESCALA', 236, manualScale?.label ?? scaleLabel(layout.scale)],
     ['FECHA Y HORA DE CREACIÓN', 450, window.MADLamina.formatTime(createdAt)],
     ['PLANO', null, drawing.title]
   ];
@@ -71,5 +111,5 @@ export async function downloadPlanPDF(drawing, student, filename) {
     ctx.fillText(practiceSource.url, block.left, block.top + block.height + 42);
   }
   downloadPDF([jpgPage(canvas)], filename, createdAt);
-  return figure && !stamp ? 'Plano PDF A4 descargado. El servicio de sellado no estaba disponible.' : 'Plano PDF A4 descargado.';
+  return stamp ? 'Plano PDF A4 descargado con sello QR.' : 'Plano PDF A4 descargado sin QR. El servicio de sellado no estaba disponible.';
 }

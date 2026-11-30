@@ -9,7 +9,7 @@
   <title>Dibujo de planos 2D · Mi Aula Digital</title>
   <link rel="stylesheet" href="../../../estilos.css?v=1.4.148">
   <link rel="stylesheet" href="../../../redes-sociales.css">
-  <link rel="stylesheet" href="planos.css?v=5">
+  <link rel="stylesheet" href="planos.css?v=6">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.154" defer></script>
   <script src="../../../laboratorio-acceso.js?v=1.4.162" data-lab="vistas" data-mode-param="vistas,acotacion" defer></script>
@@ -17,7 +17,7 @@
   <script src="../laboratorio-vistas/vendor/qrcode-generator-1.4.4.js" defer></script>
   <script src="../laboratorio-vistas/lamina-vistas.js?v=1.4.131" defer></script>
   <script src="../laboratorio-vistas/lienzo-pdf.js?v=1" defer></script>
-  <script type="module" src="planos.js?v=5"></script>
+  <script type="module" src="planos.js?v=6"></script>
 <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155"></head>
 <body class="cad-page">
   <svg class="cad-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -201,11 +201,15 @@
     <p class="cad-practice-credit" id="practice-credit" hidden>Figuras adaptadas de <a id="practice-source"></a> · <a id="practice-license"></a></p>
     <dialog class="cad-dialog" id="pdf-dialog" aria-labelledby="pdf-title" aria-describedby="pdf-intro">
       <h2 id="pdf-title">Descargar plano A4</h2>
-      <p id="pdf-intro">El dibujo se ajusta al marco en horizontal. Rellena los datos que quieras incluir en el cajetín.</p>
+      <p id="pdf-intro">Elige la escala de impresión y los datos que quieres incluir en el cajetín.</p>
       <form id="pdf-form">
         <label class="cad-pdf-name">Nombre y apellidos <input name="name" autocomplete="name" maxlength="100" autofocus></label>
         <label>Curso <input name="course" placeholder="1.º ESO" maxlength="40"></label>
         <label>Grupo <input name="group" placeholder="A" maxlength="30"></label>
+        <label class="cad-pdf-scale">Escala del PDF
+          <input name="scale" placeholder="Automática" maxlength="24" aria-describedby="pdf-scale-help" spellcheck="false">
+          <small id="pdf-scale-help">Por ejemplo, 1:1, 1:2 o 2:1. Déjala vacía para ajustar el plano al marco. Al imprimir, elige Tamaño real (100 %).</small>
+        </label>
         <p class="cad-pdf-status" id="pdf-status" role="status"></p>
         <div class="cad-dialog-actions">
           <button class="cad-button" type="button" id="cancel-pdf">Cancelar</button>

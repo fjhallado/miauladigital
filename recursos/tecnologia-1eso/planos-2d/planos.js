@@ -3,9 +3,9 @@ import {
   distance, entityLimit, exportDrawing, format, hitDistance, isCurve, isDimension, moveEntity, nodeLimit,
   point, properties, radialAxes, radialDimensionFor, readDrawing, renderEntity, renderProjection, rounded, samePoint,
   svg, validEntity, writeDrawing
-} from './geometria.js?v=5';
-import { buildProjection, projectionRevision } from './proyecciones.js?v=5';
-import { downloadPlanPDF } from './plano-pdf.js?v=2';
+} from './geometria.js?v=6';
+import { buildProjection, projectionRevision } from './proyecciones.js?v=6';
+import { downloadPlanPDF, PlanScaleError } from './plano-pdf.js?v=3';
 import { practiceDrawing, practiceFigureNames, practiceGrid, practiceSource } from './figuras-acotacion.js?v=1';
 
 const byId = id => document.getElementById(id);
@@ -690,8 +690,8 @@ byId('pdf-form').addEventListener('submit', async event => {
   try {
     message(await downloadPlanPDF(drawing, student, drawingFilename('pdf')));
     pdfDialog.close();
-  } catch {
-    pdfStatus.textContent = 'No se pudo generar el plano. Vuelve a pulsar Descargar PDF.';
+  } catch (error) {
+    pdfStatus.textContent = error instanceof PlanScaleError ? error.message : 'No se pudo generar el plano. Vuelve a pulsar Descargar PDF.';
   } finally {
     pdfSubmit.disabled = pdfCancel.disabled = false;
   }

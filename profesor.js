@@ -148,6 +148,10 @@ function readPeriodicConfig(){
 function periodicTotal(config){
  return Object.values(config.counts).reduce((sum,count)=>sum+(Number.isFinite(count)?count:0),0);
 }
+function expiredPeriodicSchedule(state){
+ const schedule=state.schedules.periodica;
+ return !!schedule&&api.phase(schedule)==='after';
+}
 function renderPeriodicAssessment(state,unavailable){
  const saved=state.periodicExam;
  const key=JSON.stringify(saved);
@@ -157,6 +161,9 @@ function renderPeriodicAssessment(state,unavailable){
  toggle.disabled=!saved||(!active&&periodicDirty);
  toggle.textContent=active?'Desactivar examen':'Activar examen';
  toggle.dataset.active=String(active);
+ const expired=active&&expiredPeriodicSchedule(state);
+ $('teacherPeriodicReopen').hidden=!expired;
+ $('teacherPeriodicReopen').disabled=periodicDirty;
  if(!periodicDirty&&periodicKey!==key){
   const draft=saved||periodicDefault;
   groupFields.forEach(input=>{input.checked=draft.groups.includes(Number(input.value));});
@@ -168,9 +175,10 @@ function renderPeriodicAssessment(state,unavailable){
  }
  const total=periodicTotal(readPeriodicConfig());
  $('teacherPeriodicTotal').textContent=total+' '+(total===1?'pregunta':'preguntas')+' en total · máximo '+marking.maxQuestions;
- const time=active?api.examWindow('periodica').message:'';
+ const access=active?api.examWindow('periodica'):null;
  $('teacherPeriodicActive').textContent=active?
-  'Examen activado · '+periodicTotal(saved)+' preguntas guardadas. '+(time||'El alumnado ya puede empezar.'):
+  access.allowed?'Examen disponible para el alumnado · '+periodicTotal(saved)+' preguntas. '+access.message:
+   access.message+(expired?(periodicDirty?' Guarda los cambios antes de volver a abrir.':' Pulsa «Volver a abrir» para quitar ese horario y admitir nuevos intentos.'):''):
   saved&&!periodicDirty?'Examen desactivado. Pulsa «Activar examen» para abrirlo al alumnado.':
    'Examen desactivado. Guarda la configuración antes de activarlo.';
 }
@@ -417,6 +425,11 @@ $('teacherPeriodicToggle').addEventListener('click',()=>{
  const active=!api.status.periodicExamActive;
  if(active&&periodicDirty)return;
  save('/periodic-exam','PUT',{active},active?'Examen activado.':'Examen desactivado para nuevos intentos.');
+});
+$('teacherPeriodicReopen').addEventListener('click',()=>{
+ const state=api.status;
+ if(session?.role!=='admin'||api.error||busy||periodicDirty||!state.periodicExamActive||!expiredPeriodicSchedule(state))return;
+ save('/periodic-exam','PUT',{active:true},'Examen abierto de nuevo para el alumnado.');
 });
 function gradeRow(grade){
  const row=document.createElement('tr');

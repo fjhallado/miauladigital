@@ -198,7 +198,7 @@ export function projectionLayout({ cell, width, depth, height }) {
   };
 }
 
-export function boundsOf(entities, projection) {
+export function boundsOf(entities, projection, fontSize = (projection?.cell ?? 10) * .4) {
   let left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
   function include({ x, y }) {
     left = Math.min(left, x);
@@ -214,7 +214,7 @@ export function boundsOf(entities, projection) {
   for (const entity of entities) {
     (entity.type === 'arc' ? arcAnchors(entity) : anchorsOf(entity)).forEach(include);
     if (isDimension(entity)) {
-      const { line, extensions, label } = layoutOfDimension(entity, (projection?.cell ?? 10) * .4);
+      const { line, extensions, label } = layoutOfDimension(entity, fontSize);
       [...line, ...extensions.flat(), label].forEach(include);
     }
   }
