@@ -5,7 +5,7 @@ const url=/^https?:\/\//i.test(raw)?raw.replace(/\/+$/,''):'';
 const LOCAL_KEY='mad-profesor-controles-v1';
 const DEFAULT_SCHEDULES={cafeteria:null,tic:null,periodica:null,vistas:null};
 const DEFAULT_LAB_DEADLINES={periodica:null,factorlab:null,vistas:null,htmlcss:null};
-const DEFAULT={gamesEnabled:true,labsEnabled:true,examsUnlocked:false,commentsAutoPublish:false,examResets:{tic:0,periodica:0,vistas:0},schedules:DEFAULT_SCHEDULES,labDeadlines:DEFAULT_LAB_DEADLINES,viewExamDefaultMinutes:null,periodicExam:null};
+const DEFAULT={gamesEnabled:true,labsEnabled:true,examsUnlocked:false,commentsAutoPublish:false,examResets:{tic:0,periodica:0,vistas:0},schedules:DEFAULT_SCHEDULES,labDeadlines:DEFAULT_LAB_DEADLINES,viewExamDefaultMinutes:null,periodicExam:null,periodicExamActive:false};
 const madridDate=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
 const madridTime=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 let clock=null,boundary=null;
@@ -30,7 +30,7 @@ function parse(value){
  }
  const minutes=value?.viewExamDefaultMinutes;
  const viewExamDefaultMinutes=Number.isSafeInteger(minutes)&&minutes>0?minutes:null;
- return {gamesEnabled:value?.gamesEnabled===true,labsEnabled:value?.labsEnabled!==false,examsUnlocked:value?.examsUnlocked===true,commentsAutoPublish:value?.commentsAutoPublish===true,examResets,schedules,labDeadlines,viewExamDefaultMinutes,periodicExam:value?.periodicExam??null};
+ return {gamesEnabled:value?.gamesEnabled===true,labsEnabled:value?.labsEnabled!==false,examsUnlocked:value?.examsUnlocked===true,commentsAutoPublish:value?.commentsAutoPublish===true,examResets,schedules,labDeadlines,viewExamDefaultMinutes,periodicExam:value?.periodicExam??null,periodicExamActive:value?.periodicExamActive===true};
 }
 function readLocal(){try{return {...DEFAULT,...JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}}catch(e){return {...DEFAULT}}}
 function notify(){
@@ -99,6 +99,9 @@ function labAccess(lab){
 function examWindow(exam){
  const schedule=status.schedules[exam];
  if(url&&(!ready||error))return {allowed:false,schedule,message:error?'No se pudo consultar el horario. Vuelve a intentarlo en unos segundos.':'Consultando el horario del examen…'};
+ if(exam==='periodica'&&(!status.periodicExamActive||!status.periodicExam)){
+  return {allowed:false,schedule,message:'El examen estará disponible cuando el profesor lo active.'};
+ }
  if(!schedule)return {allowed:true,schedule:null,message:''};
  const phaseNow=phase(schedule);
  if(phaseNow==='before')return {allowed:false,schedule,message:'El examen abre el '+dateLabel(schedule.startsAt)+'.'};
@@ -106,7 +109,7 @@ function examWindow(exam){
  return {allowed:true,schedule,message:'Duración máxima: '+schedule.minutes+' min. Cierre el '+dateLabel(schedule.endsAt)+'.'};
 }
 async function prepareAttempt(exam){
- if(url)await refresh();
+ if(url)await refresh(exam==='periodica');
  const window=examWindow(exam);
  if(!window.allowed)return {error:window.message};
  const schedule=window.schedule;

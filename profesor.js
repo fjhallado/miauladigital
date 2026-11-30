@@ -152,7 +152,11 @@ function renderPeriodicAssessment(state,unavailable){
  const saved=state.periodicExam;
  const key=JSON.stringify(saved);
  $('teacherPeriodicFields').disabled=busy||unavailable||!api.remote;
- $('teacherPeriodicClear').disabled=!saved;
+ const active=!!saved&&state.periodicExamActive;
+ const toggle=$('teacherPeriodicToggle');
+ toggle.disabled=!saved||(!active&&periodicDirty);
+ toggle.textContent=active?'Desactivar examen':'Activar examen';
+ toggle.dataset.active=String(active);
  if(!periodicDirty&&periodicKey!==key){
   const draft=saved||periodicDefault;
   groupFields.forEach(input=>{input.checked=draft.groups.includes(Number(input.value));});
@@ -164,9 +168,11 @@ function renderPeriodicAssessment(state,unavailable){
  }
  const total=periodicTotal(readPeriodicConfig());
  $('teacherPeriodicTotal').textContent=total+' '+(total===1?'pregunta':'preguntas')+' en total · máximo '+marking.maxQuestions;
- $('teacherPeriodicActive').textContent=saved?
-  'Configuración activa · '+periodicTotal(saved)+' preguntas. Se aplica a los intentos que comiencen a partir de ahora.':
-  'Formato libre activo. El alumnado elige el contenido y el total de preguntas.';
+ const time=active?api.examWindow('periodica').message:'';
+ $('teacherPeriodicActive').textContent=active?
+  'Examen activado · '+periodicTotal(saved)+' preguntas guardadas. '+(time||'El alumnado ya puede empezar.'):
+  saved&&!periodicDirty?'Examen desactivado. Pulsa «Activar examen» para abrirlo al alumnado.':
+   'Examen desactivado. Guarda la configuración antes de activarlo.';
 }
 function periodicFeedback(text='',error=false){
  const feedback=$('teacherPeriodicFeedback');
@@ -259,7 +265,7 @@ async function save(path,method,body,success){
   }
   if(path==='/schedules'){timetableDirty=false;timetableKey=''}
   if(path==='/lab-deadlines'){labFormDirty=false;labFormKey=''}
-  if(path==='/periodic-exam'){periodicDirty=false;periodicKey=''}
+  if(path==='/periodic-exam'&&Object.hasOwn(body,'config')){periodicDirty=false;periodicKey=''}
   await api.refresh(true);
   notify(api.error?'El servidor guardó el cambio. La consulta posterior ha fallado.':success,!!api.error);
  }catch(error){
@@ -406,11 +412,11 @@ $('teacherPeriodicForm').addEventListener('submit',event=>{
  if(result.error){periodicFeedback(result.error,true);return;}
  save('/periodic-exam','PUT',{config:result.config},'Configuración guardada para los próximos intentos.');
 });
-$('teacherPeriodicClear').addEventListener('click',()=>{
- if(session?.role!=='admin'||api.error||busy)return;
- if(confirm('¿Volver al formato en el que el alumno elige el contenido y el número de preguntas?')){
-  save('/periodic-exam','PUT',{config:null},'Formato libre restaurado para los próximos intentos.');
- }
+$('teacherPeriodicToggle').addEventListener('click',()=>{
+ if(session?.role!=='admin'||api.error||busy||!api.status.periodicExam)return;
+ const active=!api.status.periodicExamActive;
+ if(active&&periodicDirty)return;
+ save('/periodic-exam','PUT',{active},active?'Examen activado.':'Examen desactivado para nuevos intentos.');
 });
 function gradeRow(grade){
  const row=document.createElement('tr');

@@ -1,7 +1,9 @@
-/* Examen de tabla periódica con configuración docente y formato libre. */
+/* Examen de tabla periódica con apertura y configuración docentes. */
 (()=>{'use strict';
 if(!document.body.classList.contains('exam-only'))return;
 const $=id=>document.getElementById(id);
+const marking=window.MAD_PERIODIC_MARKING;
+const {elements,groupNames}=marking;
 const modeLabels=Object.fromEntries(Object.entries(marking.types).map(([type,info])=>[type,info.question]));
 let items=[],index=0,student='',finished=false,closed=false,report=null,started=null;let navigationAlerts=[];
 const STORE='mi-aula-digital-examen-periodica-v1', ARCHIVE='mi-aula-digital-examen-periodica-archivo-v1';
@@ -72,10 +74,8 @@ function saveCompletion(){
  return {stored,reportStored};
 }
 function captureSelection(config){
- if(config)return {mode:'grupos',groups:config.groups,families:[],lanthanides:config.lanthanides,actinides:config.actinides,scope:config.scope,config};
- return {mode:choiceMode.value,groups:[...chosenGroups],families:[...chosenFamilies],lanthanides:lanthanidesCheck.checked,actinides:actinidesCheck.checked,scope:$('alcance').value,count:$('exam-cantidad').value}}
-function restoreSelection(s){if(!s)return;choiceMode.value=s.mode||'grupos';chosenGroups.clear();(s.groups||[]).forEach(x=>chosenGroups.add(x));chosenFamilies.clear();(s.families||[]).forEach(x=>chosenFamilies.add(x));lanthanidesCheck.checked=!!s.lanthanides;actinidesCheck.checked=!!s.actinides;$('alcance').value=s.scope||'118';$('exam-cantidad').value=s.count||'15';drawOptions();selectionSummary()}
-function lockSelection(locked){$('tipo-seleccion').disabled=locked;$('alcance').disabled=locked;$('exam-cantidad').disabled=locked;$('exam-alumno').readOnly=locked;for(const id of ['incluir-lantanidos','incluir-actinidos','seleccionar-todo','borrar-seleccion'])$(id).disabled=locked;document.querySelectorAll('#opciones-seleccion input').forEach(el=>el.disabled=locked)}
+ return {mode:'grupos',groups:config.groups,families:[],lanthanides:config.lanthanides,actinides:config.actinides,scope:config.scope,config};
+}
 function updateVisibility(){
  const navigationNotice=$('exam-navigation-finished');
  if(navigationNotice)navigationNotice.hidden=report?.motivo_fin!==window.MADExamNavigation?.reason;
@@ -83,12 +83,12 @@ function updateVisibility(){
  document.body.classList.toggle('exam-in-progress',!!started&&!finished);
  document.body.classList.toggle('exam-finished',!!started&&finished&&!closed);
  document.body.classList.toggle('exam-closed',closed);
- $('exam-config').hidden=!!started;
+ if(started)$('exam-config').hidden=$('exam-no-acceso').hidden=true;
  $('exam-sesion').hidden=!started||finished;
  $('exam-resultado').hidden=!finished||closed;
  $('exam-cerrado').hidden=!closed;
  $('exam-cerrado-descargar').hidden=!report;
- lockSelection(!!started);
+ $('exam-alumno').readOnly=!!started;
  $('exam-alert-count').textContent=navigationAlerts.length+' avisos de navegación';
  if(started){$('exam-identidad').textContent=student;$('exam-alumno').value=student}
 }
@@ -124,7 +124,6 @@ function bootExam(){
  timing=saved.timing||null;
  selectionSnapshot=saved.selection;
  navigationAlerts=Array.isArray(saved.navigationAlerts)?saved.navigationAlerts:[];
- restoreSelection(selectionSnapshot);
  updateVisibility();
  if(finished)queueGrade();
  if(closed)return;
@@ -195,7 +194,6 @@ async function authorizeReset(free=false){
  $('exam-pregunta').replaceChildren();
  $('exam-detalle').replaceChildren();
  updateVisibility();
- selectionSummary();
  updateExamAccess();
  $('exam-estado').textContent='Reinicio autorizado. Ya puedes comenzar un nuevo examen.';
  $('exam-alumno').focus();
@@ -210,7 +208,7 @@ function updateResetFreedom(){
  }
 }
 if(examPage){
- for(const id of ['exam-reiniciar-inicio','exam-reiniciar-sesion','exam-cerrado-reiniciar']){
+ for(const id of ['exam-reiniciar-sesion','exam-cerrado-reiniciar']){
   $(id).addEventListener('click',resetDialog);
  }
  $('exam-cancelar-reset').addEventListener('click',()=>$('exam-reset-dialog').close());
@@ -224,25 +222,6 @@ if(examPage){
 }
 
 const shuffle=a=>{let v=[...a];for(let i=v.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
-function selectionSummary(){
- const config=control?.status.periodicExam;
- if(config){
-  const types=Object.entries(config.counts).filter(([,count])=>count>0).map(([type,count])=>count+' de '+marking.types[type].label.toLowerCase());
-  const scope=config.scope===118?'tabla completa':'primeros '+config.scope+' elementos';
-  const content=[config.groups.length?'Grupos '+config.groups.join(', '):'',
-   config.lanthanides?'lantánidos (58–71)':'',config.actinides?'actínidos (90–103)':''].filter(Boolean).join(' · ');
-  const total=Object.values(config.counts).reduce((sum,count)=>sum+count,0);
-  $('exam-seleccion').textContent='Configuración del profesor · '+total+' '+(total===1?'pregunta':'preguntas')+' ('+types.join(', ')+'). '+content+' · '+scope+'.';
-  return;
- }
- let pool=filteredElements();$('exam-seleccion').textContent=`Selección actual: ${pool.length} elementos disponibles · ${choiceMode.value==='grupos'?chosenGroups.size+' columnas':chosenFamilies.size+' familias'}${choiceMode.value==='grupos'&&lanthanidesCheck.checked?' · Lantánidos':''}${choiceMode.value==='grupos'&&actinidesCheck.checked?' · Actínidos':''}. El examen se generará con esta selección.`;}
-$('tipo-seleccion').addEventListener('change',selectionSummary);$('alcance').addEventListener('change',selectionSummary);$('opciones-seleccion').addEventListener('change',selectionSummary);$('incluir-lantanidos').addEventListener('change',selectionSummary);$('incluir-actinidos').addEventListener('change',selectionSummary);$('seleccionar-todo').addEventListener('click',selectionSummary);$('borrar-seleccion').addEventListener('click',selectionSummary);selectionSummary();
-// Mix types as evenly as possible, shuffle question order, and avoid repeating an element
-// until the available pool has been exhausted.
-function createQuestions(pool,count){let source=shuffle(pool),cursor=0,used=new Set(),result=[];const types=shuffle(Array.from({length:count},(_,i)=>['simbolos','nombres','ubicacion'][i%3]));
- for(const type of types){let e=source.find(x=>!used.has(x.n));if(!e){source=shuffle(pool);used.clear();e=source[0]}used.add(e.n);result.push({type,n:e.n,answer:null});}
- return result;
-}
 function createConfiguredQuestions({config,pool}){
  const used=new Set(),result=[];
  // Valences have a smaller pool. Reserve those elements before the other question types.
@@ -276,31 +255,26 @@ function render(){let q=items[index],body=$('exam-pregunta');$('exam-identidad')
  }else{let input=document.createElement('input');input.className='exam-answer';input.type='text';input.maxLength=160;input.autocomplete='off';input.spellcheck=false;input.placeholder='Escribe tu respuesta';input.setAttribute('aria-label','Respuesta a la pregunta '+(index+1));input.value=q.answer??'';input.addEventListener('input',()=>{if(finished||tickExam())return;q.answer=input.value;$('exam-barra').style.width=`${100*savedAnswers()/items.length}%`;$('exam-contador').textContent=`${savedAnswers()} de ${items.length} respondidas`;saveExam()});body.append(input)}
  $('exam-anterior').disabled=index===0;$('exam-siguiente').disabled=index===items.length-1;$('exam-aviso').textContent='Puedes retroceder para revisar las respuestas antes de terminar.';
 }
-$('exam-empezar').addEventListener('click',async()=>{
- if(stale||starting||!storageReadable||started)return;
+$('exam-config').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(stale||starting||!storageReadable||started||!control)return;
  const name=$('exam-alumno').value.trim().replace(/\s+/g,' ');
- if(!name){$('exam-alumno').focus();$('exam-seleccion').textContent='Escribe el identificador antes de comenzar.';return}
- if(examPage&&control){
-  starting=true;
-  updateExamAccess();
-  const attempt=await control.prepareAttempt(examId);
-  starting=false;
-  updateExamAccess();
-  if(stale)return;
-  if(attempt.error){$('exam-estado').textContent=attempt.error;return}
-  ({timing,resetVersion}=attempt);
- }
- const config=control?.status.periodicExam;
- const recipe=config?marking.validateConfig(config):null;
- if(recipe?.error){$('exam-estado').textContent=recipe.error;return;}
- const pool=config?recipe.pool:filteredElements();
- if(!pool.length){selectionSummary();$('exam-seleccion').textContent+=' Selecciona al menos una columna o familia con elementos disponibles.';return}
+ if(!name){$('exam-alumno').focus();$('exam-estado').textContent='Escribe tu nombre o identificador.';return}
+ starting=true;
+ updateExamAccess();
+ const attempt=await control.prepareAttempt(examId);
+ starting=false;
+ updateExamAccess();
+ if(stale||attempt.error)return;
+ const recipe=marking.validateConfig(control.status.periodicExam);
+ if(recipe.error){$('exam-estado').textContent=recipe.error;return;}
+ ({timing,resetVersion}=attempt);
  student=name;
  navigationAlerts=[];
- items=config?createConfiguredQuestions(recipe):createQuestions(pool,Number($('exam-cantidad').value));
+ items=createConfiguredQuestions(recipe);
  index=0;
  started=new Date(clockNow()).toISOString();
- selectionSnapshot=captureSelection(recipe?.config);
+ selectionSnapshot=captureSelection(recipe.config);
  finished=false;
  closed=false;
  report=null;
@@ -353,7 +327,7 @@ function finishExam(reason){
  clearInterval(interval);
  interval=null;
  const correct=items.filter(grading).length,score=correct/items.length*10;
- const selection=selectionSnapshot||captureSelection();
+ const selection=selectionSnapshot||{mode:'grupos',groups:[],families:[],lanthanides:false,actinides:false,scope:118};
  report={tipo:'Examen mixto de tabla periódica · Mi Aula Digital',version:'1.4.55',alumno:student,inicio:started,fin:new Date(reason==='tiempo agotado'?control.attemptDeadline(timing):clockNow()).toISOString(),motivo_fin:reason,envioAutomatico:true,preguntas:items.length,aciertos:correct,nota:Number(score.toFixed(2)),avisos_navegacion:navigationAlerts,numero_avisos_navegacion:navigationAlerts.length,seleccion:{modo:selection.mode,grupos:selection.groups,familias:selection.families,lantanidos:selection.lanthanides,actinidos:selection.actinides,alcance:Number(selection.scope),...(selection.config?{reparto:selection.config.counts}:{})},respuestas:items.map((q,i)=>({numero:i+1,tipo:q.type,pregunta:questionText(q),elemento:byElement(q).name,simbolo:byElement(q).symbol,respuesta:submitted(q),respuesta_posicion:q.type==='ubicacion'?q.answer:null,solucion:expected(q),correcta:grading(q)}))};
  showResults();
  updateVisibility();
@@ -415,13 +389,15 @@ function startTimer(){
 }
 function updateExamAccess(){
  if(!examPage)return;
- const window=control?.examWindow(examId);
- $('exam-empezar').disabled=!storageReadable||starting||window?.allowed===false;
- $('exam-horario').textContent=window?.message||'';
- const fixed=!!control?.status.periodicExam;
- $('exam-filtros').hidden=fixed;
- $('exam-cantidad-label').hidden=fixed;
- if(!started)selectionSummary();
+ const access=control?.examWindow(examId);
+ const allowed=!!access?.allowed&&storageReadable;
+ $('exam-config').hidden=!!started||!allowed;
+ $('exam-no-acceso').hidden=!!started||allowed;
+ $('exam-disponibilidad').textContent=storageReadable?
+  access?.message||'No se pudo comprobar la disponibilidad del examen.':
+  'Este navegador no puede guardar un intento. Abre el examen en otro navegador.';
+ $('exam-empezar').disabled=!allowed||starting;
+ $('exam-horario').textContent=allowed?access.message:'';
  if(!finished&&control?.updateTiming(examId,timing))saveExam();
  tickExam();
  updateResetFreedom();
@@ -449,7 +425,7 @@ if(examPage){
  $('exam-cerrar').addEventListener('click',closeExam);
 }
 if(delivery)window.addEventListener(delivery.events,updateDelivery);
-$('exam-nuevo').addEventListener('click',()=>{if(examPage){resetDialog();return}items=[];report=null;finished=false;$('exam-resultado').hidden=true;$('exam-config').hidden=false;selectionSummary();$('exam-alumno').focus()});
+$('exam-nuevo').addEventListener('click',resetDialog);
 const checkNavigation=examPage?window.MADExamNavigation.watch({
  active:()=>!!started&&!finished&&!stale,
  leave(reason){

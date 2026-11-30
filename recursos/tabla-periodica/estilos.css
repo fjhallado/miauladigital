@@ -170,3 +170,8 @@ body{background:linear-gradient(rgba(5,12,28,.84),rgba(5,12,28,.9)),url("../../f
 .exam-only .exam-only-info{color:#cadbf2;margin:0 0 14px}.exam-only .exam-section{padding-top:12px}
 .exam-only #examen-tabla>p{margin-bottom:10px}.exam-only .return-strip>a{margin-right:12px}
 .exam-only .exam-reset-control{margin-left:10px}.exam-reset-dialog{background:#102444;color:#eaf4ff;border:1px solid #6b91bf;border-radius:16px;max-width:min(94vw,510px);padding:24px;box-shadow:0 20px 60px #0008}.exam-reset-dialog::backdrop{background:#030e20b8}.exam-reset-dialog h3{margin:0 0 9px}.exam-reset-dialog p{line-height:1.55}.exam-reset-dialog label{display:block;margin:15px 0 7px;font-weight:700}.exam-password-row{display:flex;gap:10px}.exam-password-row input{min-width:0;flex:1;padding:12px;background:#07172c;color:white;border:1px solid #6689b2;border-radius:9px;font-size:16px}.exam-reset-error{color:#ffb7b7;min-height:21px}.exam-reset-dialog .exam-navigation{justify-content:flex-end}.exam-only [hidden]{display:none!important}
+[data-periodic-exam][aria-disabled="true"] {
+ background:#203651;color:#a8b9cc;border:1px solid #4b6179;
+ box-shadow:none;cursor:not-allowed;filter:none;
+}
+.placement-challenge + .challenge-grid {margin-top:22px}

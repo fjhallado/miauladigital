@@ -43,7 +43,8 @@
 }
 .teacher-periodic-counts small {color: #b9d5ee}
 .teacher-periodic-state {padding: 10px 12px; border-radius: 8px; background: #0e223c}
-#teacherPeriodicClear {background: #24476f}
+#teacherPeriodicToggle {background: #1e6c58; border-color: #50a68b}
+#teacherPeriodicToggle[data-active="true"] {background: #642e47; border-color: #b06a88}
 .teacher-periodic-total {margin: 8px 0; font-weight: 730}
 #teacherPeriodicFeedback:empty {display: none}
 #teacherPeriodicFeedback[data-error="true"] {color: #ffb5bb}
