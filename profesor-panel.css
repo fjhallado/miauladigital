@@ -1,0 +1,54 @@
+.teacher-shell {max-width: 1020px}
+.teacher-panel {padding: clamp(16px, 3vw, 30px)}
+.teacher-session {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px}
+.teacher-session p, .teacher-session .teacher-actions {margin: 0}
+.teacher-feedback {margin: 12px 0 20px}
+.teacher-fold {margin: 10px 0; border: 1px solid #456b9b; border-radius: 12px; background: #112744}
+.teacher-fold[hidden] {display: none}
+.teacher-fold > summary {
+ display: flex; align-items: center; justify-content: space-between; gap: 10px;
+ cursor: pointer; list-style: none; padding: 14px 16px;
+ color: #eef7ff; font-size: 1.08rem; font-weight: 760;
+}
+.teacher-fold > summary::-webkit-details-marker {display: none}
+.teacher-fold > summary::after {
+ content: ''; flex: none; width: .56rem; height: .56rem;
+ border: solid #a7d4f9; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.teacher-fold[open] > summary::after {transform: rotate(225deg)}
+.teacher-fold > summary:focus-visible {outline: 2px solid #b5e1ff; outline-offset: -3px; border-radius: 12px}
+.teacher-fold-content {padding: 0 clamp(8px, 2vw, 16px) 12px}
+.teacher-fold-sub {background: #1a3658; border-color: #5277a2}
+.teacher-fold-sub > summary {font-size: 1rem}
+.teacher-fold-content > :first-child {margin-top: 0}
+.teacher-fold-content > :last-child {margin-bottom: 0}
+.teacher-periodic-options {border: 0; padding: 0; min-inline-size: 0}
+.teacher-periodic-options + .teacher-periodic-options {margin-top: 18px}
+.teacher-periodic-options legend {padding: 0; margin-bottom: 8px}
+.teacher-periodic-grid, .teacher-periodic-counts {display: grid; gap: 8px; margin: 12px 0}
+.teacher-periodic-grid {grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr))}
+.teacher-periodic-counts {grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr))}
+.teacher-periodic-grid label, .teacher-periodic-counts label {
+ border: 1px solid #456b9b; border-radius: 8px; padding: 9px;
+ background: #122a46; font-size: .91rem;
+}
+.teacher-periodic-grid label, .teacher-periodic-series label {display: flex; align-items: center; gap: 8px; cursor: pointer}
+.teacher-periodic-grid input, .teacher-periodic-series input {accent-color: #7bc5ff; flex: none}
+.teacher-periodic-grid label:has(input:checked) {border-color: #84cbff; background: #20476d}
+.teacher-periodic-series {display: flex; flex-wrap: wrap; gap: 10px 18px}
+.teacher-periodic-counts label {display: grid; grid-template-rows: minmax(2.65em, auto) auto 1fr; align-items: start; gap: 6px}
+.teacher-periodic-counts input {
+ width: 100%; min-height: 40px; padding: 6px; border: 1px solid #658dbd;
+ border-radius: 8px; color: white; background: #0c1f3b; font: inherit;
+}
+.teacher-periodic-counts small {color: #b9d5ee}
+.teacher-periodic-state {padding: 10px 12px; border-radius: 8px; background: #0e223c}
+#teacherPeriodicClear {background: #24476f}
+.teacher-periodic-total {margin: 8px 0; font-weight: 730}
+#teacherPeriodicFeedback:empty {display: none}
+#teacherPeriodicFeedback[data-error="true"] {color: #ffb5bb}
+@media (max-width: 520px) {
+ .teacher-shell {padding: 0 10px; margin-top: 18px}
+ .teacher-fold > summary {padding: 12px}
+ .teacher-fold .teacher-schedule {padding: 10px}
+}

@@ -2,7 +2,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const api=window.MAD_CONTROL;
-if(!api){
+const marking=window.MAD_PERIODIC_MARKING;
+if(!api||!marking){
  $('teacherError').textContent='No se ha podido cargar el acceso docente. Recarga la página.';
  return;
 }
@@ -18,6 +19,32 @@ const figureFields=Array.from({length:5},(_,i)=>{
  $('teacherScheduleFigures').append(label);
  return select;
 });
+const periodicDefault={
+ groups:[1,2,13,14,15,16,17,18],scope:20,lanthanides:false,actinides:false,
+ counts:{simbolos:3,nombres:3,ubicacion:3,grupos:3,valencias:3}
+};
+const groupFields=marking.groupNames.map((name,index)=>{
+ const group=index+1;
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';
+ input.value=group;
+ label.append(input,'Grupo '+group+' · '+(group===1?'Alcalinos e hidrógeno':name));
+ $('teacherPeriodicGroups').append(label);
+ return input;
+});
+const countFields=Object.fromEntries(Object.entries(marking.types).map(([key,type])=>{
+ const label=document.createElement('label'),input=document.createElement('input'),help=document.createElement('small');
+ input.type='number';
+ input.min='0';
+ input.max=marking.maxQuestions;
+ input.step='1';
+ input.required=true;
+ input.setAttribute('aria-label',type.label);
+ help.textContent=type.example;
+ label.append(type.label,input,help);
+ $('teacherPeriodicCounts').append(label);
+ return [key,input];
+}));
 let session=null;
 let busy=false;
 const madridFields=new Intl.DateTimeFormat('en-CA',{
@@ -26,6 +53,7 @@ const madridFields=new Intl.DateTimeFormat('en-CA',{
 });
 let timetableDirty=false,timetableKey='';
 let labFormDirty=false,labFormKey='';
+let periodicDirty=false,periodicKey='';
 let commentPage=null,commentLoad=0;
 let gradePage=null,gradeRevision=null,gradeBusy=false;
 let accountBusy=false,editingAccount='';
@@ -108,6 +136,43 @@ function renderLabDeadline(state,unavailable){
  if($('teacherLabInfo').textContent!==info)$('teacherLabInfo').textContent=info;
 }
 
+function readPeriodicConfig(){
+ return {
+  groups:groupFields.filter(input=>input.checked).map(input=>Number(input.value)),
+  scope:Number($('teacherPeriodicScope').value),
+  lanthanides:$('teacherPeriodicLanthanides').checked,
+  actinides:$('teacherPeriodicActinides').checked,
+  counts:Object.fromEntries(Object.entries(countFields).map(([key,input])=>[key,input.valueAsNumber]))
+ };
+}
+function periodicTotal(config){
+ return Object.values(config.counts).reduce((sum,count)=>sum+(Number.isFinite(count)?count:0),0);
+}
+function renderPeriodicAssessment(state,unavailable){
+ const saved=state.periodicExam;
+ const key=JSON.stringify(saved);
+ $('teacherPeriodicFields').disabled=busy||unavailable||!api.remote;
+ $('teacherPeriodicClear').disabled=!saved;
+ if(!periodicDirty&&periodicKey!==key){
+  const draft=saved||periodicDefault;
+  groupFields.forEach(input=>{input.checked=draft.groups.includes(Number(input.value));});
+  $('teacherPeriodicScope').value=draft.scope;
+  $('teacherPeriodicLanthanides').checked=draft.lanthanides;
+  $('teacherPeriodicActinides').checked=draft.actinides;
+  for(const [type,input] of Object.entries(countFields))input.value=draft.counts[type];
+  periodicKey=key;
+ }
+ const total=periodicTotal(readPeriodicConfig());
+ $('teacherPeriodicTotal').textContent=total+' '+(total===1?'pregunta':'preguntas')+' en total · máximo '+marking.maxQuestions;
+ $('teacherPeriodicActive').textContent=saved?
+  'Configuración activa · '+periodicTotal(saved)+' preguntas. Se aplica a los intentos que comiencen a partir de ahora.':
+  'Formato libre activo. El alumnado elige el contenido y el total de preguntas.';
+}
+function periodicFeedback(text='',error=false){
+ const feedback=$('teacherPeriodicFeedback');
+ feedback.textContent=text;
+ feedback.dataset.error=String(error);
+}
 function message(text,error=false){
  const node=$('teacherStatus');
  node.textContent=text;
@@ -122,7 +187,8 @@ function render(){
  const state=api.status;
  const unavailable=!api.ready||!!api.error;
  $('teacherIdentity').textContent=session.username+(admin?' · Administración':' · Profesorado');
- $('teacherAdminSettings').hidden=!admin;
+ for(const id of ['teacherAdminSettings','teacherPeriodicSection','teacherGradesSection',
+  'teacherBoardsSection','teacherAccountsSection','teacherResourcesSection'])$(id).hidden=!admin;
  $('teacherComments').hidden=!admin;
  $('teacherPeriodicGrades').hidden=!admin;
  $('teacherAccounts').hidden=!admin;
@@ -134,6 +200,7 @@ function render(){
   }
   renderTimetable(state,unavailable);
   renderLabDeadline(state,unavailable);
+  renderPeriodicAssessment(state,unavailable);
  }
  $('teacherReset').disabled=busy||unavailable;
  $('teacherLogout').disabled=busy||accountBusy||worksheetUpload;
@@ -168,7 +235,7 @@ async function logIn(event){
    loadPeriodicGrades();
    loadAccounts();
   }
-  if(session)$('teacherExamChoice').focus();
+  if(session)$('teacherIdentity').focus();
  }
 }
 function request(path,method,body){
@@ -180,8 +247,9 @@ function request(path,method,body){
 async function save(path,method,body,success){
  if(busy||!session)return;
  busy=true;
+ const notify=path==='/periodic-exam'?periodicFeedback:message;
  render();
- message('Guardando cambios…');
+ notify('Guardando cambios…');
  try{
   const response=await request(path,method,body);
   if(!checkTeacherSession(response))return;
@@ -191,10 +259,11 @@ async function save(path,method,body,success){
   }
   if(path==='/schedules'){timetableDirty=false;timetableKey=''}
   if(path==='/lab-deadlines'){labFormDirty=false;labFormKey=''}
+  if(path==='/periodic-exam'){periodicDirty=false;periodicKey=''}
   await api.refresh(true);
-  message(api.error?'El servidor guardó el cambio. La consulta posterior ha fallado.':success,!!api.error);
+  notify(api.error?'El servidor guardó el cambio. La consulta posterior ha fallado.':success,!!api.error);
  }catch(error){
-  message(error.message,true);
+  notify(error.message,true);
   await api.refresh(true);
  }finally{
   busy=false;
@@ -221,6 +290,9 @@ function closeSession(){
  timetableKey='';
  labFormDirty=false;
  labFormKey='';
+ periodicDirty=false;
+ periodicKey='';
+ periodicFeedback();
  $('teacherCommentList').replaceChildren();
  $('teacherGradeRows').replaceChildren();
  $('teacherGradesStatus').textContent='';
@@ -321,6 +393,24 @@ $('teacherLabRemove').addEventListener('click',()=>{
  if(!api.remote||api.error||busy)return;
  const lab=$('teacherLabTarget').value;
  save('/lab-deadlines','PUT',{lab,closesAt:null},'Laboratorio abierto sin fecha límite.');
+});
+$('teacherPeriodicForm').addEventListener('input',()=>{
+ periodicDirty=true;
+ periodicFeedback();
+ renderPeriodicAssessment(api.status,!api.ready||!!api.error);
+});
+$('teacherPeriodicForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(session?.role!=='admin'||api.error||busy)return;
+ const result=marking.validateConfig(readPeriodicConfig());
+ if(result.error){periodicFeedback(result.error,true);return;}
+ save('/periodic-exam','PUT',{config:result.config},'Configuración guardada para los próximos intentos.');
+});
+$('teacherPeriodicClear').addEventListener('click',()=>{
+ if(session?.role!=='admin'||api.error||busy)return;
+ if(confirm('¿Volver al formato en el que el alumno elige el contenido y el número de preguntas?')){
+  save('/periodic-exam','PUT',{config:null},'Formato libre restaurado para los próximos intentos.');
+ }
 });
 function gradeRow(grade){
  const row=document.createElement('tr');

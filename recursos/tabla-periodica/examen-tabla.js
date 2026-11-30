@@ -1,7 +1,8 @@
-/* Examen mixto: usa el conjunto de elementos y los filtros definidos por el laboratorio. */
+/* Examen de tabla periódica con configuración docente y formato libre. */
 (()=>{'use strict';
 if(!document.body.classList.contains('exam-only'))return;
-const $=id=>document.getElementById(id),modeLabels={simbolos:'Nombre → símbolo',nombres:'Símbolo → nombre',ubicacion:'Ubicación en la tabla'};
+const $=id=>document.getElementById(id);
+const modeLabels=Object.fromEntries(Object.entries(marking.types).map(([type,info])=>[type,info.question]));
 let items=[],index=0,student='',finished=false,closed=false,report=null,started=null;let navigationAlerts=[];
 const STORE='mi-aula-digital-examen-periodica-v1', ARCHIVE='mi-aula-digital-examen-periodica-archivo-v1';
 const COMPLETED='mi-aula-digital-examen-periodica-finalizado-v1';
@@ -70,7 +71,9 @@ function saveCompletion(){
  }catch{}
  return {stored,reportStored};
 }
-function captureSelection(){return {mode:choiceMode.value,groups:[...chosenGroups],families:[...chosenFamilies],lanthanides:lanthanidesCheck.checked,actinides:actinidesCheck.checked,scope:$('alcance').value,count:$('exam-cantidad').value}}
+function captureSelection(config){
+ if(config)return {mode:'grupos',groups:config.groups,families:[],lanthanides:config.lanthanides,actinides:config.actinides,scope:config.scope,config};
+ return {mode:choiceMode.value,groups:[...chosenGroups],families:[...chosenFamilies],lanthanides:lanthanidesCheck.checked,actinides:actinidesCheck.checked,scope:$('alcance').value,count:$('exam-cantidad').value}}
 function restoreSelection(s){if(!s)return;choiceMode.value=s.mode||'grupos';chosenGroups.clear();(s.groups||[]).forEach(x=>chosenGroups.add(x));chosenFamilies.clear();(s.families||[]).forEach(x=>chosenFamilies.add(x));lanthanidesCheck.checked=!!s.lanthanides;actinidesCheck.checked=!!s.actinides;$('alcance').value=s.scope||'118';$('exam-cantidad').value=s.count||'15';drawOptions();selectionSummary()}
 function lockSelection(locked){$('tipo-seleccion').disabled=locked;$('alcance').disabled=locked;$('exam-cantidad').disabled=locked;$('exam-alumno').readOnly=locked;for(const id of ['incluir-lantanidos','incluir-actinidos','seleccionar-todo','borrar-seleccion'])$(id).disabled=locked;document.querySelectorAll('#opciones-seleccion input').forEach(el=>el.disabled=locked)}
 function updateVisibility(){
@@ -221,13 +224,40 @@ if(examPage){
 }
 
 const shuffle=a=>{let v=[...a];for(let i=v.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
-function selectionSummary(){let pool=filteredElements();$('exam-seleccion').textContent=`Selección actual: ${pool.length} elementos disponibles · ${choiceMode.value==='grupos'?chosenGroups.size+' columnas':chosenFamilies.size+' familias'}${choiceMode.value==='grupos'&&lanthanidesCheck.checked?' · Lantánidos':''}${choiceMode.value==='grupos'&&actinidesCheck.checked?' · Actínidos':''}. El examen se generará con esta selección.`;}
+function selectionSummary(){
+ const config=control?.status.periodicExam;
+ if(config){
+  const types=Object.entries(config.counts).filter(([,count])=>count>0).map(([type,count])=>count+' de '+marking.types[type].label.toLowerCase());
+  const scope=config.scope===118?'tabla completa':'primeros '+config.scope+' elementos';
+  const content=[config.groups.length?'Grupos '+config.groups.join(', '):'',
+   config.lanthanides?'lantánidos (58–71)':'',config.actinides?'actínidos (90–103)':''].filter(Boolean).join(' · ');
+  const total=Object.values(config.counts).reduce((sum,count)=>sum+count,0);
+  $('exam-seleccion').textContent='Configuración del profesor · '+total+' '+(total===1?'pregunta':'preguntas')+' ('+types.join(', ')+'). '+content+' · '+scope+'.';
+  return;
+ }
+ let pool=filteredElements();$('exam-seleccion').textContent=`Selección actual: ${pool.length} elementos disponibles · ${choiceMode.value==='grupos'?chosenGroups.size+' columnas':chosenFamilies.size+' familias'}${choiceMode.value==='grupos'&&lanthanidesCheck.checked?' · Lantánidos':''}${choiceMode.value==='grupos'&&actinidesCheck.checked?' · Actínidos':''}. El examen se generará con esta selección.`;}
 $('tipo-seleccion').addEventListener('change',selectionSummary);$('alcance').addEventListener('change',selectionSummary);$('opciones-seleccion').addEventListener('change',selectionSummary);$('incluir-lantanidos').addEventListener('change',selectionSummary);$('incluir-actinidos').addEventListener('change',selectionSummary);$('seleccionar-todo').addEventListener('click',selectionSummary);$('borrar-seleccion').addEventListener('click',selectionSummary);selectionSummary();
 // Mix types as evenly as possible, shuffle question order, and avoid repeating an element
 // until the available pool has been exhausted.
 function createQuestions(pool,count){let source=shuffle(pool),cursor=0,used=new Set(),result=[];const types=shuffle(Array.from({length:count},(_,i)=>['simbolos','nombres','ubicacion'][i%3]));
  for(const type of types){let e=source.find(x=>!used.has(x.n));if(!e){source=shuffle(pool);used.clear();e=source[0]}used.add(e.n);result.push({type,n:e.n,answer:null});}
  return result;
+}
+function createConfiguredQuestions({config,pool}){
+ const used=new Set(),result=[];
+ // Valences have a smaller pool. Reserve those elements before the other question types.
+ const order=['valencias',...Object.keys(marking.types).filter(type=>type!=='valencias')];
+ for(const type of order){
+  const count=config.counts[type];
+  if(!count)continue;
+  const shuffled=shuffle(pool.filter(e=>marking.isEligible(e,type)));
+  const candidates=shuffled.filter(e=>!used.has(e.n)).concat(shuffled.filter(e=>used.has(e.n)));
+  for(const e of candidates.slice(0,count)){
+   used.add(e.n);
+   result.push({type,n:e.n,answer:null});
+  }
+ }
+ return shuffle(result);
 }
 function byElement(q){return elements[q.n-1]}
 function savedAnswers(){return items.filter(q=>q.answer!==null&&String(q.answer).trim()!=='').length}
@@ -250,8 +280,6 @@ $('exam-empezar').addEventListener('click',async()=>{
  if(stale||starting||!storageReadable||started)return;
  const name=$('exam-alumno').value.trim().replace(/\s+/g,' ');
  if(!name){$('exam-alumno').focus();$('exam-seleccion').textContent='Escribe el identificador antes de comenzar.';return}
- const pool=filteredElements(),count=Number($('exam-cantidad').value);
- if(!pool.length){selectionSummary();$('exam-seleccion').textContent+=' Selecciona al menos una columna o familia con elementos disponibles.';return}
  if(examPage&&control){
   starting=true;
   updateExamAccess();
@@ -262,12 +290,17 @@ $('exam-empezar').addEventListener('click',async()=>{
   if(attempt.error){$('exam-estado').textContent=attempt.error;return}
   ({timing,resetVersion}=attempt);
  }
+ const config=control?.status.periodicExam;
+ const recipe=config?marking.validateConfig(config):null;
+ if(recipe?.error){$('exam-estado').textContent=recipe.error;return;}
+ const pool=config?recipe.pool:filteredElements();
+ if(!pool.length){selectionSummary();$('exam-seleccion').textContent+=' Selecciona al menos una columna o familia con elementos disponibles.';return}
  student=name;
  navigationAlerts=[];
- items=createQuestions(pool,count);
+ items=config?createConfiguredQuestions(recipe):createQuestions(pool,Number($('exam-cantidad').value));
  index=0;
  started=new Date(clockNow()).toISOString();
- selectionSnapshot=captureSelection();
+ selectionSnapshot=captureSelection(recipe?.config);
  finished=false;
  closed=false;
  report=null;
@@ -287,12 +320,7 @@ $('exam-empezar').addEventListener('click',async()=>{
 });
 $('exam-anterior').addEventListener('click',()=>{if(!finished&&!tickExam()&&index){index--;render();saveExam()}});$('exam-siguiente').addEventListener('click',()=>{if(!finished&&!tickExam()&&index<items.length-1){index++;render();saveExam()}});
 function grading(q){return marking.correct(q)}
-function questionText(q){
- const element=byElement(q);
- if(q.type==='simbolos')return '¿Cuál es el símbolo del '+element.name+'?';
- if(q.type==='nombres')return '¿Cómo se llama el elemento '+element.symbol+'?';
- return '¿Dónde colocarías '+element.symbol+' en la tabla periódica?';
-}
+function questionText(q){return marking.questionText(q);}
 function updateDelivery(){
  for(const id of ['exam-note-delivery','exam-cerrado-delivery']){
   const node=$(id);
@@ -309,11 +337,12 @@ function queueGrade(){
    const trimmed=typeof answer==='string'?answer.trim():answer;
    return {n,type,answer:typeof trimmed==='string'&&trimmed.length>160?'(respuesta demasiado larga)':trimmed??null};
   });
-  delivery.enqueue({alumno:report.alumno,inicio:report.inicio,fin:report.fin,items:answers});
+  const configuracion=selectionSnapshot?.config;
+  delivery.enqueue({alumno:report.alumno,inicio:report.inicio,fin:report.fin,items:answers,...(configuracion?{configuracion}:{})});
  }
  updateDelivery();
 }
-function expected(q){let e=byElement(q);return q.type==='simbolos'?e.symbol:q.type==='nombres'?e.name:`Grupo ${e.g}, ${e.p>7?'serie inferior':`período ${e.p}`}`}
+function expected(q){return marking.solution(q);}
 function submitted(q){if(q.type!=='ubicacion')return String(q.answer??'').trim()||'(sin respuesta)';const e=elements[Number(q.answer)-1];return e?`Grupo ${e.g}, ${e.p>7?'serie inferior':`período ${e.p}`}`:'(sin respuesta)'}
 function finishExam(reason){
  if(finished||stale||!items.length)return;
@@ -324,7 +353,8 @@ function finishExam(reason){
  clearInterval(interval);
  interval=null;
  const correct=items.filter(grading).length,score=correct/items.length*10;
- report={tipo:'Examen mixto de tabla periódica · Mi Aula Digital',version:'1.4.55',alumno:student,inicio:started,fin:new Date(reason==='tiempo agotado'?control.attemptDeadline(timing):clockNow()).toISOString(),motivo_fin:reason,envioAutomatico:true,preguntas:items.length,aciertos:correct,nota:Number(score.toFixed(2)),avisos_navegacion:navigationAlerts,numero_avisos_navegacion:navigationAlerts.length,seleccion:{modo:choiceMode.value,grupos:[...chosenGroups],familias:[...chosenFamilies],lantanidos:lanthanidesCheck.checked,actinidos:actinidesCheck.checked,alcance:Number($('alcance').value)},respuestas:items.map((q,i)=>({numero:i+1,tipo:q.type,pregunta:questionText(q),elemento:byElement(q).name,simbolo:byElement(q).symbol,respuesta:submitted(q),respuesta_posicion:q.type==='ubicacion'?q.answer:null,solucion:expected(q),correcta:grading(q)}))};
+ const selection=selectionSnapshot||captureSelection();
+ report={tipo:'Examen mixto de tabla periódica · Mi Aula Digital',version:'1.4.55',alumno:student,inicio:started,fin:new Date(reason==='tiempo agotado'?control.attemptDeadline(timing):clockNow()).toISOString(),motivo_fin:reason,envioAutomatico:true,preguntas:items.length,aciertos:correct,nota:Number(score.toFixed(2)),avisos_navegacion:navigationAlerts,numero_avisos_navegacion:navigationAlerts.length,seleccion:{modo:selection.mode,grupos:selection.groups,familias:selection.families,lantanidos:selection.lanthanides,actinidos:selection.actinides,alcance:Number(selection.scope),...(selection.config?{reparto:selection.config.counts}:{})},respuestas:items.map((q,i)=>({numero:i+1,tipo:q.type,pregunta:questionText(q),elemento:byElement(q).name,simbolo:byElement(q).symbol,respuesta:submitted(q),respuesta_posicion:q.type==='ubicacion'?q.answer:null,solucion:expected(q),correcta:grading(q)}))};
  showResults();
  updateVisibility();
  const saved=saveCompletion();
@@ -388,6 +418,10 @@ function updateExamAccess(){
  const window=control?.examWindow(examId);
  $('exam-empezar').disabled=!storageReadable||starting||window?.allowed===false;
  $('exam-horario').textContent=window?.message||'';
+ const fixed=!!control?.status.periodicExam;
+ $('exam-filtros').hidden=fixed;
+ $('exam-cantidad-label').hidden=fixed;
+ if(!started)selectionSummary();
  if(!finished&&control?.updateTiming(examId,timing))saveExam();
  tickExam();
  updateResetFreedom();

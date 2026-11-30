@@ -2,7 +2,7 @@
 'use strict';
 const WIDTH=1240,HEIGHT=1754,MARGIN=96,BODY_WIDTH=WIDTH-2*MARGIN;
 const printDate=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
-const labels={simbolos:'Símbolo',nombres:'Nombre',ubicacion:'Ubicación'};
+const labels={simbolos:'Símbolo',nombres:'Nombre',ubicacion:'Ubicación',grupos:'Grupos y series',valencias:'Números de oxidación'};
 const b64=bytes=>Uint8Array.from(atob(bytes),character=>character.charCodeAt(0));
 
 function lines(ctx,text,width){
