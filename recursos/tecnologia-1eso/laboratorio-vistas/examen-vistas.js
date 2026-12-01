@@ -23,8 +23,8 @@
   const request=window.MADLamina.request;
   let record=readRecord(),starting=false,resetting=false,delivery=null,automatic=false;
   const schedule=()=>api.status.schedules.vistas;
-  const matches=(planned,saved=record)=>!!(saved&&saved.startsAt===(planned?.startsAt??null)&&
-   (!planned||figuresOf(planned).join(',')===saved.figures.join(',')));
+  const matches=(planned,saved=record)=>!!saved&&saved.startsAt===(planned?.startsAt??null)&&
+   (!planned||planned.draw||saved.attempt?.byLevel||figuresOf(planned).join(',')===saved.figures.join(','));
   const open=planned=>api.remote&&api.ready&&!api.error&&api.labAccess('vistas').allowed&&
    (planned?api.now()>=planned.startsAt&&api.now()<planned.endsAt:!!api.status.viewExamDefaultMinutes);
   const canReset=()=>!!record&&open(schedule())&&api.examVersion('vistas')>(record.attempt?.resetVersion??record.resetVersion??0);
@@ -97,8 +97,10 @@
    workspace.inert=!canEdit();
    let description;
    if(canStart){
-    const count=figuresOf(planned).length;
-    description=planned?'Convocatoria programada · '+sheetCount(count)+' · '+planned.minutes+' min. El intento empieza al pulsar Comenzar.':
+    const draw=planned?.draw;
+    const count=draw?draw.easy+draw.intermediate:figuresOf(planned).length;
+    description=planned?'Convocatoria programada · '+sheetCount(count)+' · '+planned.minutes+' min.'+
+     (draw?' Las figuras se sortean al comenzar.':' El intento empieza al pulsar Comenzar.'):
      'Examen aleatorio · 5 láminas · '+api.status.viewExamDefaultMinutes+' min. El intento empieza al pulsar Comenzar.';
    }
    else if(dismissed)description='Examen cerrado. Puedes volver a descargar tu PDF para subirlo a Teams.';

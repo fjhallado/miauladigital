@@ -6,6 +6,12 @@
 .teacher-schedule select{background:#0c1f3b;color:white;padding:8px;border:1px solid #658dbd;border-radius:9px}
 .teacher-schedule .teacher-form{margin-top:12px}
 .teacher-schedule .teacher-hint{margin:10px 0}
+.teacher-figure-level{border:1px solid #456b9b;border-radius:10px;padding:12px;margin:12px 0;min-inline-size:0}
+.teacher-figure-pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:6px;margin-top:10px}
+.teacher-figure-pool label{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #456b9b;border-radius:7px;background:#102542;font-size:.88rem;cursor:pointer}
+.teacher-figure-pool label:has(input:checked){border-color:#84cbff;background:#20476d}
+.teacher-figure-pool input{margin:0;accent-color:#7bc5ff}
+#teacherScheduleDrawInfo[data-error]{color:#ffc4ce}
 #teacherComments[hidden],.teacher-schedule [hidden]{display:none}
 .teacher-schedule button.danger{background:#642e47;border-color:#b06a88;color:#fff0f5}
 .teacher-schedule button.danger:hover:enabled{background:#7b3956}
@@ -141,10 +147,29 @@
 </select></label>
 <label id="teacherScheduleMinutesLabel" hidden>Duración por intento (minutos)
 <input id="teacherScheduleMinutes" type="number" min="1" step="1" disabled></label>
+<label id="teacherScheduleSelectionLabel" hidden>Selección de figuras
+<select id="teacherScheduleSelection" disabled>
+<option value="fixed">Mismas figuras para todos</option>
+<option value="draw">Sorteo por nivel para cada alumno</option>
+</select></label>
 <label id="teacherScheduleCountLabel" hidden>Número de láminas
 <select id="teacherScheduleCount" disabled><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 </div>
 <div class="teacher-form" id="teacherScheduleFigures" hidden></div>
+<div id="teacherScheduleDraw" hidden>
+<p class="teacher-hint">Marca las figuras que pueden salir e indica cuántas láminas se sortean de cada nivel.</p>
+<fieldset class="teacher-figure-level">
+<legend>Nivel fácil</legend>
+<label>Láminas fáciles <input id="teacherDrawEasy" type="number" min="0" max="24" step="1" value="0" required disabled></label>
+<div class="teacher-figure-pool" id="teacherDrawEasyPool"></div>
+</fieldset>
+<fieldset class="teacher-figure-level">
+<legend>Nivel intermedio</legend>
+<label>Láminas intermedias <input id="teacherDrawIntermediate" type="number" min="0" max="24" step="1" value="0" required disabled></label>
+<div class="teacher-figure-pool" id="teacherDrawIntermediatePool"></div>
+</fieldset>
+<p id="teacherScheduleDrawInfo" role="status"></p>
+</div>
 <p class="teacher-hint" id="teacherSchedulePolicy"></p>
 <p id="teacherScheduleInfo" role="status"></p>
 <div class="teacher-actions">
@@ -239,4 +264,4 @@
 </fieldset>
 </div></details>
 <p class="teacher-hint" id="teacherSecurityNote"></p></section>
-</div></main><footer class="container"><strong>Mi Aula Digital</strong><span>Creada por Francisco José Hallado Fernández</span></footer><script src="recursos/tabla-periodica/correccion-periodica.js?v=1.4.161"></script><script src="profesor.js?v=1.4.163"></script></body></html>
+</div></main><footer class="container"><strong>Mi Aula Digital</strong><span>Creada por Francisco José Hallado Fernández</span></footer><script src="recursos/tabla-periodica/correccion-periodica.js?v=1.4.161"></script><script src="profesor.js?v=1.4.166"></script></body></html>

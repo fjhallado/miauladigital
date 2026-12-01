@@ -9,7 +9,8 @@ if(!api||!marking){
 }
 const fields={teacherGames:'gamesEnabled',teacherLabs:'labsEnabled',teacherExams:'examsUnlocked',teacherCommentsAuto:'commentsAutoPublish'};
 const examNames={tic:'Programación TIC II',periodica:'Tabla Periódica',vistas:'Vistas',both:'TIC II y Tabla Periódica'};
-const figureNumbers=Array.from({length:24},(_,i)=>i+1);
+const easyFigureCount=24;
+const figureNumbers=Array.from({length:48},(_,i)=>i+1);
 const figureFields=Array.from({length:5},(_,i)=>{
  const label=document.createElement('label'),select=document.createElement('select');
  label.textContent='Figura de la lámina '+(i+1);
@@ -19,6 +20,16 @@ const figureFields=Array.from({length:5},(_,i)=>{
  $('teacherScheduleFigures').append(label);
  return select;
 });
+const viewDrawFields=figureNumbers.map(number=>{
+ const label=document.createElement('label'),input=document.createElement('input');
+ input.type='checkbox';
+ input.value=number;
+ input.disabled=true;
+ label.append(input,'Figura '+number);
+ $(number<=easyFigureCount?'teacherDrawEasyPool':'teacherDrawIntermediatePool').append(label);
+ return input;
+});
+const viewDrawCounts=[$('teacherDrawEasy'),$('teacherDrawIntermediate')];
 const periodicDefault={
  groups:[1,2,13,14,15,16,17,18],scope:20,lanthanides:false,actinides:false,
  counts:{simbolos:3,nombres:3,ubicacion:3,grupos:3,valencias:3}
@@ -73,6 +84,27 @@ function readDateField(field){
  if(matches.length!==1)throw Error('Esa hora es ambigua o no existe por el cambio de hora. Elige otra.');
  return matches[0];
 }
+function readViewDraw(){
+ const pool=viewDrawFields.filter(field=>field.checked).map(field=>Number(field.value));
+ const [easy,intermediate]=viewDrawCounts.map(field=>field.valueAsNumber);
+ return {pool,easy,intermediate};
+}
+function viewDrawFeedback(){
+ const {pool,easy,intermediate}=readViewDraw();
+ const availableEasy=pool.filter(number=>number<=easyFigureCount).length;
+ const availableIntermediate=pool.length-availableEasy;
+ let error='';
+ if(!viewDrawCounts.every(field=>field.validity.valid))error='Introduce un número entero de 0 a 24 en cada nivel.';
+ else if(easy>availableEasy)error='Marca al menos '+easy+' figuras fáciles para el sorteo.';
+ else if(intermediate>availableIntermediate)error='Marca al menos '+intermediate+' figuras intermedias para el sorteo.';
+ else if(easy+intermediate===0)error='Indica al menos una lámina para el examen.';
+ const info=$('teacherScheduleDrawInfo');
+ const message=pool.length+' figuras elegidas ('+availableEasy+' fáciles y '+availableIntermediate+' intermedias). '+
+  (error||'Cada alumno recibirá '+(easy+intermediate)+' láminas sin repetir.');
+ info.toggleAttribute('data-error',!!error);
+ if(info.textContent!==message)info.textContent=message;
+ return error;
+}
 function renderTimetable(state,unavailable){
  const target=$('teacherScheduleTarget').value;
  const cafe=target==='cafeteria';
@@ -85,9 +117,8 @@ function renderTimetable(state,unavailable){
  $('teacherScheduleMinutesLabel').hidden=cafe;
  $('teacherScheduleMinutes').disabled=cafe;
  $('teacherScheduleMinutes').required=!cafe;
- $('teacherScheduleCountLabel').hidden=!vistas;
- $('teacherScheduleCount').disabled=!vistas;
- $('teacherScheduleFigures').hidden=!vistas;
+ $('teacherScheduleSelectionLabel').hidden=!vistas;
+ $('teacherScheduleSelection').disabled=!vistas;
  $('teacherCancelSchedule').disabled=!schedule;
  if(!timetableDirty&&key!==timetableKey){
   const start=Math.ceil(api.now()/300000)*300000;
@@ -95,14 +126,26 @@ function renderTimetable(state,unavailable){
   $('teacherScheduleEnd').value=dateField(schedule?.endsAt??start+3600000);
   $('teacherScheduleMode').value=schedule?.mode??'open';
   $('teacherScheduleMinutes').value=schedule?.minutes??60;
+  $('teacherScheduleSelection').value=schedule?.draw?'draw':'fixed';
+  const {pool=[],easy=0,intermediate=0}=schedule?.draw??{};
+  viewDrawFields.forEach(field=>{field.checked=pool.includes(Number(field.value));});
+  viewDrawCounts[0].value=easy;
+  viewDrawCounts[1].value=intermediate;
   const figures=schedule?.figures??[schedule?.figure??1];
   $('teacherScheduleCount').value=figures.length;
   const defaults=figures.concat(figureNumbers.filter(number=>!figures.includes(number)));
   figureFields.forEach((field,i)=>{field.value=defaults[i]});
   timetableKey=key;
  }
+ const byLevel=vistas&&$('teacherScheduleSelection').value==='draw',fixed=vistas&&!byLevel;
+ $('teacherScheduleDraw').hidden=!byLevel;
+ for(const field of [...viewDrawCounts,...viewDrawFields])field.disabled=!byLevel;
+ if(byLevel)viewDrawFeedback();
+ $('teacherScheduleCountLabel').hidden=!fixed;
+ $('teacherScheduleCount').disabled=!fixed;
+ $('teacherScheduleFigures').hidden=!fixed;
  const count=Number($('teacherScheduleCount').value);
- figureFields.forEach((field,i)=>{field.disabled=!vistas||i>=count;field.parentElement.hidden=field.disabled;});
+ figureFields.forEach((field,i)=>{field.disabled=!fixed||i>=count;field.parentElement.hidden=field.disabled;});
  const closing=cafe&&$('teacherScheduleMode').value==='closed';
  $('teacherScheduleStartLabel').textContent=closing?'Inicio del cierre':'Apertura';
  $('teacherScheduleEndLabel').textContent=closing?'Reapertura':'Cierre';
@@ -113,7 +156,8 @@ function renderTimetable(state,unavailable){
  const label=phase==='before'?'Programado':phase==='open'?'En curso':'Finalizado';
  const text=schedule?label+'. '+api.dateLabel(schedule.startsAt)+' → '+api.dateLabel(schedule.endsAt)+
   (cafe?(schedule.mode==='open'?' · Apertura':' · Cierre'):' · '+schedule.minutes+' min por intento.')+
-  (vistas?' · Figuras '+(schedule.figures??[schedule.figure]).join(', '):''):
+  (vistas?(schedule.draw?' · Sorteo de '+(schedule.draw.easy+schedule.draw.intermediate)+' láminas ('+schedule.draw.easy+' fáciles y '+schedule.draw.intermediate+' intermedias).':
+   ' · Figuras '+(schedule.figures??[schedule.figure]).join(', ')):''):
   vistas&&state.viewExamDefaultMinutes?
    'Sin horario programado. Examen aleatorio de 5 láminas · '+state.viewExamDefaultMinutes+' min.':
    'Sin horario programado.';
@@ -356,9 +400,11 @@ $('teacherScheduleTarget').addEventListener('change',()=>{
  timetableDirty=false;
  render();
 });
-for(const field of [...['teacherScheduleStart','teacherScheduleEnd','teacherScheduleMinutes','teacherScheduleMode','teacherScheduleCount'].map($),...figureFields]){
- field.addEventListener('input',()=>{timetableDirty=true;if(['teacherScheduleMode','teacherScheduleCount'].includes(field.id))render()});
-}
+$('teacherScheduleForm').addEventListener('input',event=>{
+ if(event.target.id==='teacherScheduleTarget')return;
+ timetableDirty=true;
+ renderTimetable(api.status,!api.ready||!!api.error);
+});
 $('teacherScheduleForm').addEventListener('submit',event=>{
  event.preventDefault();
  if(!api.remote||api.error||busy)return;
@@ -377,8 +423,14 @@ $('teacherScheduleForm').addEventListener('submit',event=>{
    schedule.minutes=minutes;
   }
   if(target==='vistas'){
-   schedule.figures=figureFields.slice(0,Number($('teacherScheduleCount').value)).map(field=>Number(field.value));
-   if(new Set(schedule.figures).size!==schedule.figures.length)throw Error('Elige una figura distinta para cada lámina.');
+   if($('teacherScheduleSelection').value==='draw'){
+    const error=viewDrawFeedback();
+    if(error)throw Error(error);
+    schedule.draw=readViewDraw();
+   }else{
+    schedule.figures=figureFields.slice(0,Number($('teacherScheduleCount').value)).map(field=>Number(field.value));
+    if(new Set(schedule.figures).size!==schedule.figures.length)throw Error('Elige una figura distinta para cada lámina.');
+   }
   }
   save('/schedules','PUT',{target,schedule},'Horario guardado.');
  }catch(error){message(error.message,true)}
