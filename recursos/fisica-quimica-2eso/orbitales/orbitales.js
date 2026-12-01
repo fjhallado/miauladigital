@@ -15,8 +15,9 @@ const meter = document.getElementById('orbital-count');
 const result = document.getElementById('orbital-result');
 const layers = document.getElementById('orbital-layers');
 const boxes = document.getElementById('orbital-box-list');
+const noElementMatch = 'Prueba con otro nombre, símbolo o número atómico.';
+const theoreticalBasis = 'Configuración teórica de referencia para este elemento superpesado.';
 let step = 0;
-let selectedElement = '8';
 
 // Ocupaciones que difieren del diagrama de Möller en la base ASD del NIST (Z = 1–108).
 // El orden del diagrama coincide con las configuraciones teóricas de PubChem para Mt–Og.
@@ -100,9 +101,9 @@ function render() {
   status.textContent = total
     ? 'Electrones mostrados · ' + placed + ' de ' + total + '. ' +
       (complete ? 'Configuración completa.' : 'Siguiente subnivel: ' + sublevels[step].name + '.')
-    : 'Sin coincidencias. Prueba con otro nombre, símbolo o número atómico.';
+    : 'Sin coincidencias. ' + noElementMatch;
   if (total >= 104) {
-    basis.textContent = 'Configuración teórica de referencia para este elemento superpesado.';
+    basis.textContent = theoreticalBasis;
   } else if (exceptions[total]) {
     basis.textContent = 'Excepción al orden de Möller. Los pasos muestran la ocupación de referencia del estado fundamental, ordenada por subniveles según el diagrama.';
   } else {
@@ -129,37 +130,47 @@ function render() {
 }
 
 function reset() {
-  if (element.value) selectedElement = element.value;
   step = 0;
   render();
 }
 
 const searchKey = text => text.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-function filterElements() {
-  const query = searchKey(search.value);
-  const previous = element.value;
+function mountElementPicker(search, select, initial, onChange) {
   const {elements} = marking;
-  const exact = query && elements.find(({n, symbol}) => String(n) === query || symbol.toLowerCase() === query ||
-    marking.correct({n, type: 'nombres', answer: query}));
-  const matches = exact ? [exact] : elements.filter(({n, name, symbol}) =>
-    searchKey(name).includes(query) || symbol.toLowerCase().startsWith(query) || String(n).startsWith(query));
-  element.replaceChildren(...matches.map(({n, name, symbol}) => new Option(n + ' · ' + symbol + ' · ' + name, n)));
-  if (matches.some(({n}) => String(n) === selectedElement)) element.value = selectedElement;
-  element.disabled = matches.length === 0;
-  if (element.disabled) element.add(new Option('Sin coincidencias', ''));
-  if (element.value !== previous) reset();
+  let selected = initial;
+
+  function updateSelection() {
+    if (select.value) selected = select.value;
+    onChange(Number(select.value));
+  }
+
+  function filterElements() {
+    const query = searchKey(search.value);
+    const previous = select.value;
+    const exact = query && elements.find(({n, symbol}) => String(n) === query || symbol.toLowerCase() === query ||
+      marking.correct({n, type: 'nombres', answer: query}));
+    const matches = exact ? [exact] : elements.filter(({n, name, symbol}) =>
+      searchKey(name).includes(query) || symbol.toLowerCase().startsWith(query) || String(n).startsWith(query));
+    select.replaceChildren(...matches.map(({n, name, symbol}) => new Option(n + ' · ' + symbol + ' · ' + name, n)));
+    if (matches.some(({n}) => String(n) === selected)) select.value = selected;
+    select.disabled = matches.length === 0;
+    if (select.disabled) select.add(new Option('Sin coincidencias', ''));
+    if (select.value !== previous) updateSelection();
+  }
+
+  search.addEventListener('input', filterElements);
+  select.addEventListener('change', updateSelection);
+  filterElements();
 }
 
 if (marking) {
-  search.addEventListener('input', filterElements);
-  element.addEventListener('change', reset);
   resetButton.addEventListener('click', reset);
   stepButton.addEventListener('click', () => {
     step++;
     render();
   });
-  filterElements();
+  mountElementPicker(search, element, '8', reset);
   document.getElementById('orbital-simulator').hidden = false;
 }
 
@@ -167,6 +178,7 @@ function mountRuleLab() {
   const lab = document.getElementById('reparto');
   const get = id => document.getElementById(id);
   const challenge = get('rule-challenge');
+  const ruleBasis = get('rule-basis');
   const rack = get('rule-boxes');
   const spinButtons = [...lab.querySelectorAll('[data-spin]')];
   const formula = get('rule-config');
@@ -177,7 +189,7 @@ function mountRuleLab() {
   const undo = get('rule-undo');
   const clear = get('rule-reset');
   const solution = get('rule-solution');
-  let sublevel, target, buttons, moves, spin;
+  let target, buttons, moves, spin;
 
   function distribution() {
     const slots = buttons.map(() => []);
@@ -196,7 +208,9 @@ function mountRuleLab() {
 
   function assess(placed, singles, pairs) {
     const total = moves.length;
-    if (!total) {
+    if (!target) {
+      explain('Sin coincidencias', noElementMatch, 'neutral');
+    } else if (!total) {
       explain('Empieza por una caja vacía', 'Elige una flecha y pulsa la caja donde quieras colocar el primer electrón.', 'neutral');
     } else if (pairs && singles.length + pairs < placed.length) {
       explain('Hund · Emparejamiento temprano', 'El par respeta Pauli. Para obtener el reparto de menor energía, ocupa primero las cajas vacías con flechas paralelas.', 'review');
@@ -215,7 +229,8 @@ function mountRuleLab() {
     const placed = distribution();
     const singles = placed.filter(box => box.length === 1);
     const pairs = placed.filter(box => box.length === 2).length;
-    progress.textContent = moves.length + ' de ' + target + ' electrones colocados';
+    const unit = target === 1 ? ' electrón colocado' : ' electrones colocados';
+    progress.textContent = target ? moves.length + ' de ' + target + unit : '';
     singleCount.textContent = singles.length;
     pairCount.textContent = pairs;
     undo.disabled = clear.disabled = moves.length === 0;
@@ -250,19 +265,23 @@ function mountRuleLab() {
 
   function loadChallenge() {
     const [name, count] = challenge.value.split(':');
-    sublevel = name;
-    target = Number(count);
-    const exponent = document.createElement('sup');
-    exponent.textContent = target;
-    formula.replaceChildren(sublevel, exponent);
-    buttons = Array.from({length: orbitalCounts[sublevel.at(-1)]}, (_, index) => {
+    target = Number(count || 0);
+    formula.replaceChildren();
+    if (target) {
+      const exponent = document.createElement('sup');
+      exponent.textContent = target;
+      formula.append(name, exponent);
+    }
+    solution.disabled = !target;
+    for (const button of spinButtons) button.disabled = !target;
+    buttons = Array.from({length: orbitalCounts[name.at(-1)] || 0}, (_, index) => {
       const button = document.createElement('button');
       const slot = document.createElement('span');
       const label = document.createElement('small');
       button.type = 'button';
       button.className = 'rule-orbital';
       slot.className = 'rule-slot';
-      label.textContent = sublevel + ' · ' + (index + 1);
+      label.textContent = name + ' · ' + (index + 1);
       button.append(slot, label);
       button.addEventListener('click', () => addElectron(index));
       return button;
@@ -271,6 +290,20 @@ function mountRuleLab() {
     moves = [];
     selectSpin('↑');
     paint();
+  }
+
+  function loadElement(total) {
+    const superscript = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const options = configuration(total).map(({name, electrons}) => {
+      const exponent = String(electrons).replace(/\d/g, digit => superscript[digit]);
+      return new Option(name + exponent, name + ':' + electrons);
+    });
+    challenge.disabled = !options.length;
+    challenge.replaceChildren(...(options.length ? options : [new Option('Sin subniveles', '')]));
+    challenge.selectedIndex = challenge.options.length - 1;
+    ruleBasis.hidden = total < 104;
+    ruleBasis.textContent = ruleBasis.hidden ? '' : theoreticalBasis;
+    loadChallenge();
   }
 
   for (const button of spinButtons) button.addEventListener('click', () => selectSpin(button.dataset.spin));
@@ -282,11 +315,11 @@ function mountRuleLab() {
     moves = [0, 1].flatMap(layer => filled.flatMap((box, index) => box[layer] ? [{index, spin: box[layer]}] : []));
     paint();
   });
-  loadChallenge();
+  mountElementPicker(get('rule-search'), get('rule-element'), '6', loadElement);
   lab.hidden = false;
 }
 
-mountRuleLab();
+if (marking) mountRuleLab();
 
 const printButton = document.getElementById('print-orbitales');
 const exercises = [...document.querySelectorAll('.orbital-exercises details')];

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
   <link rel="stylesheet" href="orbitales.css?v=1.4.172">
   <script src="../../tabla-periodica/correccion-periodica.js?v=1.4.171" defer></script>
-  <script src="orbitales.js?v=1.4.172" defer></script>
+  <script src="orbitales.js?v=1.4.173" defer></script>
 </head>
 <body class="orbital-page">
   <a class="orbital-skip" href="#apuntes">Saltar a los apuntes</a>
@@ -141,19 +141,21 @@
 
       <section class="orbital-simulator rule-lab" id="reparto" aria-labelledby="reparto-title" hidden>
         <h3 id="reparto-title">Laboratorio de cajas y espines</h3>
-        <p>Elige un reto y el sentido de la flecha. Pulsa una caja para colocar el electrón y observa la respuesta de Pauli y Hund.</p>
+        <p>Elige uno de los 118 elementos y un subnivel ocupado. Selecciona el sentido de la flecha y pulsa una caja para colocar cada electrón siguiendo las reglas de Pauli y Hund.</p>
+        <div class="sim-element-picker">
+          <label for="rule-search">Buscar elemento
+            <input id="rule-search" type="search" placeholder="Nombre, símbolo o número atómico" autocomplete="off" spellcheck="false" aria-controls="rule-element">
+          </label>
+          <label for="rule-element">Átomo neutro
+            <select id="rule-element"></select>
+          </label>
+        </div>
+        <p class="orbital-note" id="rule-basis" hidden></p>
         <div class="rule-lab-layout">
           <div class="rule-workbench">
             <div class="rule-settings">
-              <label for="rule-challenge">Reto
-                <select id="rule-challenge">
-                  <option value="2p:2">Carbono · 2p²</option>
-                  <option value="2p:3">Nitrógeno · 2p³</option>
-                  <option value="2p:4">Oxígeno · 2p⁴</option>
-                  <option value="1s:2">Helio · 1s²</option>
-                  <option value="3d:5">Manganeso · 3d⁵</option>
-                  <option value="3d:6">Hierro · 3d⁶</option>
-                </select>
+              <label for="rule-challenge">Subnivel
+                <select id="rule-challenge"></select>
               </label>
               <div class="spin-picker" role="group" aria-labelledby="spin-label">
                 <strong id="spin-label">Espín</strong>
