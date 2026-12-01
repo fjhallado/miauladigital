@@ -311,6 +311,7 @@ window.AULA_MATERIAS = [
         "title": "Orbitales y configuración electrónica",
         "number": 3,
         "description": "Capas, orbitales y orden de llenado con el diagrama de Möller.",
+        "coverLines": ["Orbitales y", "configuración", "electrónica"],
         "image": "../recursos/fisica-quimica-2eso/orbitales/portada-orbitales.webp"
       }
     ]

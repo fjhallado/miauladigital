@@ -131,3 +131,57 @@ body[data-course="matematicas-1eso"] .unit-card .unit-cover {
 .social-links>a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:8px 12px;border:1px solid #4a6b95;border-radius:9px;background:#152d4c;color:#edf4ff;font-weight:750}
 .social-links>a:hover{background:#22436d}
 .social-links>a small{color:#b9d4f0;font-size:.83rem;font-weight:500;overflow-wrap:anywhere}
+
+/* Portadas de unidad con título e ilustración. */
+.portada-con-titulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  align-items: center;
+  aspect-ratio: 1200 / 310;
+  width: 100%;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, #7fadff12 1px, transparent 1px) 0 0 / 1.6% 100%,
+    linear-gradient(0deg, #7fadff12 1px, transparent 1px) 0 0 / 100% 6.2%,
+    linear-gradient(108deg, #0d2b63, #1d2379 55%, #44228f);
+}
+.portada-con-titulo::before, .portada-con-titulo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 20%;
+  aspect-ratio: 1;
+  border: 1px solid #6acdff4a;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.portada-con-titulo::before { top: -65%; left: 44%; }
+.portada-con-titulo::after { right: -9%; bottom: -27%; }
+.portada-con-titulo-texto {
+  padding-left: 4.65cqw;
+  color: #fff;
+  font-size: 5.65cqw;
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+}
+.portada-con-titulo-texto span { display: block; }
+.portada-con-titulo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  padding-right: 1.75cqw;
+  background: none;
+  filter: brightness(1.25) saturate(1.24);
+  mix-blend-mode: screen;
+  mask-image:
+    linear-gradient(to right, transparent, #000 13% 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 14% 89%, transparent);
+  mask-composite: intersect;
+}
+.topic-cover:has(.portada-con-titulo) { max-height: none; }
