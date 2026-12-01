@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Francisco José Hallado Fernández">
+  <meta name="description" content="Apuntes de Física y Química para aprender a distribuir los electrones con el diagrama de Möller y representar los orbitales con cajas y flechas.">
+  <meta name="theme-color" content="#09182e">
+  <title>Orbitales y diagrama de Möller · Mi Aula Digital</title>
+  <link rel="stylesheet" href="../../../estilos.css?v=1.4.98">
+  <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
+  <link rel="stylesheet" href="orbitales.css?v=1.4.168">
+  <script src="orbitales.js?v=1.4.168" defer></script>
+</head>
+<body class="orbital-page">
+  <a class="orbital-skip" href="#apuntes">Saltar a los apuntes</a>
+  <script src="../../../cabecera-sitio.js?v=1.4.159"></script>
+  <nav class="mad-page-links" aria-label="Enlaces de esta actividad">
+    <a href="../../../asignaturas/fisica-quimica-1eso.html#unidades">Física y Química</a>
+    <a href="../../tabla-periodica/index.html">Tabla periódica</a>
+  </nav>
+
+  <main class="orbital-wrap" id="apuntes">
+    <section class="orbital-hero" aria-labelledby="orbital-title">
+      <div class="orbital-intro">
+        <p class="orbital-kicker">Física y Química · 2.º ESO · El átomo</p>
+        <h1 id="orbital-title">Orbitales y configuración electrónica</h1>
+        <p class="orbital-lead">Aprende a repartir los electrones de un átomo con el diagrama de Möller y a dibujar su distribución con cajas y flechas.</p>
+        <div class="orbital-actions">
+          <a class="btn" href="#moeller">Ver el diagrama</a>
+          <button class="btn secondary" type="button" id="print-orbitales" hidden>Imprimir o guardar en PDF</button>
+        </div>
+      </div>
+      <figure class="orbital-visual">
+        <img src="portada-orbitales.webp" width="1200" height="490" alt="Cortes de tres orbitales. El 1s es circular, el 2p x tiene dos lóbulos y el 3d xy tiene cuatro.">
+        <figcaption>El brillo indica una mayor densidad de probabilidad en cada corte. La intensidad se ajusta por separado para cada orbital.</figcaption>
+      </figure>
+    </section>
+
+    <nav class="orbital-nav" aria-label="Contenido de los apuntes">
+      <a href="#capas">Capas y orbitales</a>
+      <a href="#moeller">Diagrama de Möller</a>
+      <a href="#ejemplos">Ejemplos resueltos</a>
+      <a href="#practica">Práctica</a>
+    </nav>
+
+    <section class="orbital-section" id="capas" aria-labelledby="capas-title">
+      <h2 id="capas-title">Capas, subniveles y orbitales</h2>
+      <p class="orbital-lead">La <strong>configuración electrónica</strong> indica cómo se distribuyen los electrones de un átomo entre sus subniveles de energía. Un <strong>orbital</strong> describe cómo se reparte en el espacio la probabilidad de encontrar un electrón.</p>
+      <div class="orbital-columns three">
+        <article class="orbital-card"><h3>Capa o nivel</h3><p>El número <strong>n</strong> identifica la capa principal. Puede valer 1, 2, 3, 4 y así sucesivamente.</p></article>
+        <article class="orbital-card"><h3>Subnivel</h3><p>La letra <strong>s, p, d o f</strong> identifica el tipo de subnivel. Por ejemplo, <strong>3p</strong> es el subnivel p de la tercera capa.</p></article>
+        <article class="orbital-card"><h3>Orbital</h3><p>Cada caja representa un orbital. En ella caben <strong>hasta dos electrones</strong>, representados por flechas.</p></article>
+      </div>
+      <table class="orbital-capacity">
+        <caption>Capacidad de los subniveles</caption>
+        <thead><tr><th scope="col">Subnivel</th><th scope="col">Desde la capa</th><th scope="col">Orbitales</th><th scope="col">Máximo de electrones</th></tr></thead>
+        <tbody>
+          <tr data-family="s"><th scope="row">s</th><td>1</td><td>1</td><td>2</td></tr>
+          <tr data-family="p"><th scope="row">p</th><td>2</td><td>3</td><td>6</td></tr>
+          <tr data-family="d"><th scope="row">d</th><td>3</td><td>5</td><td>10</td></tr>
+          <tr data-family="f"><th scope="row">f</th><td>4</td><td>7</td><td>14</td></tr>
+        </tbody>
+      </table>
+      <p class="orbital-note">En <strong class="configuration">3p<sup>4</sup></strong>, el <strong>3</strong> indica la capa, la <strong>p</strong> identifica el subnivel y el <strong>4</strong> cuenta los electrones que contiene. La suma de los superíndices da el total de electrones.</p>
+    </section>
+
+    <section class="orbital-section" id="moeller" aria-labelledby="moeller-title">
+      <h2 id="moeller-title">Cómo se usa el diagrama de Möller</h2>
+      <div class="orbital-columns diagram-layout">
+        <figure class="moeller-figure" aria-labelledby="moeller-caption" aria-describedby="moeller-order">
+          <figcaption id="moeller-caption">Diagrama de Möller</figcaption>
+          <div class="moeller-chart" aria-hidden="true">
+            <div class="moeller-row moeller-labels"><span>n</span><span>s</span><span>p</span><span>d</span><span>f</span></div>
+            <div class="moeller-row"><span>1</span><span data-family="s">1s</span></div>
+            <div class="moeller-row"><span>2</span><span data-family="s">2s</span><span data-family="p" class="diagonal">2p</span></div>
+            <div class="moeller-row"><span>3</span><span data-family="s">3s</span><span data-family="p" class="diagonal">3p</span><span data-family="d" class="diagonal">3d</span></div>
+            <div class="moeller-row"><span>4</span><span data-family="s">4s</span><span data-family="p" class="diagonal">4p</span><span data-family="d" class="diagonal">4d</span><span data-family="f" class="diagonal">4f</span></div>
+            <div class="moeller-row"><span>5</span><span data-family="s">5s</span><span data-family="p" class="diagonal">5p</span><span data-family="d" class="diagonal">5d</span><span data-family="f" class="diagonal">5f</span></div>
+            <div class="moeller-row"><span>6</span><span data-family="s">6s</span><span data-family="p" class="diagonal">6p</span><span data-family="d" class="diagonal">6d</span></div>
+            <div class="moeller-row"><span>7</span><span data-family="s">7s</span><span data-family="p">7p</span></div>
+          </div>
+          <p>Lee cada diagonal hacia abajo y a la izquierda.</p>
+        </figure>
+
+        <div class="orbital-method">
+          <ol>
+            <li><strong>Cuenta los electrones.</strong> En un átomo neutro coinciden con el número atómico <strong>Z</strong>.</li>
+            <li><strong>Empieza en 1s.</strong> Llena cada subnivel hasta su capacidad o hasta que se acaben los electrones. Acaba una diagonal antes de saltar al comienzo de la siguiente.</li>
+            <li><strong>Comprueba el resultado.</strong> Suma los superíndices y verifica que obtienes el número de electrones de partida.</li>
+          </ol>
+          <p class="orbital-note"><strong>El salto importante.</strong> En el orden de Möller, <strong>4s</strong> va después de <strong>3p</strong> y antes de <strong>3d</strong>. Por eso el potasio termina en <span class="configuration">4s<sup>1</sup></span>.</p>
+        </div>
+      </div>
+      <p class="moeller-sequence" id="moeller-order"><strong>Orden de llenado</strong>
+        <span class="sequence-line"><span data-fill-order="1s">1s</span> → <span data-fill-order="2s">2s</span> → <span data-fill-order="2p">2p</span> → <span data-fill-order="3s">3s</span> → <span data-fill-order="3p">3p</span> → <span data-fill-order="4s">4s</span> → <span data-fill-order="3d">3d</span> → <span data-fill-order="4p">4p</span> → <span data-fill-order="5s">5s</span> → <span data-fill-order="4d">4d</span> → <span data-fill-order="5p">5p</span> → <span data-fill-order="6s">6s</span> → <span data-fill-order="4f">4f</span> → <span data-fill-order="5d">5d</span> → <span data-fill-order="6p">6p</span> → <span data-fill-order="7s">7s</span> → <span data-fill-order="5f">5f</span> → <span data-fill-order="6d">6d</span> → <span data-fill-order="7p">7p</span></span>
+      </p>
+    </section>
+
+    <section class="orbital-section" id="ejemplos" aria-labelledby="ejemplos-title">
+      <h2 id="ejemplos-title">De la configuración a las cajas</h2>
+      <p class="orbital-lead">Möller te indica qué subnivel llenar. <strong>Pauli</strong> y <strong>Hund</strong> te indican cómo colocar las flechas dentro de sus orbitales.</p>
+      <div class="orbital-columns">
+        <article class="orbital-card"><h3>Principio de exclusión de Pauli</h3><p>En un orbital caben como máximo dos electrones. Si coinciden en la misma caja, sus flechas apuntan en sentidos opuestos <strong>↑↓</strong>.</p></article>
+        <article class="orbital-card"><h3>Regla de Hund</h3><p>En los orbitales del mismo subnivel, coloca primero un electrón en cada caja con flechas en el mismo sentido. Después comienza a emparejarlos.</p></article>
+      </div>
+
+      <article class="orbital-example">
+        <h3>Oxígeno (O) · 8 electrones</h3>
+        <p>Coloca dos electrones en 1s y dos en 2s. En 2p quedan cuatro. Reparte primero uno en cada una de sus tres cajas y empareja el cuarto.</p>
+        <p class="configuration worked">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup> <span>2 + 2 + 4 = 8</span></p>
+        <div class="orbital-boxes" role="img" aria-label="En 1s hay un par, en 2s hay un par. En 2p hay un par y dos electrones sin emparejar.">
+          <div aria-hidden="true"><strong>1s</strong><span>↑↓</span></div>
+          <div aria-hidden="true"><strong>2s</strong><span>↑↓</span></div>
+          <div aria-hidden="true"><strong>2p</strong><span>↑↓</span><span>↑</span><span>↑</span></div>
+        </div>
+      </article>
+      <div class="orbital-columns">
+        <article class="orbital-card">
+          <h3>Sodio (Na) · 11 electrones</h3>
+          <p>Completa 1s, 2s y 2p con los primeros diez. El undécimo entra en 3s.</p>
+          <p class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup></p>
+          <p>Para formar <strong>Na⁺</strong>, pierde el electrón de 3s. Su configuración queda en <span class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup></span>, igual que la del neón.</p>
+        </article>
+        <article class="orbital-card">
+          <h3>Cloro (Cl) · 17 electrones</h3>
+          <p>Los primeros doce llenan 1s, 2s, 2p y 3s. Los otros cinco quedan en 3p. El reparto por capas es 2, 8 y 7.</p>
+          <p class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>5</sup></p>
+          <p>Para formar <strong>Cl⁻</strong>, gana un electrón. El subnivel 3p se completa con <span class="configuration">3p<sup>6</sup></span> y el ion tiene 18 electrones.</p>
+        </article>
+      </div>
+      <aside class="orbital-note">
+        <h3>Abreviatura y excepciones</h3>
+        <p><strong>[Ne]</strong> representa <span class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup></span>. Así, el sodio se escribe <span class="configuration">[Ne] 3s<sup>1</sup></span>. El diagrama da el orden habitual de llenado. Hay excepciones, como el cromo (<span class="configuration">[Ar] 3d<sup>5</sup> 4s<sup>1</sup></span>) y el cobre (<span class="configuration">[Ar] 3d<sup>10</sup> 4s<sup>1</sup></span>).</p>
+      </aside>
+    </section>
+
+    <section class="orbital-section" id="practica" aria-labelledby="practica-title">
+      <h2 id="practica-title">Practica la distribución electrónica</h2>
+      <section class="orbital-simulator" id="orbital-simulator" aria-labelledby="sim-title" hidden>
+        <h3 id="sim-title">Monta una configuración paso a paso</h3>
+        <p>Elige un átomo neutro y añade un subnivel cada vez. Mira cómo se ocupan sus orbitales.</p>
+        <div class="sim-controls">
+          <label for="orbital-element">Átomo neutro</label>
+          <select id="orbital-element">
+            <option value="8" selected>Oxígeno · O (Z = 8)</option>
+            <option value="7">Nitrógeno · N (Z = 7)</option>
+            <option value="10">Neón · Ne (Z = 10)</option>
+            <option value="11">Sodio · Na (Z = 11)</option>
+            <option value="12">Magnesio · Mg (Z = 12)</option>
+            <option value="13">Aluminio · Al (Z = 13)</option>
+            <option value="16">Azufre · S (Z = 16)</option>
+            <option value="17">Cloro · Cl (Z = 17)</option>
+            <option value="19">Potasio · K (Z = 19)</option>
+            <option value="20">Calcio · Ca (Z = 20)</option>
+            <option value="26">Hierro · Fe (Z = 26)</option>
+          </select>
+          <div class="orbital-actions">
+            <button type="button" class="btn" id="orbital-step">Llenar siguiente subnivel</button>
+            <button type="button" class="btn secondary" id="orbital-reset">Reiniciar</button>
+          </div>
+        </div>
+        <p id="orbital-status" role="status"></p>
+        <meter id="orbital-count" aria-label="Electrones colocados" min="0" max="8" value="0"></meter>
+        <p class="configuration sim-configuration" id="orbital-result"></p>
+        <p id="orbital-layers"></p>
+        <div id="orbital-box-list"></div>
+      </section>
+
+      <div class="orbital-exercises">
+        <details><summary>1. ¿Cuántos orbitales y electrones admite el subnivel 3d?</summary><p>Cinco orbitales. Cada uno admite dos electrones, así que el máximo es diez.</p></details>
+        <details><summary>2. Escribe la configuración del magnesio (Z = 12).</summary><p class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> <span>2 + 2 + 6 + 2 = 12</span></p></details>
+        <details><summary>3. Dibuja las tres cajas del subnivel 2p del nitrógeno (Z = 7).</summary><p>En <span class="configuration">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>3</sup></span>, quedan tres electrones para 2p. Se distribuye uno por caja <strong>[↑] [↑] [↑]</strong>.</p></details>
+        <details><summary>4. ¿Qué subnivel empieza a llenar el potasio (Z = 19) después de 3p?</summary><p>Empieza a llenar 4s y queda <span class="configuration">[Ar] 4s<sup>1</sup></span>. El argón tiene 18 electrones.</p></details>
+        <details><summary>5. ¿Cuántos electrones tiene el ion Mg²⁺?</summary><p>Tiene diez electrones. El magnesio neutro tiene doce y pierde los dos de 3s al formar el catión. Queda con la configuración del neón.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container orbital-footer">
+    <strong>Mi Aula Digital</strong>
+    <span>Creada por Francisco José Hallado Fernández · Profesor de ESO y Bachillerato</span>
+  </footer>
+</body>
+</html>

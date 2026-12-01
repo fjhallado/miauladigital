@@ -279,6 +279,13 @@ window.AULA_MATERIAS = [
         "unit": "La materia y sus estados"
       },
       {
+        "type": "Apuntes y teoría · 2.º ESO",
+        "title": "Orbitales y diagrama de Möller",
+        "description": "Distribuye los electrones por capas, subniveles y orbitales. Incluye el diagrama de Möller, ejemplos resueltos, un simulador paso a paso y ejercicios con soluciones.",
+        "url": "../recursos/fisica-quimica-2eso/orbitales/index.html",
+        "unit": "Orbitales y configuración electrónica"
+      },
+      {
         "type": "Actividad interactiva · 2.º ESO",
         "title": "Tabla periódica interactiva",
         "description": "Explora los elementos y practica símbolos y nombres. Recurso complementario de 2.º ESO.",
@@ -299,6 +306,12 @@ window.AULA_MATERIAS = [
         "number": 2,
         "description": "Tema 2 de Física y Química de 2.º ESO. Incluye apuntes imprimibles, simulaciones y actividades de repaso.",
         "image": "../recursos/fisica-quimica-2eso/tema2-materia-estados/portada-materia-estados.webp"
+      },
+      {
+        "title": "Orbitales y configuración electrónica",
+        "number": 3,
+        "description": "Capas, orbitales y orden de llenado con el diagrama de Möller.",
+        "image": "../recursos/fisica-quimica-2eso/orbitales/portada-orbitales.webp"
       }
     ]
   },
