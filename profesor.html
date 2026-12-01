@@ -26,7 +26,7 @@
 .teacher-grade-scroll{overflow-x:auto}.teacher-grade-scroll table{width:100%;border-collapse:collapse;text-align:left}.teacher-grade-scroll th,.teacher-grade-scroll td{padding:10px;border-bottom:1px solid #456388;vertical-align:top}.teacher-grade-scroll td:first-child{overflow-wrap:anywhere;min-width:8rem}.teacher-grade-scroll td:not(:first-child){white-space:nowrap}#teacherPeriodicGrades[hidden]{display:none}</style><link rel="stylesheet" href="redes-sociales.css">
 <link rel="stylesheet" href="cabecera-sitio.css?v=1.4.155">
 <link rel="stylesheet" href="profesor-panel.css?v=1.4.161"></head><body>
-<script src="cabecera-sitio.js?v=1.4.159"></script>
+<script src="cabecera-sitio.js?v=1.4.175"></script>
 <main class="teacher-shell"><div class="teacher-panel"><h1>Panel del profesor</h1>
 <section id="teacherLogin" aria-labelledby="teacherLoginTitle">
 <h2 id="teacherLoginTitle">Acceso de profesores</h2>
@@ -213,12 +213,14 @@
 <div class="teacher-form">
 <label>Tablón <select id="teacherCommentBoard">
 <option value="general">Portada general</option>
-<option value="matematicas-1eso">Matemáticas · 1.º ESO</option>
-<option value="tecnologia-1eso">Tecnología y Digitalización · 1.º ESO</option>
-<option value="fisica-quimica-1eso">Física y Química · 2.º ESO</option>
-<option value="tecnologia-3eso">Tecnología y Digitalización · 3.º ESO</option>
-<option value="tic-1bach">TIC I</option>
-<option value="tic-2bach">TIC II</option>
+<option value="matematicas-1eso">Matemáticas</option>
+<option value="tecnologia-1eso">Tecnología y Digitalización</option>
+<option value="fisica-quimica-1eso">Física y Química</option>
+<option value="tic-2bach">TIC</option>
+<optgroup label="Tablones anteriores">
+<option value="tecnologia-3eso">Tecnología y Digitalización</option>
+<option value="tic-1bach">TIC</option>
+</optgroup>
 </select></label>
 <label>Estado <select id="teacherCommentState">
 <option value="pending">Pendientes</option>

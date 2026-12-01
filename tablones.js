@@ -2,7 +2,8 @@
 (()=>{
  const zone=document.querySelector('[data-board]');
  if(!zone)return;
- const board=zone.dataset.board;
+ const previousBoard=new URLSearchParams(location.search).get('tablon')==='anterior'&&zone.dataset.previousBoard;
+ const board=previousBoard||zone.dataset.board;
  const data=window.AULA_TABLONES||{};
  const previous=board==='general'?(data.general||[]):((data.asignaturas||{})[board]||[]);
  const endpoint=(window.MAD_CONTROL_API||'').trim().replace(/\/+$/,'');

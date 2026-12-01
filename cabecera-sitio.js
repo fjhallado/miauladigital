@@ -8,12 +8,10 @@
  const path=current.pathname.startsWith(base.pathname)?current.pathname.slice(base.pathname.length):'';
 
  const subjects=[
-  ['Matemáticas · 1.º ESO','asignaturas/matematicas-1eso.html'],
-  ['Física y Química · 2.º ESO','asignaturas/fisica-quimica-1eso.html'],
-  ['Tecnología · 1.º ESO','asignaturas/tecnologia-1eso.html'],
-  ['Tecnología · 3.º ESO','asignaturas/tecnologia-3eso.html'],
-  ['TIC I · 1.º Bachillerato','asignaturas/tic-1bach.html'],
-  ['TIC II · 2.º Bachillerato','asignaturas/tic-2bach.html']
+  ['Matemáticas','asignaturas/matematicas.html'],
+  ['Tecnología y Digitalización','asignaturas/tecnologia.html'],
+  ['Física y Química','asignaturas/fisica-quimica.html'],
+  ['TIC','asignaturas/tic.html']
  ];
  const labs=[
   ['Física','laboratorios/fisica.html',[

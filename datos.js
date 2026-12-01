@@ -1,8 +1,8 @@
 window.AULA_MATERIAS = [
   {
-    "id": "matematicas-1eso",
+    "id": "matematicas",
+    "aliases": ["matematicas-1eso"],
     "title": "Matemáticas",
-    "grade": "1.º ESO",
     "glyph": "∑",
     "tone": "math",
     "desc": "Números, operaciones, álgebra y geometría",
@@ -69,60 +69,52 @@ window.AULA_MATERIAS = [
       {
         "title": "Números naturales",
         "description": "Numeración decimal, operaciones con naturales, potencias, raíces cuadradas y jerarquía.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-01.png"
       },
       {
         "title": "Múltiplos y divisores",
         "description": "Criterios de divisibilidad y cálculo de múltiplos y divisores.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-02.png"
       },
       {
         "title": "Números primos",
         "description": "Números primos, compuestos y descomposición factorial.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-03.png"
       },
       {
         "title": "Máximo común divisor y mínimo común múltiplo",
         "description": "Cálculo del MCD y mcm y sus aplicaciones en problemas.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-04.png"
       },
       {
         "title": "Números enteros",
         "description": "Números positivos y negativos, representación y operaciones.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-05.png"
       },
       {
         "title": "Introducción a la geometría en el plano",
         "description": "Puntos, rectas, segmentos y figuras geométricas.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-06.png"
       },
       {
         "title": "Ángulos y su clasificación",
         "description": "Medida, clasificación y operaciones con ángulos.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-07.png"
       },
       {
         "title": "Mediatriz y bisectriz",
         "description": "Construcción y propiedades de la mediatriz y la bisectriz.",
-        "trimester": 1,
         "image": "../recursos/media/matematicas-tema-08.png"
       }
     ]
   },
   {
-    "id": "tecnologia-1eso",
+    "id": "tecnologia",
+    "aliases": ["tecnologia-1eso", "tecnologia-3eso"],
     "title": "Tecnología y Digitalización",
-    "grade": "1.º ESO",
     "glyph": "⚙",
     "tone": "tec",
-    "desc": "Aprende a diseñar, representar y construir soluciones tecnológicas",
+    "desc": "Diseño, dibujo técnico, materiales, electrónica y proyectos tecnológicos",
     "resources": [
       {
         "type": "Apuntes y teoría",
@@ -157,67 +149,68 @@ window.AULA_MATERIAS = [
       {
         "title": "Proceso tecnológico",
         "description": "Identifica necesidades, plantea soluciones, planifica y desarrolla proyectos tecnológicos siguiendo sus fases.",
-        "image": "../recursos/media/tecnologia-1eso-tema-01-miniatura.png",
-        "trimester": 1
+        "image": "../recursos/media/tecnologia-1eso-tema-01-miniatura.png"
       },
       {
         "title": "Expresión y comunicación técnica",
         "description": "Interpreta croquis, bocetos, escalas y vistas de piezas. Aprende a representar objetos mediante dibujo técnico.",
-        "image": "../recursos/media/tecnologia-1eso-tema-02-miniatura.png",
-        "trimester": 1
+        "image": "../recursos/media/tecnologia-1eso-tema-02-miniatura.png"
       },
       {
         "title": "Materiales de uso técnico",
         "description": "Conoce los materiales más utilizados, sus propiedades, usos y criterios para elegirlos de manera responsable.",
-        "image": "../recursos/media/tecnologia-1eso-tema-03-miniatura.png",
-        "trimester": 1
+        "image": "../recursos/media/tecnologia-1eso-tema-03-miniatura.png"
       },
       {
         "title": "Acotación en dibujo técnico",
         "description": "Indica las dimensiones reales de las piezas con cotas claras. Aprende las normas, los sistemas de acotación y los símbolos de radio, diámetro y ángulo.",
-        "image": "../recursos/media/acotacion-portada.svg",
-        "trimester": 1
-      }
+        "image": "../recursos/media/acotacion-portada.svg"
+      },
+      "Diseño 3D con SketchUp",
+      "Mecanismos",
+      "Electricidad y electrónica",
+      "Programación",
+      "Proyecto tecnológico"
     ]
   },
   {
-    "id": "fisica-quimica-1eso",
+    "id": "fisica-quimica",
+    "aliases": ["fisica-quimica-1eso"],
     "title": "Física y Química",
-    "grade": "2.º ESO",
     "glyph": "⚗",
     "tone": "fyq",
     "desc": "Observa, experimenta y descubre la materia",
     "resources": [
       {
-        "type": "Apuntes y teoría · 2.º ESO",
+        "type": "Apuntes y teoría",
         "title": "Tema 1 · La actividad científica",
         "description": "Aprende las fases del método científico, las unidades del SI y el uso del material de laboratorio con carruseles ilustrados y actividades de repaso.",
         "url": "../recursos/fisica-quimica-2eso/actividad-cientifica/index.html",
         "unit": "La actividad científica"
       },
       {
-        "type": "Ejercicios de repaso · 2.º ESO",
+        "type": "Ejercicios de repaso",
         "title": "Preguntas de repaso",
         "description": "Comprueba lo aprendido sobre el método científico, las unidades y los instrumentos de medida.",
         "url": "../recursos/fisica-quimica-2eso/actividad-cientifica/index.html#repaso",
         "unit": "La actividad científica"
       },
       {
-        "type": "Laboratorio interactivo · 2.º ESO",
+        "type": "Laboratorio interactivo",
         "title": "FactorLab · Cambios de unidades compuestas y densidad",
         "description": "Aprende a convertir g/cm³, kg/m³ y g/L colocando los factores de conversión. Incluye teoría, práctica guiada y reto autocorregible.",
         "url": "../recursos/fisica-quimica-2eso/conversiones-compuestas/index.html",
         "unit": "La actividad científica"
       },
       {
-        "type": "Apuntes y simulaciones · 2.º ESO",
+        "type": "Apuntes y simulaciones",
         "title": "Tema 2 · La materia y sus estados",
         "description": "Estudia las propiedades de la materia, los cambios de estado y las leyes de los gases con simulaciones y preguntas autocorregibles.",
         "url": "../recursos/fisica-quimica-2eso/tema2-materia-estados/index.html",
         "unit": "La materia y sus estados"
       },
       {
-        "type": "Laboratorio interactivo · 2.º ESO",
+        "type": "Laboratorio interactivo",
         "title": "Laboratorio de gases",
         "description": "Explora el gas ideal y comprueba las leyes de Boyle–Mariotte, Charles y Gay-Lussac con partículas animadas, una gráfica y un cuaderno de medidas.",
         "url": "../recursos/fisica-quimica-2eso/laboratorio-gases/index.html",
@@ -279,16 +272,16 @@ window.AULA_MATERIAS = [
         "unit": "La materia y sus estados"
       },
       {
-        "type": "Apuntes y teoría · 2.º ESO",
+        "type": "Apuntes y teoría",
         "title": "Orbitales y diagrama de Möller",
         "description": "Distribuye los electrones por capas, subniveles y orbitales. Incluye el diagrama de Möller, ejemplos resueltos, un simulador paso a paso y ejercicios con soluciones.",
         "url": "../recursos/fisica-quimica-2eso/orbitales/index.html",
         "unit": "Orbitales y configuración electrónica"
       },
       {
-        "type": "Actividad interactiva · 2.º ESO",
+        "type": "Actividad interactiva",
         "title": "Tabla periódica interactiva",
-        "description": "Explora los elementos y practica símbolos y nombres. Recurso complementario de 2.º ESO.",
+        "description": "Explora los elementos y practica símbolos y nombres.",
         "url": "../recursos/tabla-periodica/index.html"
       }
     ],
@@ -304,7 +297,7 @@ window.AULA_MATERIAS = [
         "title": "La materia y sus estados",
         "aliases": ["La materia"],
         "number": 2,
-        "description": "Tema 2 de Física y Química de 2.º ESO. Incluye apuntes imprimibles, simulaciones y actividades de repaso.",
+        "description": "Incluye apuntes imprimibles, simulaciones y actividades de repaso.",
         "image": "../recursos/fisica-quimica-2eso/tema2-materia-estados/portada-materia-estados.webp"
       },
       {
@@ -317,64 +310,12 @@ window.AULA_MATERIAS = [
     ]
   },
   {
-    "id": "tecnologia-3eso",
-    "title": "Tecnología y Digitalización II",
-    "grade": "3.º ESO",
-    "glyph": "⌘",
-    "tone": "tec3",
-    "desc": "Diseño 3D, electrónica y proyectos",
-    "resources": [
-      {
-        "type": "Apuntes y teoría",
-        "title": "Normas de acotación en dibujo técnico",
-        "description": "Apuntes ilustrados con un ejemplo resuelto, las normas básicas y ocho preguntas de repaso autocorregibles.",
-        "url": "../recursos/tecnologia-1eso/acotacion/index.html",
-        "unit": "Acotación en dibujo técnico"
-      },
-      {
-        "type": "Actividad interactiva",
-        "title": "Practicar acotación en la Mesa de dibujo 2D",
-        "description": "Abre tus vistas guardadas en sistema diédrico y acótalas en la mesa de dibujo.",
-        "url": "../recursos/tecnologia-1eso/planos-2d/index.html?vistas=1",
-        "unit": "Acotación en dibujo técnico"
-      }
-    ],
-    "units": [
-      "Diseño 3D con SketchUp",
-      "Mecanismos",
-      "Electricidad y electrónica",
-      "Programación",
-      "Proyecto tecnológico",
-      {
-        "title": "Acotación en dibujo técnico",
-        "description": "Indica las dimensiones reales de las piezas con cotas claras. Aprende las normas, los sistemas de acotación y los símbolos de radio, diámetro y ángulo.",
-        "image": "../recursos/media/acotacion-portada.svg"
-      }
-    ]
-  },
-  {
-    "id": "tic-1bach",
-    "title": "TIC I",
-    "grade": "1.º Bachillerato",
-    "glyph": "◈",
-    "tone": "tic1",
-    "desc": "Herramientas digitales, creación y proyectos",
-    "resources": [],
-    "units": [
-      "Competencia digital",
-      "Diseño de páginas con Google Sites",
-      "Edición multimedia",
-      "Presentaciones",
-      "Proyecto digital"
-    ]
-  },
-  {
-    "id": "tic-2bach",
-    "title": "TIC II",
-    "grade": "2.º Bachillerato",
+    "id": "tic",
+    "aliases": ["tic-2bach", "tic-1bach"],
+    "title": "TIC",
     "glyph": "</>",
     "tone": "tic2",
-    "desc": "Diseña y programa tus propias páginas web",
+    "desc": "Competencia digital, edición multimedia y programación web",
     "resources": [
       {
         "type": "Apuntes y teoría",
@@ -491,11 +432,17 @@ window.AULA_MATERIAS = [
     ],
     "units": [
       {
-        "title": "Programación HTML y CSS2",
+        "title": "Programación HTML y CSS",
         "description": "Curso de programación web: ocho apartados de HTML y CSS, con apuntes, ejemplos y laboratorio interactivo.",
-        "trimester": 1,
-        "image": "../recursos/tic-2bach/banner-curso.svg"
-      }
+        "image": "../recursos/tic-2bach/banner-curso.svg",
+        "aliases": ["Programación HTML y CSS2"],
+        "url": "../recursos/tic-2bach/index.html"
+      },
+      "Competencia digital",
+      "Diseño de páginas con Google Sites",
+      "Edición multimedia",
+      "Presentaciones",
+      "Proyecto digital"
     ]
   }
 ];

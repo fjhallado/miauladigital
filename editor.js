@@ -4,6 +4,11 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const original=clone(window.AULA_MATERIAS||[]), originalBoards=clone(window.AULA_TABLONES||{general:[],asignaturas:{}}), initialCatalog=clone(window.AULA_CATALOGO||[]);
 let state=clone(original),boards=clone(originalBoards),catalog=clone(initialCatalog);
 const course=$('course');
+const unitTitle=unit=>typeof unit==='string'?unit:unit?.title;
+const publishedCourse=id=>original.find(item=>item.id===id||item.aliases?.includes(id));
+const publishedUnit=(subject,title)=>subject?.units.find(unit=>
+ unitTitle(unit)===title||unit.aliases?.includes(title));
+const boardIds=subject=>Array.isArray(subject.aliases)&&subject.aliases.length?subject.aliases:[subject.id];
 function selected(){return state.find(c=>c.id===course.value)}
 function status(s){$('status').textContent=s}
 function actions(holder,i,size,edit,move,remove){const group=document.createElement('div');group.className='row-actions';[
@@ -34,12 +39,27 @@ function render(){let c=selected();$('unitList').replaceChildren();$('resourceLi
 (c.resources||[]).forEach((r,i)=>$('resourceList').append(listRow((i+1)+'. '+r.title+' · '+r.type,i,c.resources.length,editResource,(i,d)=>{moveEditedItem(c.resources,i,d,'resourceEditIndex');render()},i=>{if(confirm('¿Quitar este recurso?')){removeEditedItem(c.resources,i,'resourceEditIndex',cancelResource);render()}})));unitSelect()}
 function cancelUnit(){$('unitForm').reset();$('unitEditIndex').value='';$('unitSubmit').textContent='+ Añadir unidad';$('unitCancel').hidden=true}
 function cancelResource(){$('resourceForm').reset();$('resourceEditIndex').value='';$('resourceSubmit').textContent='+ Añadir recurso';$('resourceCancel').hidden=true;unitSelect();preview()}
-function editUnit(i,focus=true){let u=selected().units[i];$('unit').value=typeof u==='string'?u:u.title;$('unitImage').value=typeof u==='string'?'':(u.image||'');$('unitDesc').value=typeof u==='string'?'':(u.description||'');$('unitTrimester').value=typeof u==='string'?'':(u.trimester||'');$('unitEditIndex').value=i;$('unitSubmit').textContent='Guardar cambios de unidad';$('unitCancel').hidden=false;if(focus)$('unit').focus()}
+function editUnit(i,focus=true){const unit=selected().units[i];$('unit').value=unitTitle(unit);$('unitImage').value=unit.image||'';$('unitDesc').value=unit.description||'';$('unitEditIndex').value=i;$('unitSubmit').textContent='Guardar cambios de unidad';$('unitCancel').hidden=false;if(focus)$('unit').focus()}
 function editResource(i,focus=true){let r=selected().resources[i];$('resourceEditIndex').value=i;$('kind').value=r.type;$('title').value=r.title;$('description').value=r.description||'';$('url').value=r.url;$('imageUrl').value=r.image||'';$('resourceUnit').value=r.unit||'';$('resourceSubmit').textContent='Guardar cambios del recurso';$('resourceCancel').hidden=false;preview();if(focus)$('title').focus()}
 $('unitCancel').onclick=()=>{cancelUnit();saveDraft()};
 $('resourceCancel').onclick=()=>{cancelResource();saveDraft()};
 course.onchange=()=>{cancelUnit();cancelResource();render();saveDraft()};
-$('unitForm').onsubmit=e=>{e.preventDefault();let v=$('unit').value.trim(),idx=$('unitEditIndex').value,img=$('unitImage').value.trim(),desc=$('unitDesc').value.trim();if(!v)return;if(img&&!safePath(img)){alert('Ruta de imagen no válida');return}let unit={title:v};if(img)unit.image=img;if(desc)unit.description=desc;if($('unitTrimester').value)unit.trimester=Number($('unitTrimester').value);if(idx==='')selected().units.push(unit);else selected().units[Number(idx)]=unit;cancelUnit();render();status('Unidad guardada. Descarga datos.js al terminar.');saveDraft()};
+$('unitForm').onsubmit=e=>{
+ e.preventDefault();
+ const title=$('unit').value.trim(),index=$('unitEditIndex').value,image=$('unitImage').value.trim(),description=$('unitDesc').value.trim();
+ if(!title)return;
+ if(image&&!safePath(image)){alert('Ruta de imagen no válida');return}
+ const units=selected().units;
+ const previous=units[index];
+ const unit={...(typeof previous==='object'?previous:{}),title};
+ if(image)unit.image=image;
+ else delete unit.image;
+ if(description)unit.description=description;
+ else delete unit.description;
+ if(index==='')units.push(unit);
+ else units[Number(index)]=unit;
+ cancelUnit();render();status('Unidad guardada. Descarga datos.js al terminar.');saveDraft();
+};
 $('resourceForm').onsubmit=e=>{e.preventDefault();let url=$('url').value.trim(),image=$('imageUrl').value.trim();if(!safePath(url)||image&&!safePath(image)){alert('Revisa las rutas. Usa una URL https:// o una ruta local relativa segura.');return}let c=selected();c.resources=c.resources||[];let record={type:$('kind').value,title:$('title').value.trim(),description:$('description').value.trim(),url};if(image)record.image=image;if($('resourceUnit').value)record.unit=$('resourceUnit').value;let idx=$('resourceEditIndex').value;if(idx==='')c.resources.push(record);else c.resources[Number(idx)]=record;cancelResource();render();status('Recurso guardado. Descarga datos.js al terminar.');saveDraft()};
 function preview(){let root=$('resourcePreview');root.replaceChildren();let title=$('title').value.trim(),img=$('imageUrl').value.trim();let strong=document.createElement('strong');strong.textContent=title||'Vista previa del recurso';root.append(strong);let p=document.createElement('p');p.textContent=$('description').value.trim()||'Descripción opcional';root.append(p);if(img&&safePath(img)){const el=document.createElement('img');el.src=img;el.alt='Imagen del recurso (si ya existe en su ruta)';el.onerror=()=>{el.remove();let message=document.createElement('small');message.textContent='La imagen no está disponible todavía en la ruta indicada.';root.append(message)};root.append(el)}}
 ['title','description','imageUrl'].forEach(id=>$(id).addEventListener('input',preview));
@@ -65,7 +85,7 @@ $('importBackup').onchange=async e=>{
  try{
   const data=readContents(JSON.parse(await file.text()));
   if(!confirm('¿Restaurar los contenidos de esta copia de seguridad?'))return;
-  loadContents(data);
+  loadContents({...data,materias:mergeLegacySubjects(data.materias)});
   saveDraft();
   status('Copia cargada. Descarga datos.js para publicarla.');
  }catch(err){
@@ -83,7 +103,7 @@ $('reset').onclick=()=>{
 
 const DRAFT_KEY='mi-aula-digital-editor-draft:'+location.pathname;
 const formFields=[
- ['unit','unitImage','unitDesc','unitTrimester','unitEditIndex'],
+ ['unit','unitImage','unitDesc','unitEditIndex'],
  ['kind','title','description','url','imageUrl','resourceUnit','resourceEditIndex'],
  ['postAlias','postMessage'],
  ['catalogTitle','catalogDescription','catalogUrl','catalogType']
@@ -113,14 +133,46 @@ function readContents(data){
  }
  return {materias:data.materias,tablones:boards,catalogo:catalog};
 }
+
+function mergeLegacySubjects(subjects){
+ const result=new Map();
+ const byId=new Map(subjects.map(subject=>[subject.id,subject]));
+ for(const subject of subjects){
+  const published=publishedCourse(subject.id);
+  if(!published){result.set(subject.id,subject);continue}
+  if(result.has(published.id))continue;
+  const legacy=boardIds(published).map(id=>byId.get(id)).filter(Boolean);
+  const current=byId.get(published.id);
+  if(!legacy.length){result.set(subject.id,subject);continue}
+  const units=new Map(),resources=new Map();
+  for(const entry of [current,...legacy].filter(Boolean)){
+   for(const unit of entry.units){
+    const saved=publishedUnit(published,unitTitle(unit));
+    const title=unitTitle(saved)??unitTitle(unit);
+    const record=typeof unit==='string'&&typeof saved!=='object'?title:
+     {...(typeof saved==='object'?saved:{}),...(typeof unit==='object'?unit:{}),title};
+    if(!units.has(title))units.set(title,record);
+   }
+   for(const item of entry.resources){
+    const unit=unitTitle(publishedUnit(published,item.unit))??item.unit;
+    const key=JSON.stringify([unit,item.url]);
+    if(!resources.has(key))resources.set(key,{...item,unit});
+   }
+  }
+  result.set(published.id,{...published,...current,units:[...units.values()],resources:[...resources.values()]});
+ }
+ return [...result.values()];
+}
+
 function loadContents(data){
  const previousCourse=course.value, previousBoard=boardScope.value;
  ({materias:state,tablones:boards,catalogo:catalog}=clone(data));
- const options=()=>state.map(c=>new Option(c.title+(c.grade?' · '+c.grade:''),c.id));
- course.replaceChildren(...options());
+ course.replaceChildren(...state.map(c=>new Option(c.title,c.id)));
  if(state.some(c=>c.id===previousCourse))course.value=previousCourse;
- boardScope.replaceChildren(new Option('Portada general','general'),...options());
- if(state.some(c=>c.id===previousBoard))boardScope.value=previousBoard;
+ const boardOptions=state.flatMap(subject=>boardIds(subject).map((id,index)=>
+  new Option(subject.title+(index?' (tablón anterior)':''),id)));
+ boardScope.replaceChildren(new Option('Portada general','general'),...boardOptions);
+ if(boardOptions.some(option=>option.value===previousBoard))boardScope.value=previousBoard;
  $('postForm').reset();
  $('catalogForm').reset();
  cancelUnit();
@@ -146,6 +198,26 @@ function readDraft(raw){
  }
  draft.data=readContents(draft.data);
  return draft;
+}
+
+function migrateDraftSubjects(draft){
+ const previous=draft.data.materias.find(subject=>subject.id===draft.course);
+ const published=publishedCourse(draft.course);
+ const materias=mergeLegacySubjects(draft.data.materias);
+ draft.data.materias=materias;
+ if(!previous||!published||previous.id===published.id)return;
+ draft.course=published.id;
+ const current=materias.find(subject=>subject.id===published.id);
+ const title=unitTitle(previous.units[draft.fields.unitEditIndex]);
+ if(title){
+  const canonical=unitTitle(publishedUnit(published,title))??title;
+  draft.fields.unitEditIndex=String(current.units.findIndex(unit=>unitTitle(unit)===canonical));
+ }
+ const resource=previous.resources[draft.fields.resourceEditIndex];
+ if(resource){
+  const canonical=unitTitle(publishedUnit(published,resource.unit))??resource.unit;
+  draft.fields.resourceEditIndex=String(current.resources.findIndex(item=>item.url===resource.url&&item.unit===canonical));
+ }
 }
 function showRecovery(raw,message,freeze){
  let recoverable=false;
@@ -192,9 +264,10 @@ function saveDraft(){
  }
 }
 function restoreDraft(draft){
+ migrateDraftSubjects(draft);
  loadContents(draft.data);
  if(state.some(c=>c.id===draft.course))course.value=draft.course;
- if(state.some(c=>c.id===draft.board)||draft.board==='general')boardScope.value=draft.board;
+ if([...boardScope.options].some(option=>option.value===draft.board))boardScope.value=draft.board;
  render();
  renderPosts();
  const unitIndex=Number(draft.fields.unitEditIndex);

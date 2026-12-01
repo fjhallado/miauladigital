@@ -2,12 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.miauladigital.es/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://www.miauladigital.es/acerca.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/fisica-quimica-1eso.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/matematicas-1eso.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/tecnologia-1eso.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/tecnologia-3eso.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/tic-1bach.html</loc></url>
-  <url><loc>https://www.miauladigital.es/asignaturas/tic-2bach.html</loc></url>
+  <url><loc>https://www.miauladigital.es/asignaturas/fisica-quimica.html</loc></url>
+  <url><loc>https://www.miauladigital.es/asignaturas/matematicas.html</loc></url>
+  <url><loc>https://www.miauladigital.es/asignaturas/tecnologia.html</loc></url>
+  <url><loc>https://www.miauladigital.es/asignaturas/tic.html</loc></url>
   <url><loc>https://www.miauladigital.es/bingo-matematico.html</loc></url>
   <url><loc>https://www.miauladigital.es/cafeteria.html</loc></url>
   <url><loc>https://www.miauladigital.es/contacto.html</loc></url>
