@@ -321,7 +321,6 @@ function mountRuleLab() {
 
 if (marking) mountRuleLab();
 
-const printButton = document.getElementById('print-orbitales');
 const exercises = [...document.querySelectorAll('.orbital-exercises details')];
 let closedBeforePrint;
 window.addEventListener('beforeprint', () => {
@@ -332,5 +331,3 @@ window.addEventListener('afterprint', () => {
   closedBeforePrint?.forEach(exercise => { exercise.open = false; });
   closedBeforePrint = undefined;
 });
-printButton.addEventListener('click', () => window.print());
-printButton.hidden = false;

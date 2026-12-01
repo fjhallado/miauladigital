@@ -2,54 +2,33 @@
   --orb-ink: #edf5ff;
   --orb-muted: #bdd2e8;
   --orb-line: #3a587a;
-  --orb-panel: #122744;
-  --orb-card: #142e4e;
   --orb-accent: #8be5ef;
   color: var(--orb-ink);
 }
-.orbital-page [hidden] { display: none; }
 .orbital-page [data-family="s"] { --family: #91e8eb; --family-bg: #134257; }
 .orbital-page [data-family="p"] { --family: #adc8ff; --family-bg: #243f72; }
 .orbital-page [data-family="d"] { --family: #e1bbff; --family-bg: #442c69; }
 .orbital-page [data-family="f"] { --family: #ffd5a0; --family-bg: #50394a; }
 
-.orbital-skip { position: absolute; top: .5rem; left: .5rem; z-index: 20; padding: .6rem; color: #0c2644; background: #e2f5ff; transform: translateY(-180%); }
-.orbital-skip:focus { transform: none; }
-.orbital-wrap { width: min(1120px, calc(100% - 36px)); margin: 24px auto 46px; }
-.orbital-wrap h1, .orbital-wrap h2, .orbital-wrap h3 { margin: 0 0 .65rem; line-height: 1.18; }
-.orbital-wrap h1 { font-size: clamp(2.3rem, 5vw, 4.1rem); letter-spacing: -.042em; max-width: 13ch; }
-.orbital-wrap h2 { font-size: clamp(1.55rem, 3.4vw, 2.25rem); letter-spacing: -.025em; }
-.orbital-wrap h3 { font-size: clamp(1.02rem, 2.1vw, 1.26rem); }
-.orbital-wrap p, .orbital-wrap li { color: var(--orb-muted); line-height: 1.62; }
-.orbital-wrap p { margin: .55rem 0 0; }
-.orbital-wrap strong, .orbital-wrap .configuration { color: var(--orb-ink); }
-.orbital-wrap .orbital-kicker { color: var(--orb-accent); font-weight: 750; margin: 0 0 .8rem; }
-.orbital-wrap .orbital-lead { max-width: 72ch; font-size: 1.04rem; }
-.orbital-hero {
-  display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(20px, 3.7vw, 46px);
-  padding: clamp(18px, 4vw, 44px);
-  border: 1px solid #547da3;
-  border-radius: 22px;
-  background: linear-gradient(128deg, #102d46, #182346 73%, #2b254d);
+.orbital-visual {
+  flex-direction: column;
+  justify-self: center;
+  width: min(100%, 410px);
+  height: auto;
+  margin: 0;
 }
-.orbital-visual { margin: 0; }
 .orbital-visual img { display: block; width: 100%; height: auto; border: 1px solid #4d698c; border-radius: 13px; }
 .orbital-visual figcaption { margin-top: .65rem; color: var(--orb-muted); font-size: .83rem; line-height: 1.48; }
 .orbital-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
-.orbital-actions .btn { justify-content: center; text-align: center; font-size: .9rem; }
-.orbital-nav { display: flex; flex-wrap: wrap; gap: .45rem .8rem; padding: 14px 4px; }
-.orbital-nav a { color: #b6e2fc; font-weight: 690; text-decoration: underline; text-underline-offset: .23em; padding: .2em .25em; }
-.orbital-wrap :focus-visible { outline: 2px solid #9deafa; outline-offset: 3px; }
+.orbital-actions button { padding-inline: 14px; text-align: center; font-size: .9rem; }
+.orbital-simulator select:focus-visible,
+.orbital-exercises summary:focus-visible { outline: 2px solid #9deafa; outline-offset: 3px; }
 
-.orbital-section { padding: clamp(15px, 3.5vw, 30px); margin-bottom: 15px; background: var(--orb-panel); border: 1px solid var(--orb-line); border-radius: 18px; scroll-margin-top: 105px; }
 .orbital-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-block: 1rem; }
 .orbital-columns.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.orbital-card, .orbital-example { background: var(--orb-card); border: 1px solid var(--orb-line); border-radius: 12px; padding: clamp(12px, 2vw, 20px); }
-.orbital-wrap .orbital-note { background: #16374b; border-left: 3px solid #72d6cf; padding: .8rem .9rem; border-radius: 0 9px 9px 0; margin-top: 1rem; }
+.orbital-wrap .orbital-note { background: #16374b; border-left: 3px solid #72d6cf; padding: .8rem .9rem; border-radius: 0 9px 9px 0; margin: 1rem 0 0; color: var(--orb-muted); }
 .orbital-note h3 + p { margin-top: 0; }
+.orbital-note p:last-child, .orbital-method p:last-child { margin-bottom: 0; }
 .orbital-capacity { width: 100%; max-width: 650px; border-collapse: collapse; background: #10233f; }
 .orbital-capacity caption { text-align: left; font-weight: 750; padding: .15rem 0 .65rem; }
 .orbital-capacity td, .orbital-capacity th { padding: .57rem .55rem; border-bottom: 1px solid var(--orb-line); }
@@ -60,7 +39,7 @@
 .orbital-columns.diagram-layout { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; gap: clamp(12px, 3vw, 28px); }
 .moeller-figure { margin: 0; background: #0e223c; border: 1px solid var(--orb-line); padding: clamp(9px, 2.4vw, 20px); border-radius: 14px; }
 .moeller-figure figcaption { margin-bottom: .6rem; font-weight: 760; }
-.moeller-figure p { font-size: .89rem; }
+.moeller-figure p { color: var(--orb-muted); font-size: .89rem; margin: .55rem 0 0; }
 .moeller-chart { display: grid; gap: .55rem; }
 .moeller-row { display: grid; grid-template-columns: minmax(1.4rem, .45fr) repeat(4, minmax(0, 1fr)); gap: .65rem; align-items: center; }
 .moeller-row span { text-align: center; position: relative; font-weight: 720; line-height: 1.2; }
@@ -95,14 +74,15 @@
   border-bottom: 1.5px solid;
 }
 .orbital-method ol { margin: .2rem 0; padding-left: 1.45rem; }
-.orbital-method li { margin-bottom: .65rem; padding-inline-start: .2rem; }
-.orbital-method li::marker { color: var(--orb-accent); font-weight: 760; }
+.orbital-method li { margin-bottom: .65rem; padding-inline-start: .2rem; font-size: .9rem; }
+.orbital-method li::marker { color: #2d73a7; font-weight: 760; }
 .moeller-sequence { padding: .75rem .9rem; border-radius: 11px; background: #102541; border: 1px solid var(--orb-line); }
 .sequence-line { display: block; margin-top: .15rem; color: #cae9ff; font-weight: 680; word-spacing: .12em; }
 
 .configuration { font-variant-numeric: tabular-nums; font-weight: 730; word-spacing: .12em; }
 .configuration sup { line-height: 0; }
 .configuration span { font-weight: 550; color: var(--orb-muted); }
+.white-card .configuration span { color: #344e67; }
 .configuration.worked { font-size: 1.15rem; }
 .worked span { display: inline-block; margin-inline-start: .55rem; font-size: .93rem; }
 .orbital-boxes, #orbital-box-list { display: flex; flex-wrap: wrap; gap: .5rem .85rem; margin-top: .75rem; }
@@ -129,6 +109,7 @@
   padding: clamp(12px, 2.7vw, 24px);
   margin: 1rem 0;
 }
+.orbital-simulator p { color: var(--orb-muted); }
 .sim-element-picker {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,15 +138,17 @@
 .orbital-rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
 .orbital-rule { display: flex; flex-direction: column; }
 .rule-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: auto; padding-top: .9rem; }
-.rule-case { padding: .65rem .6rem; border: 1px solid var(--orb-line); border-top: 2px solid currentColor; border-radius: 8px; background: #10243d; }
-.rule-case.good, .rule-feedback[data-tone="success"] { color: #a7efce; }
-.rule-case.caution, .rule-feedback[data-tone="review"] { color: #ffd499; }
+.rule-case { padding: .65rem .6rem; border: 1px solid #d5e0eb; border-top: 2px solid currentColor; border-radius: 8px; }
+.rule-case.good { color: #176450; background: #ecf8f2; }
+.rule-case.caution { color: #8a4c18; background: #fff5e8; }
+.rule-feedback[data-tone="success"] { color: #a7efce; }
+.rule-feedback[data-tone="review"] { color: #ffd499; }
 .orbital-wrap .rule-case > strong, .orbital-wrap .rule-feedback > strong { color: inherit; }
 .rule-case strong { font-size: .88rem; line-height: 1.35; }
 .rule-case p { font-size: .85rem; line-height: 1.45; }
 .rule-case .orbital-boxes { margin-top: .45rem; }
 .rule-case .orbital-boxes span { min-width: 1.62rem; height: 1.78rem; }
-.rule-lab { margin: 1rem 0 0; scroll-margin-top: 105px; }
+.rule-lab { margin: 1rem 0 0; }
 .rule-lab h3 { font-size: clamp(1.3rem, 3vw, 1.7rem); }
 .rule-lab-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: .85rem; margin-top: 1rem; }
 .rule-workbench, .rule-readout { min-width: 0; padding: clamp(9px, 2.2vw, 17px); border: 1px solid var(--orb-line); border-radius: 11px; background: #0c203a; }
@@ -186,7 +169,7 @@
 .spin-control span { font-size: .82em; }
 .spin-control[aria-pressed="true"] { border-color: #94e9ee; background: #184957; color: #f0ffff; box-shadow: inset 0 0 0 1px #94e9ee; }
 .rule-target { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; margin-block: .6rem; }
-.rule-target .configuration { font-size: 1.4rem; }
+.rule-target .configuration { color: var(--orb-ink); font-size: 1.4rem; }
 .rule-target p { margin: 0; }
 .rule-box-list { display: flex; flex-wrap: wrap; gap: .4rem; }
 .rule-orbital {
@@ -224,17 +207,15 @@
 .rule-feedback { border-left: 2px solid currentColor; border-radius: 0 7px 7px 0; background: #142a45; padding: .62rem .7rem; }
 .rule-feedback p { font-size: .9rem; line-height: 1.5; }
 .orbital-exercises { display: grid; gap: .55rem; margin-top: 1rem; }
-.orbital-exercises details { border: 1px solid var(--orb-line); border-radius: 9px; background: var(--orb-card); padding: .7rem .85rem; }
+.orbital-exercises details { border: 1px solid var(--orb-line); border-radius: 9px; background: #142e4e; padding: .7rem .85rem; }
 .orbital-exercises summary { cursor: pointer; font-weight: 700; line-height: 1.45; }
-.orbital-footer { line-height: 1.5; }
+.orbital-exercises details p { margin: .55rem 0 0; }
 
 @media (max-width: 760px) {
-  .orbital-hero, .orbital-columns.three, .orbital-columns.diagram-layout, .orbital-rule-grid, .rule-lab-layout { grid-template-columns: 1fr; }
-  .orbital-wrap h1 { max-width: 17ch; }
+  .orbital-columns.three, .orbital-columns.diagram-layout, .orbital-rule-grid, .rule-lab-layout { grid-template-columns: 1fr; }
   .moeller-figure { width: min(100%, 470px); }
 }
 @media (max-width: 480px) {
-  .orbital-wrap { width: calc(100% - 24px); }
   .orbital-columns { grid-template-columns: 1fr; }
   .orbital-capacity { font-size: .84rem; }
   .orbital-capacity td, .orbital-capacity th { padding: .45rem .18rem; }
@@ -250,23 +231,26 @@
     --orb-ink: #142b40;
     --orb-muted: #263d52;
     --orb-line: #9cabb8;
-    --orb-panel: #fff;
-    --orb-card: #fff;
     --orb-accent: #14516a;
   }
   .orbital-page .mad-header, .orbital-page .site-header, .orbital-page header, .mad-page-links,
-  .orbital-skip, .orbital-actions, .orbital-nav, .orbital-simulator, .orbital-visual { display: none !important; }
-  .orbital-wrap, .orbital-footer { width: 100%; max-width: none; margin: 0; }
-  .orbital-hero, .orbital-section { display: block; border: none; border-radius: 0; padding: 0; margin: 0 0 .65rem; background: #fff; }
-  .orbital-hero h1 { font-size: 27px; max-width: none; margin-bottom: .3rem; }
-  .orbital-section h2 { font-size: 21px; }
-  .orbital-wrap h3 { font-size: 15px; }
-  .orbital-wrap p, .orbital-wrap li, .orbital-wrap .orbital-lead { font-size: 12px; line-height: 1.45; }
+  .orbital-page .skip, .orbital-actions, .orbital-simulator { display: none !important; }
+  .orbital-wrap .topic-layout { padding-bottom: 0; }
+  .orbital-wrap .hero { padding: 0 0 .5rem; }
+  .orbital-wrap .hero h1, .orbital-wrap .hero h1 span { font-size: 27px; margin: .25rem 0; }
+  .orbital-wrap .lesson { padding: 0; margin-bottom: .65rem; }
+  .orbital-wrap .pill { color: #134569; background: #fff; }
+  .orbital-wrap .section-number { color: #34506f; break-after: avoid; }
+  .orbital-wrap h2 { font-size: 21px; margin: .25rem 0 .4rem; }
+  .orbital-wrap h3 { font-size: 15px; margin-bottom: .35rem; }
+  .orbital-wrap p, .orbital-wrap li, .orbital-wrap .lead { font-size: 12px; line-height: 1.45; }
+  .orbital-wrap p { margin: .35rem 0 0; }
+  .orbital-wrap .lead { margin-bottom: .55rem !important; }
   .orbital-wrap h2, .orbital-wrap h3 { break-after: avoid; }
-  .orbital-capacity, .orbital-columns, .orbital-card, .orbital-example, .orbital-note, .orbital-boxes, .orbital-exercises details { break-inside: avoid; }
+  .orbital-capacity, .orbital-columns, .orbital-wrap .white-card, .orbital-note, .orbital-boxes, .orbital-exercises details { break-inside: avoid; }
   .orbital-columns, .orbital-columns.diagram-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .45rem 0; }
   .orbital-columns.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .orbital-card, .orbital-example, .moeller-figure { padding: .45rem; }
+  .orbital-wrap .white-card, .moeller-figure { padding: .45rem; }
   .orbital-wrap .orbital-note { background: #fff; border-color: #5e8797; margin-top: .5rem; padding: .35rem .5rem; }
   .orbital-capacity, .orbital-capacity thead, .orbital-capacity tbody th,
   .orbital-boxes span, .moeller-figure, .moeller-row [data-family], .moeller-sequence { background: #fff; color: #142b40; }
@@ -277,11 +261,10 @@
   #reglas, #ejemplos { break-before: page; }
   .orbital-rule-grid { grid-template-columns: 1fr; }
   .orbital-rule { break-inside: avoid; }
-  .rule-case { background: #fff; }
-  .rule-case.good, .rule-case.caution { color: #263d52; }
+  .rule-case.good, .rule-case.caution { background: #fff; color: #263d52; }
   .orbital-exercises { gap: .25rem; }
-  .orbital-exercises details { padding: .3rem .45rem; }
+  .orbital-exercises details { padding: .3rem .45rem; background: #fff; }
   .orbital-exercises summary { font-size: 12px; }
   .orbital-exercises details::details-content { content-visibility: visible; }
-  .orbital-footer { border-top: 1px solid #aeb9c4; padding: .5rem 0; }
+  .orbital-page .footer { border-top: 1px solid #aeb9c4; padding: .5rem 0; }
 }
