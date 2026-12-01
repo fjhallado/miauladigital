@@ -9,8 +9,9 @@
   <title>Orbitales y diagrama de Möller · Mi Aula Digital</title>
   <link rel="stylesheet" href="../../../estilos.css?v=1.4.98">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="orbitales.css?v=1.4.169">
-  <script src="orbitales.js?v=1.4.169" defer></script>
+  <link rel="stylesheet" href="orbitales.css?v=1.4.172">
+  <script src="../../tabla-periodica/correccion-periodica.js?v=1.4.171" defer></script>
+  <script src="orbitales.js?v=1.4.172" defer></script>
 </head>
 <body class="orbital-page">
   <a class="orbital-skip" href="#apuntes">Saltar a los apuntes</a>
@@ -218,32 +219,28 @@
       <h2 id="practica-title">Practica la distribución electrónica</h2>
       <section class="orbital-simulator" id="orbital-simulator" aria-labelledby="sim-title" hidden>
         <h3 id="sim-title">Monta una configuración paso a paso</h3>
-        <p>Elige un átomo neutro y añade un subnivel cada vez. Mira cómo se ocupan sus orbitales.</p>
+        <p>Elige cualquiera de los 118 elementos y muestra un subnivel cada vez. Las cajas representan la ocupación de los orbitales en el átomo neutro.</p>
+        <div class="sim-element-picker">
+          <label for="orbital-search">Buscar elemento
+            <input id="orbital-search" type="search" placeholder="Nombre, símbolo o número atómico" autocomplete="off" spellcheck="false" aria-controls="orbital-element">
+          </label>
+          <label for="orbital-element">Átomo neutro
+            <select id="orbital-element"></select>
+          </label>
+        </div>
         <div class="sim-controls">
-          <label for="orbital-element">Átomo neutro</label>
-          <select id="orbital-element">
-            <option value="8" selected>Oxígeno · O (Z = 8)</option>
-            <option value="7">Nitrógeno · N (Z = 7)</option>
-            <option value="10">Neón · Ne (Z = 10)</option>
-            <option value="11">Sodio · Na (Z = 11)</option>
-            <option value="12">Magnesio · Mg (Z = 12)</option>
-            <option value="13">Aluminio · Al (Z = 13)</option>
-            <option value="16">Azufre · S (Z = 16)</option>
-            <option value="17">Cloro · Cl (Z = 17)</option>
-            <option value="19">Potasio · K (Z = 19)</option>
-            <option value="20">Calcio · Ca (Z = 20)</option>
-            <option value="26">Hierro · Fe (Z = 26)</option>
-          </select>
           <div class="orbital-actions">
-            <button type="button" class="btn" id="orbital-step">Llenar siguiente subnivel</button>
+            <button type="button" class="btn" id="orbital-step">Mostrar siguiente subnivel</button>
             <button type="button" class="btn secondary" id="orbital-reset">Reiniciar</button>
           </div>
         </div>
         <p id="orbital-status" role="status"></p>
-        <meter id="orbital-count" aria-label="Electrones colocados" min="0" max="8" value="0"></meter>
+        <p class="orbital-note" id="orbital-basis" hidden></p>
+        <meter id="orbital-count" aria-label="Electrones mostrados" min="0" max="8" value="0"></meter>
         <p class="configuration sim-configuration" id="orbital-result"></p>
         <p id="orbital-layers"></p>
         <div id="orbital-box-list"></div>
+        <p class="sim-sources">Datos de configuración del <a href="https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html">NIST</a> y de <a href="https://pubchem.ncbi.nlm.nih.gov/periodic-table/">PubChem</a>.</p>
       </section>
 
       <div class="orbital-exercises">

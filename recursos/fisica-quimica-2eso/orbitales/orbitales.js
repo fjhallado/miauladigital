@@ -4,25 +4,54 @@ const diagram = document.getElementById('moeller-order');
 const rows = document.querySelectorAll('.orbital-capacity tbody tr');
 const orbitalCounts = Object.fromEntries([...rows].map(row => [row.dataset.family, Number(row.cells[2].textContent)]));
 const fillingOrder = [...diagram.querySelectorAll('[data-fill-order]')].map(cell => cell.dataset.fillOrder);
+const marking = window.MAD_PERIODIC_MARKING;
+const search = document.getElementById('orbital-search');
 const element = document.getElementById('orbital-element');
 const stepButton = document.getElementById('orbital-step');
 const resetButton = document.getElementById('orbital-reset');
 const status = document.getElementById('orbital-status');
+const basis = document.getElementById('orbital-basis');
 const meter = document.getElementById('orbital-count');
 const result = document.getElementById('orbital-result');
 const layers = document.getElementById('orbital-layers');
 const boxes = document.getElementById('orbital-box-list');
 let step = 0;
+let selectedElement = '8';
+
+// Ocupaciones que difieren del diagrama de Möller en la base ASD del NIST (Z = 1–108).
+// El orden del diagrama coincide con las configuraciones teóricas de PubChem para Mt–Og.
+const exceptions = {
+  24: {'4s': 1, '3d': 5},
+  29: {'4s': 1, '3d': 10},
+  41: {'5s': 1, '4d': 4},
+  42: {'5s': 1, '4d': 5},
+  44: {'5s': 1, '4d': 7},
+  45: {'5s': 1, '4d': 8},
+  46: {'5s': 0, '4d': 10},
+  47: {'5s': 1, '4d': 10},
+  57: {'4f': 0, '5d': 1},
+  58: {'4f': 1, '5d': 1},
+  64: {'4f': 7, '5d': 1},
+  78: {'6s': 1, '5d': 9},
+  79: {'6s': 1, '5d': 10},
+  89: {'5f': 0, '6d': 1},
+  90: {'5f': 0, '6d': 2},
+  91: {'5f': 2, '6d': 1},
+  92: {'5f': 3, '6d': 1},
+  93: {'5f': 4, '6d': 1},
+  96: {'5f': 7, '6d': 1},
+  103: {'6d': 0, '7p': 1}
+};
 
 function configuration(total) {
   const sublevels = [];
   let remaining = total;
   for (const name of fillingOrder) {
-    if (!remaining) break;
     const orbitals = orbitalCounts[name.at(-1)];
-    const electrons = Math.min(remaining, orbitals * 2);
-    sublevels.push({name, orbitals, electrons});
-    remaining -= electrons;
+    const usual = Math.min(remaining, orbitals * 2);
+    const electrons = exceptions[total]?.[name] ?? usual;
+    if (electrons) sublevels.push({name, orbitals, electrons});
+    remaining -= usual;
   }
   return sublevels;
 }
@@ -61,14 +90,25 @@ function render() {
   const sublevels = configuration(total);
   const filled = sublevels.slice(0, step);
   const placed = filled.reduce((sum, sublevel) => sum + sublevel.electrons, 0);
-  const complete = placed === total;
+  const complete = total > 0 && placed === total;
 
-  meter.max = total;
+  meter.max = total || 1;
   meter.value = placed;
-  stepButton.disabled = complete;
+  meter.hidden = !total;
+  stepButton.disabled = !total || complete;
   resetButton.disabled = step === 0;
-  status.textContent = placed + ' de ' + total + ' electrones colocados. ' +
-    (complete ? 'Configuración completa.' : 'Siguiente subnivel: ' + sublevels[step].name + '.');
+  status.textContent = total
+    ? 'Electrones mostrados · ' + placed + ' de ' + total + '. ' +
+      (complete ? 'Configuración completa.' : 'Siguiente subnivel: ' + sublevels[step].name + '.')
+    : 'Sin coincidencias. Prueba con otro nombre, símbolo o número atómico.';
+  if (total >= 104) {
+    basis.textContent = 'Configuración teórica de referencia para este elemento superpesado.';
+  } else if (exceptions[total]) {
+    basis.textContent = 'Excepción al orden de Möller. Los pasos muestran la ocupación de referencia del estado fundamental, ordenada por subniveles según el diagrama.';
+  } else {
+    basis.textContent = '';
+  }
+  basis.hidden = !basis.textContent;
 
   result.replaceChildren(...filled.map(({name, electrons}) => {
     const notation = document.createElement('b');
@@ -89,18 +129,39 @@ function render() {
 }
 
 function reset() {
+  if (element.value) selectedElement = element.value;
   step = 0;
   render();
 }
 
-element.addEventListener('change', reset);
-resetButton.addEventListener('click', reset);
-stepButton.addEventListener('click', () => {
-  step++;
-  render();
-});
-render();
-document.getElementById('orbital-simulator').hidden = false;
+const searchKey = text => text.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+function filterElements() {
+  const query = searchKey(search.value);
+  const previous = element.value;
+  const {elements} = marking;
+  const exact = query && elements.find(({n, symbol}) => String(n) === query || symbol.toLowerCase() === query ||
+    marking.correct({n, type: 'nombres', answer: query}));
+  const matches = exact ? [exact] : elements.filter(({n, name, symbol}) =>
+    searchKey(name).includes(query) || symbol.toLowerCase().startsWith(query) || String(n).startsWith(query));
+  element.replaceChildren(...matches.map(({n, name, symbol}) => new Option(n + ' · ' + symbol + ' · ' + name, n)));
+  if (matches.some(({n}) => String(n) === selectedElement)) element.value = selectedElement;
+  element.disabled = matches.length === 0;
+  if (element.disabled) element.add(new Option('Sin coincidencias', ''));
+  if (element.value !== previous) reset();
+}
+
+if (marking) {
+  search.addEventListener('input', filterElements);
+  element.addEventListener('change', reset);
+  resetButton.addEventListener('click', reset);
+  stepButton.addEventListener('click', () => {
+    step++;
+    render();
+  });
+  filterElements();
+  document.getElementById('orbital-simulator').hidden = false;
+}
 
 function mountRuleLab() {
   const lab = document.getElementById('reparto');
