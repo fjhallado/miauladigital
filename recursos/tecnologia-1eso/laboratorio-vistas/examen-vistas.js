@@ -174,7 +174,7 @@
    const saved=record;
    try{
     const {id,startsAt,figures,resetVersion}=saved;
-    const attempt=await request('/view-exam/start',{id,startsAt,figures,resetVersion},{keepalive:true});
+    const attempt=await request('/view-exam/start',{id,startsAt,figures,resetVersion,catalogue:2},{keepalive:true});
     if(record!==saved||recoverClosed())return;
     if(saved.attempt)attempt.deadline=Math.min(attempt.deadline,saved.attempt.deadline);
     saved.attempt=attempt;
