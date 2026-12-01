@@ -48,7 +48,7 @@
  <p><a class="btn primary" data-periodic-exam role="link" aria-disabled="true" aria-describedby="periodic-exam-status" target="_blank" rel="noopener noreferrer">Acceder al examen</a></p>
 </section>
 </main><footer><strong>Física y Química · 2.º ESO</strong><span>Creada por Francisco José Hallado Fernández <small class="visit-counter" data-visit-counter>Consultando visitas globales…</small></span><div class="copyright-note"><span>© 2026 Francisco José Hallado Fernández · Mi Aula Digital. Todos los derechos reservados.</span><a href="../../aviso-legal.html">Aviso legal y derechos de autor</a></div></footer>
-<script src="correccion-periodica.js?v=1.4.160"></script>
+<script src="correccion-periodica.js?v=1.4.171"></script>
 <script>
 'use strict';
 const marking=window.MAD_PERIODIC_MARKING;
@@ -162,4 +162,4 @@ control?.onChange(()=>{
  }
 });
 document.getElementById('buscar').addEventListener('input',e=>{const q=clean(e.target.value);buttons.forEach(b=>{const txt=clean(b.dataset.search);b.classList.toggle('muted',!!q&&!txt.split(' ').some(t=>t.startsWith(q)))});if(q){const found=elements.find(x=>[x.name.toLowerCase(),x.symbol.toLowerCase(),String(x.n)].some(v=>clean(v)===q));if(found){showDetail(found);const selected=buttons[found.n-1];buttons.forEach(b=>b.classList.toggle('selected',b===selected))}}});document.getElementById('limpiar').onclick=()=>{document.getElementById('buscar').value='';buttons.forEach(b=>b.classList.remove('muted'))};
-</script><script src="reto-ubicacion.js"></script><script src="../../contador.js"></script></body></html>
+</script><script src="reto-ubicacion.js?v=1.4.171"></script><script src="../../contador.js"></script></body></html>

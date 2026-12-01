@@ -11,7 +11,7 @@ const oxidation=`1,-1;;1;2;3;4,2,-4;5,4,3,2,1,-1,-2,-3;-2;-1;;1;2;
 5;6;7,6,4;4,3;4,3;4,2;3,1;2,1;3,1;4,2;5,3;4,2;
 7,5,3,1,-1;;1;2;3;4;5,4;6,5,4,3;6,5,4,3;6,5,4,3;6,5,4,3;3;
 4,3;3;3;3;3,2;3,2;3`.replace(/\n/g,'').split(';').map(row=>row?row.split(',').map(Number):[]);
-const aliases={74:['tungsteno'],54:['xenon'],36:['cripton'],117:['tenesino']};
+const aliases={36:['cripton'],52:['teluro'],54:['xenon'],74:['tungsteno'],117:['tenesino']};
 const groups=[
  ['Metales alcalinos','alcalinos'],['Metales alcalinotérreos','alcalinotérreos'],
  ['Familia del escandio'],['Familia del titanio'],['Familia del vanadio'],['Familia del cromo'],
