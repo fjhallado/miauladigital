@@ -27,6 +27,13 @@ function configuration(total) {
   return sublevels;
 }
 
+function hundBoxes(orbitalCount, electrons) {
+  return Array.from({length: orbitalCount}, (_, index) => {
+    if (electrons > index + orbitalCount) return ['↑', '↓'];
+    return electrons > index ? ['↑'] : [];
+  });
+}
+
 function renderBoxes({name, orbitals, electrons}) {
   const group = document.createElement('div');
   group.className = 'sim-orbital-group';
@@ -38,13 +45,11 @@ function renderBoxes({name, orbitals, electrons}) {
   group.append(label);
 
   const occupancy = [];
-  for (let box = 0; box < orbitals; box++) {
+  for (const spins of hundBoxes(orbitals, electrons)) {
     const arrows = document.createElement('span');
-    const paired = electrons > box + orbitals;
-    const single = electrons > box;
-    arrows.textContent = paired ? '↑↓' : single ? '↑' : '';
+    arrows.textContent = spins.join('');
     arrows.setAttribute('aria-hidden', 'true');
-    occupancy.push(paired ? 'dos electrones' : single ? 'un electrón' : 'vacío');
+    occupancy.push(['vacío', 'un electrón', 'dos electrones'][spins.length]);
     group.append(arrows);
   }
   group.setAttribute('aria-label', name + '. Orbitales: ' + occupancy.join(', '));
@@ -96,6 +101,131 @@ stepButton.addEventListener('click', () => {
 });
 render();
 document.getElementById('orbital-simulator').hidden = false;
+
+function mountRuleLab() {
+  const lab = document.getElementById('reparto');
+  const get = id => document.getElementById(id);
+  const challenge = get('rule-challenge');
+  const rack = get('rule-boxes');
+  const spinButtons = [...lab.querySelectorAll('[data-spin]')];
+  const formula = get('rule-config');
+  const progress = get('rule-progress');
+  const singleCount = get('rule-single');
+  const pairCount = get('rule-pairs');
+  const feedback = get('rule-feedback');
+  const undo = get('rule-undo');
+  const clear = get('rule-reset');
+  const solution = get('rule-solution');
+  let sublevel, target, buttons, moves, spin;
+
+  function distribution() {
+    const slots = buttons.map(() => []);
+    for (const move of moves) slots[move.index].push(move.spin);
+    return slots;
+  }
+
+  function explain(title, description, tone) {
+    const heading = document.createElement('strong');
+    const text = document.createElement('p');
+    heading.textContent = title;
+    text.textContent = description;
+    feedback.dataset.tone = tone;
+    feedback.replaceChildren(heading, text);
+  }
+
+  function assess(placed, singles, pairs) {
+    const total = moves.length;
+    if (!total) {
+      explain('Empieza por una caja vacía', 'Elige una flecha y pulsa la caja donde quieras colocar el primer electrón.', 'neutral');
+    } else if (pairs && singles.length + pairs < placed.length) {
+      explain('Hund · Emparejamiento temprano', 'El par respeta Pauli. Para obtener el reparto de menor energía, ocupa primero las cajas vacías con flechas paralelas.', 'review');
+    } else if (new Set(singles.flat()).size > 1) {
+      explain('Hund · Alinea los espines', 'Los electrones desapareados deben tener flechas en el mismo sentido en el reparto de menor energía.', 'review');
+    } else if (total === target) {
+      explain('Reparto correcto', 'Has colocado todos los electrones respetando Pauli y Hund.', 'success');
+    } else {
+      const empty = placed.some(box => box.length === 0);
+      explain('Reparto correcto hasta aquí', empty ? 'Continúa en una caja vacía con una flecha paralela.' :
+        'Todas las cajas están ocupadas. Puedes empezar a formar pares con flechas opuestas.', 'success');
+    }
+  }
+
+  function paint() {
+    const placed = distribution();
+    const singles = placed.filter(box => box.length === 1);
+    const pairs = placed.filter(box => box.length === 2).length;
+    progress.textContent = moves.length + ' de ' + target + ' electrones colocados';
+    singleCount.textContent = singles.length;
+    pairCount.textContent = pairs;
+    undo.disabled = clear.disabled = moves.length === 0;
+    placed.forEach((box, index) => {
+      const button = buttons[index];
+      button.dataset.occupied = String(box.length);
+      button.firstElementChild.textContent = box.join('');
+      const occupancy = box.length ? box.map(arrow => arrow === '↑' ? 'arriba' : 'abajo').join(' y ') : 'vacío';
+      button.setAttribute('aria-label', 'Orbital ' + (index + 1) + ', ' + occupancy);
+    });
+    assess(placed, singles, pairs);
+  }
+
+  function addElectron(index) {
+    const box = distribution()[index];
+    if (box.length === 2) {
+      explain('Pauli · Caja completa', 'Esa caja ya contiene dos electrones con espines opuestos. Deshaz el último movimiento si quieres cambiar el reparto.', 'review');
+    } else if (box.includes(spin)) {
+      explain('Pauli · Espines iguales', 'Dos electrones en la misma caja deben tener espines opuestos. Cambia la flecha o elige otra caja.', 'review');
+    } else if (moves.length === target) {
+      explain('Ya has colocado todos los electrones', 'Deshaz el último movimiento o vacía las cajas para probar otro reparto.', 'neutral');
+    } else {
+      moves.push({index, spin});
+      paint();
+    }
+  }
+
+  function selectSpin(arrow) {
+    spin = arrow;
+    for (const button of spinButtons) button.setAttribute('aria-pressed', String(button.dataset.spin === arrow));
+  }
+
+  function loadChallenge() {
+    const [name, count] = challenge.value.split(':');
+    sublevel = name;
+    target = Number(count);
+    const exponent = document.createElement('sup');
+    exponent.textContent = target;
+    formula.replaceChildren(sublevel, exponent);
+    buttons = Array.from({length: orbitalCounts[sublevel.at(-1)]}, (_, index) => {
+      const button = document.createElement('button');
+      const slot = document.createElement('span');
+      const label = document.createElement('small');
+      button.type = 'button';
+      button.className = 'rule-orbital';
+      slot.className = 'rule-slot';
+      label.textContent = sublevel + ' · ' + (index + 1);
+      button.append(slot, label);
+      button.addEventListener('click', () => addElectron(index));
+      return button;
+    });
+    rack.replaceChildren(...buttons);
+    moves = [];
+    selectSpin('↑');
+    paint();
+  }
+
+  for (const button of spinButtons) button.addEventListener('click', () => selectSpin(button.dataset.spin));
+  challenge.addEventListener('change', loadChallenge);
+  undo.addEventListener('click', () => { moves.pop(); paint(); });
+  clear.addEventListener('click', () => { moves = []; paint(); });
+  solution.addEventListener('click', () => {
+    const filled = hundBoxes(buttons.length, target);
+    moves = [0, 1].flatMap(layer => filled.flatMap((box, index) => box[layer] ? [{index, spin: box[layer]}] : []));
+    paint();
+  });
+  loadChallenge();
+  lab.hidden = false;
+}
+
+mountRuleLab();
 
 const printButton = document.getElementById('print-orbitales');
 const exercises = [...document.querySelectorAll('.orbital-exercises details')];

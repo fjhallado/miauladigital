@@ -9,8 +9,8 @@
   <title>Orbitales y diagrama de Möller · Mi Aula Digital</title>
   <link rel="stylesheet" href="../../../estilos.css?v=1.4.98">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="orbitales.css?v=1.4.168">
-  <script src="orbitales.js?v=1.4.168" defer></script>
+  <link rel="stylesheet" href="orbitales.css?v=1.4.169">
+  <script src="orbitales.js?v=1.4.169" defer></script>
 </head>
 <body class="orbital-page">
   <a class="orbital-skip" href="#apuntes">Saltar a los apuntes</a>
@@ -40,6 +40,7 @@
     <nav class="orbital-nav" aria-label="Contenido de los apuntes">
       <a href="#capas">Capas y orbitales</a>
       <a href="#moeller">Diagrama de Möller</a>
+      <a href="#reglas">Pauli y Hund</a>
       <a href="#ejemplos">Ejemplos resueltos</a>
       <a href="#practica">Práctica</a>
     </nav>
@@ -97,14 +98,92 @@
       </p>
     </section>
 
-    <section class="orbital-section" id="ejemplos" aria-labelledby="ejemplos-title">
-      <h2 id="ejemplos-title">De la configuración a las cajas</h2>
+    <section class="orbital-section" id="reglas" aria-labelledby="reglas-title">
+      <h2 id="reglas-title">Pauli y Hund en las cajas de orbitales</h2>
       <p class="orbital-lead">Möller te indica qué subnivel llenar. <strong>Pauli</strong> y <strong>Hund</strong> te indican cómo colocar las flechas dentro de sus orbitales.</p>
-      <div class="orbital-columns">
-        <article class="orbital-card"><h3>Principio de exclusión de Pauli</h3><p>En un orbital caben como máximo dos electrones. Si coinciden en la misma caja, sus flechas apuntan en sentidos opuestos <strong>↑↓</strong>.</p></article>
-        <article class="orbital-card"><h3>Regla de Hund</h3><p>En los orbitales del mismo subnivel, coloca primero un electrón en cada caja con flechas en el mismo sentido. Después comienza a emparejarlos.</p></article>
+      <div class="orbital-rule-grid">
+        <article class="orbital-card orbital-rule" id="pauli">
+          <h3>Principio de exclusión de Pauli</h3>
+          <p>En un átomo, cada electrón tiene una combinación distinta de <strong>cuatro números cuánticos</strong>. <strong>n</strong> indica la capa, <strong>l</strong> identifica el tipo de subnivel y <strong>m<sub>l</sub></strong> distingue los orbitales de ese subnivel. El cuarto, <strong>m<sub>s</sub></strong>, indica la proyección del espín. Puede ser <strong>+½</strong> (↑) o <strong>−½</strong> (↓).</p>
+          <p>Dos electrones en una misma caja comparten los tres primeros números. Para ocupar ese orbital, deben diferir en el cuarto. Por eso cada caja admite como máximo <strong>dos electrones de espines opuestos</strong>.</p>
+          <div class="rule-comparison" aria-label="Dos formas de representar un par en 1s">
+            <div class="rule-case good">
+              <strong>Permitido</strong>
+              <div class="orbital-boxes" role="img" aria-label="Un electrón con espín hacia arriba y otro hacia abajo"><div aria-hidden="true"><span>↑↓</span></div></div>
+              <p>Los espines son opuestos.</p>
+            </div>
+            <div class="rule-case caution">
+              <strong>Prohibido por Pauli</strong>
+              <div class="orbital-boxes" role="img" aria-label="Dos electrones con espín hacia arriba en la misma caja"><div aria-hidden="true"><span>↑↑</span></div></div>
+              <p>Los cuatro números cuánticos coincidirían.</p>
+            </div>
+          </div>
+        </article>
+        <article class="orbital-card orbital-rule" id="hund">
+          <h3>Primera regla de Hund</h3>
+          <p>Entre los orbitales de <strong>igual energía</strong> de un subnivel, el reparto de menor energía favorece el mayor espín total. En las cajas, coloca primero un electrón en cada orbital con <strong>espines paralelos</strong>, todos ↑ o todos ↓. Una vez ocupadas todas las cajas, empieza a formar pares con flechas opuestas.</p>
+          <p>Los electrones de espín paralelo tienden a evitarse más. Este efecto cuántico, llamado <strong>intercambio</strong>, ayuda a explicar por qué esa distribución es más estable.</p>
+          <div class="rule-comparison" aria-label="Dos repartos de los dos electrones de 2p en el carbono">
+            <div class="rule-case good">
+              <strong>Carbono 2p² · Menor energía</strong>
+              <div class="orbital-boxes" role="img" aria-label="Dos orbitales con espines paralelos y uno vacío"><div aria-hidden="true"><span>↑</span><span>↑</span><span></span></div></div>
+              <p>Hay dos electrones desapareados.</p>
+            </div>
+            <div class="rule-case caution">
+              <strong>2p² · Emparejamiento temprano</strong>
+              <div class="orbital-boxes" role="img" aria-label="Un orbital con un par y dos orbitales vacíos"><div aria-hidden="true"><span>↑↓</span><span></span><span></span></div></div>
+              <p>Respeta Pauli, pero tiene mayor energía que el reparto de Hund.</p>
+            </div>
+          </div>
+        </article>
       </div>
 
+      <section class="orbital-simulator rule-lab" id="reparto" aria-labelledby="reparto-title" hidden>
+        <h3 id="reparto-title">Laboratorio de cajas y espines</h3>
+        <p>Elige un reto y el sentido de la flecha. Pulsa una caja para colocar el electrón y observa la respuesta de Pauli y Hund.</p>
+        <div class="rule-lab-layout">
+          <div class="rule-workbench">
+            <div class="rule-settings">
+              <label for="rule-challenge">Reto
+                <select id="rule-challenge">
+                  <option value="2p:2">Carbono · 2p²</option>
+                  <option value="2p:3">Nitrógeno · 2p³</option>
+                  <option value="2p:4">Oxígeno · 2p⁴</option>
+                  <option value="1s:2">Helio · 1s²</option>
+                  <option value="3d:5">Manganeso · 3d⁵</option>
+                  <option value="3d:6">Hierro · 3d⁶</option>
+                </select>
+              </label>
+              <div class="spin-picker" role="group" aria-labelledby="spin-label">
+                <strong id="spin-label">Espín</strong>
+                <button type="button" class="spin-control" data-spin="↑" aria-pressed="true" aria-label="Espín arriba, más un medio">↑ <span>+½</span></button>
+                <button type="button" class="spin-control" data-spin="↓" aria-pressed="false" aria-label="Espín abajo, menos un medio">↓ <span>−½</span></button>
+              </div>
+            </div>
+            <div class="rule-target">
+              <p class="configuration" id="rule-config"></p>
+              <p id="rule-progress"></p>
+            </div>
+            <div class="rule-box-list" id="rule-boxes" role="group" aria-label="Cajas del subnivel"></div>
+            <div class="orbital-actions">
+              <button type="button" class="btn secondary" id="rule-undo">Deshacer</button>
+              <button type="button" class="btn secondary" id="rule-reset">Vaciar cajas</button>
+              <button type="button" class="btn secondary" id="rule-solution">Ver un reparto correcto</button>
+            </div>
+          </div>
+          <div class="rule-readout">
+            <dl class="rule-metrics">
+              <div><dt>Desapareados</dt><dd id="rule-single">0</dd></div>
+              <div><dt>Pares</dt><dd id="rule-pairs">0</dd></div>
+            </dl>
+            <div class="rule-feedback" id="rule-feedback" role="status" aria-atomic="true"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="orbital-section" id="ejemplos" aria-labelledby="ejemplos-title">
+      <h2 id="ejemplos-title">De la configuración a las cajas</h2>
       <article class="orbital-example">
         <h3>Oxígeno (O) · 8 electrones</h3>
         <p>Coloca dos electrones en 1s y dos en 2s. En 2p quedan cuatro. Reparte primero uno en cada una de sus tres cajas y empareja el cuarto.</p>
