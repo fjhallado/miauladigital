@@ -9,4 +9,4 @@ Usa como plantilla el [tema de orbitales y configuración electrónica](recursos
 - Asigna un `data-study-key` único y estable a cada tema. La barra se actualiza al pulsar «Siguiente apartado» o «Finalizar repaso», y el progreso se conserva en ese navegador.
 - Integra ejemplos, ejercicios y simuladores en el apartado correspondiente. Comprueba en móvil los controles y los enlaces directos. La impresión debe incluir la teoría y los ejercicios de todos los apartados.
 
-Organiza el catálogo por asignaturas. Añade los temas de distintos cursos en la misma asignatura y reutiliza la ficha de cada tema compartido. Para registrar los temas, consulta [LEEME_TEMAS.txt](LEEME_TEMAS.txt).
+Organiza el catálogo por asignaturas. Añade los temas de distintos cursos en la misma asignatura y reutiliza la ficha de cada tema compartido. Para registrar los temas, consulta [docs/guias/LEEME_TEMAS.txt](docs/guias/LEEME_TEMAS.txt).

@@ -1,0 +1,13 @@
+DOCUMENTACIÓN DE MI AULA DIGITAL
+
+guias/      Instrucciones vigentes de cada parte de la web:
+            - LEEME_TEMAS.txt            Cómo crear y registrar temas nuevos
+            - LEEME_TABLONES.txt         Tablones de mensajes
+            - LEEME_CONTADOR_GLOBAL.txt  Contador de visitas
+            - LEEME_FACTORLAB_V2.txt     FactorLab (conversiones de unidades)
+            - INSTRUCCIONES_IMPOSTOR_V1_16.txt  Juego «El impostor»
+
+historial/  Notas de cada versión publicada (LEEME_V*, LEEME_NOVEDADES_*,
+            CAMBIOS_V*, NOTAS_V*). Solo sirven como registro de cambios.
+
+En la raíz quedan LEEME.txt (instrucciones generales), VERSION.txt y robots.txt.
