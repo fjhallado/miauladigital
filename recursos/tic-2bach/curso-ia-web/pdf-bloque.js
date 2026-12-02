@@ -27,16 +27,19 @@ const createCourseBlockPdf = (() => {
     return loadingLibrary;
   }
 
-  return async ({number, title, versions, deliverable}) => {
+  return async ({number, title, criterion, versions, deliverable}) => {
     const pdf = await loadLibrary();
     const heading = 'Bloque ' + number + ' · ' + title;
     const sections = versions.flatMap((version, index) => [
       {text: 'Versión ' + (index + 1) + ' · ' + version.title, style: 'section', headlineLevel: 1},
-      {text: 'Archivo de la conversación · ' + version.file, style: 'file'},
+      {text: (criterion ? 'Archivo de evidencia · ' : 'Archivo de la conversación · ') + version.file, style: 'file'},
       ...version.fields.flatMap(([label, text]) => [{text: label, style: 'label'}, {text, style: 'answer'}])
     ]);
     if (deliverable) {
       sections.push({text: deliverable.title, style: 'section', headlineLevel: 1}, {text: deliverable.text, style: 'answer'});
+      if (deliverable.link) sections.push({
+        text: deliverable.link, link: deliverable.link, color: '#285e8b', decoration: 'underline'
+      });
     }
 
     return pdf.createPdf({
@@ -48,6 +51,7 @@ const createCourseBlockPdf = (() => {
         {text: 'MI AULA DIGITAL · TIC', style: 'eyebrow'},
         {text: heading, style: 'title'},
         {text: 'Diseña tu web profesional con IA · Bitácora para entregar en Teams', style: 'subtitle'},
+        ...(criterion ? [{text: criterion, style: 'eyebrow'}] : []),
         ...sections
       ],
       styles: {

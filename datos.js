@@ -320,7 +320,7 @@ window.AULA_MATERIAS = [
       {
         "type": "Actividad interactiva",
         "title": "Diseña tu web profesional con IA",
-        "description": "Proyecto guiado de siete sesiones con Gemini, bitácora de prompts y una prueba final en un chat nuevo.",
+        "description": "Proyecto de Presencia digital. Mejora tu web con Gemini, publícala e integra una presentación multimedia y una infografía.",
         "url": "../recursos/tic-2bach/curso-ia-web/index.html"
       },
       {
@@ -446,7 +446,7 @@ window.AULA_MATERIAS = [
       },
       {
         "title": "Diseña tu web profesional con IA",
-        "description": "Mejora tu web HTML con Gemini, revisa tus decisiones en cada sesión y prepara un prompt maestro para entregar.",
+        "description": "Proyecto de Presencia digital con web publicada, presentación multimedia, infografía y bitácora de prompts.",
         "url": "../recursos/tic-2bach/curso-ia-web/index.html",
         "image": "../recursos/tic-2bach/curso-ia-web/portada.webp",
         "coverLines": ["Diseña tu web", "profesional con IA"]

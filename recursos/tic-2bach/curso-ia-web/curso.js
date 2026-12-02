@@ -9,6 +9,7 @@
   const total = courseBlocks.length;
   const fields = {prompt: 'Prompt exacto utilizado', bien: '¿Qué ha salido bien?', falla: '¿Qué falla o falta?', cambio: '¿Qué cambiarás en la siguiente versión?'};
   const extensions = ['pdf', 'docx', 'txt', 'md', 'html', 'htm', 'png', 'jpg', 'jpeg'];
+  const practiceExtensions = [...extensions, 'pptx', 'odp', 'webp', 'mp4', 'webm'];
   const state = readProgress();
   let active = 0;
 
@@ -26,6 +27,8 @@
         versions: block.v.map((_, version) => current?.versions?.[version] ?? {}),
         deliverable: current?.deliverable ?? '',
         deliverableDraft: current?.deliverableDraft,
+        webUrl: current?.webUrl ?? '',
+        webUrlDraft: current?.webUrlDraft,
         complete: current?.complete === true
       };
     });
@@ -43,11 +46,22 @@
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const isOpen = index => state.slice(0, index).every(block => block.complete);
   const number = index => String(index + 1).padStart(2, '0');
+  const entryFields = block => block.criterion ? {...fields, prompt: 'Prompt utilizado o pasos realizados'} : fields;
+  const externalUrl = value => {
+    try {
+      const url = new URL(value);
+      if (['https:', 'http:'].includes(url.protocol)) return url.href;
+    } catch {
+      // Solo se incorpora al PDF un enlace de publicación válido.
+    }
+    return '';
+  };
 
   function renderNavigation() {
     const finished = state.filter(block => block.complete).length;
     document.getElementById('progress-copy').textContent = finished + ' de ' + total + ' bloques completados';
     progress.setAttribute('aria-valuenow', finished);
+    progress.setAttribute('aria-valuemax', total);
     document.getElementById('progress-fill').style.width = 100 * finished / total + '%';
 
     for (const [menu, side] of [[tabs, false], [steps, true]]) {
@@ -60,6 +74,11 @@
           <b>${number(index)}</b> ${block.t}${side ? `<span aria-hidden="true">${status}</span>` : ''}</button>`;
       }).join('');
     }
+    const navigation = tabs.parentElement;
+    const selected = tabs.querySelector('[aria-current="step"]').getBoundingClientRect();
+    const viewport = navigation.getBoundingClientRect();
+    navigation.scrollLeft += Math.min(0, selected.left - viewport.left - 10) +
+      Math.max(0, selected.right - viewport.right + 10);
   }
 
   function theory(block, current) {
@@ -76,24 +95,26 @@
       </form>`}`;
   }
 
-  function versionForm(version, index, draft) {
+  function versionForm(block, index, draft) {
+    const version = block.v[index];
+    const formats = block.criterion ? practiceExtensions : extensions;
     return `<article class="course-version">
       <h4 id="version-title" tabindex="-1">Versión ${index + 1} · ${version.t}</h4>
       ${version.i}
       <form class="course-form" data-form="version" data-version="${index}">
         ${version.montar ? '<button type="button" class="ghost" id="build-draft">Montar borrador con mis bloques</button>' : ''}
-        ${Object.entries(fields).map(([field, label]) =>
+        ${Object.entries(entryFields(block)).map(([field, label]) =>
           `<label for="${field}">${label}<textarea id="${field}" name="${field}" data-field="${field}" required>${escape(draft[field])}</textarea></label>`).join('')}
-        <label for="evidence">Conversación de Gemini
-          <input type="file" id="evidence" name="evidence" accept="${extensions.map(ext => '.' + ext).join(',')}" required>
+        <label for="evidence">${block.criterion ? 'Archivo de evidencia de esta versión' : 'Conversación de Gemini'}
+          <input type="file" id="evidence" name="evidence" accept="${formats.map(ext => '.' + ext).join(',')}" required>
         </label>
-        <details class="course-help">
+        ${block.criterion ? '<p>Adjunta el archivo, la captura o el registro de pruebas que indica esta versión. Si usaste IA, registra el prompt y explica qué verificaste.</p>' : `<details class="course-help">
           <summary>Cómo guardar la conversación</summary>
           <ol><li>Abre la conversación en Gemini y pulsa <kbd>Ctrl</kbd> + <kbd>P</kbd> (o <kbd>⌘</kbd> + <kbd>P</kbd> en Mac).</li>
           <li>Selecciona «Guardar como PDF» y pon un nombre que identifique el bloque y la versión.</li>
           <li>Selecciona el archivo en este formulario y pulsa «Registrar versión».</li></ol>
           <small>También puedes adjuntar un documento de Word, texto o una captura. Usa datos ficticios y evita incluir información personal.</small>
-        </details>
+        </details>`}
         <button type="submit" class="primary">Registrar versión ${index + 1}</button>
         <p class="course-message" role="status"></p>
       </form>
@@ -102,11 +123,16 @@
 
   function deliverableForm(block, current) {
     const final = active === total - 1;
-    const label = current.complete ? 'Guardar cambios' : final ? 'Finalizar el proyecto' : 'Guardar y desbloquear el siguiente bloque';
+    const label = current.complete ? 'Guardar cambios' : final ? 'Finalizar el proyecto' : block.master ?
+      'Guardar prompt maestro y continuar' : 'Guardar y desbloquear el siguiente bloque';
     return `<form class="course-form" data-form="deliverable">
       <label id="deliverable-label" for="deliverable">${block.ent.t}
         <textarea id="deliverable" name="deliverable" data-field="deliverable" required>${escape(current.deliverableDraft ?? current.deliverable)}</textarea>
       </label>
+      ${block.ent.link ? `<label for="publication-url">${block.ent.link}
+        <input type="url" id="publication-url" name="webUrl" data-field="webUrl" placeholder="https://…" required
+          value="${escape(current.webUrlDraft ?? (current.webUrl || (final ? state.find(block => block.webUrl)?.webUrl : '')))}">
+      </label>` : ''}
       <p>${block.ent.a}</p>
       <button type="submit" class="primary">${label}</button>
       <p class="course-message" role="status"></p>
@@ -135,21 +161,23 @@
     }).join('');
 
     return `<ol class="course-versions">${list}</ol>${pending < 0 ? pdfPanel(active) + deliverableForm(block, current) :
-      versionForm(block.v[pending], pending, current.versions[pending])}`;
+      versionForm(block, pending, current.versions[pending])}`;
   }
 
   function render(focusId) {
     renderNavigation();
     const block = courseBlocks[active];
     const current = state[active];
+    const published = externalUrl(current.webUrl);
     lesson.innerHTML = `<div class="section-number">Bloque ${number(active)} / ${number(total - 1)}</div>
       <h2 id="block-title" tabindex="-1">${block.t}</h2><p class="lead">${block.obj}</p>
+      ${block.criterion ? `<p class="course-criterion">${block.criterion}</p>` : ''}
       ${active > 0 && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
       ${theory(block, current)}
       <section class="course-task" aria-labelledby="task-title">
         <h3 id="task-title">Tarea y bitácora</h3>${task(block, current)}
       </section>
-      ${active === total - 1 && current.complete ? `<section class="course-result">
+      ${block.master && current.complete ? `<section class="course-result">
         <h3>Prompt maestro listo para entregar</h3>
         <p>Identifica tus archivos con tu nombre al entregarlos en Teams.</p>
         <pre id="master-prompt">${escape(current.deliverable)}</pre>
@@ -157,6 +185,14 @@
           <button type="button" class="primary" id="download-prompt">Descargar prompt maestro</button>
           <button type="button" class="ghost" id="copy-prompt">Copiar prompt</button>
         </div><p role="status" id="copy-status"></p>
+      </section>` : ''}
+      ${active === total - 1 && current.complete ? `<section class="course-result">
+        <h3 id="finished-project" tabindex="-1">Proyecto listo para entregar</h3>
+        <p>Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y los archivos originales de la presentación y la infografía.</p>
+        ${published ? `<p><a href="${escape(published)}" target="_blank" rel="noopener noreferrer">Abrir el proyecto publicado ↗</a></p>` : ''}
+        <div class="course-exports">
+          <button type="button" class="ghost" id="download-project-prompt">Descargar prompt maestro</button>
+        </div>
       </section>` : ''}`;
     document.getElementById(focusId)?.focus();
   }
@@ -201,10 +237,11 @@
         const draft = current.versions[step];
         return [`Versión ${step + 1} · ${version.t}`,
           draft.evidence ? 'Evidencia registrada: ' + draft.evidence.name : 'Evidencia pendiente',
-          ...Object.entries(fields).map(([field, label]) => label + '\n' + (draft[field] ?? ''))].join('\n');
+          ...Object.entries(entryFields(block)).map(([field, label]) => label + '\n' + (draft[field] ?? ''))].join('\n');
       });
       return ['BLOQUE ' + (index + 1) + ' · ' + block.t, ...versions,
         block.ent.t + '\n' + current.deliverable,
+        ...(current.webUrl ? ['Web publicada\n' + current.webUrl] : []),
         ...(current.deliverableDraft !== undefined ? ['Borrador del entregable\n' + current.deliverableDraft] : [])].join('\n\n');
     }).join('\n\n' + '─'.repeat(28) + '\n\n');
   }
@@ -238,17 +275,19 @@
       const pdf = await createCourseBlockPdf({
         number: number(index),
         title: block.t,
+        criterion: block.criterion,
         versions: block.v.map((version, step) => {
           const entry = current.versions[step];
           return {
             title: version.t,
             file: entry.evidence.name,
-            fields: Object.entries(fields).map(([field, label]) => [label, entry[field] || '—'])
+            fields: Object.entries(entryFields(block)).map(([field, label]) => [label, entry[field] || '—'])
           };
         }),
         deliverable: deliverable ? {
           title: (draft ? 'Borrador · ' : 'Entregable · ') + block.ent.t,
-          text: deliverable
+          text: deliverable,
+          link: externalUrl(current.webUrlDraft ?? current.webUrl)
         } : null
       });
       downloadBlob('TIC-web-IA-bloque-' + number(index) + '.pdf', pdf);
@@ -266,6 +305,7 @@
     if (!field) return;
     const current = state[active];
     if (field === 'deliverable') current.deliverableDraft = input.value;
+    else if (field === 'webUrl') current.webUrlDraft = input.value;
     else current.versions[Number(input.form.dataset.version)][field] = input.value;
     save();
   });
@@ -275,6 +315,7 @@
     const form = event.target;
     const message = form.querySelector('[role="status"]');
     const current = state[active];
+    const block = courseBlocks[active];
     const data = new FormData(form);
 
     switch (form.dataset.form) {
@@ -290,13 +331,15 @@
       case 'version': {
         const index = Number(form.dataset.version);
         if (!current.theory || index !== current.versions.findIndex(version => !version.evidence)) return;
-        const entries = Object.keys(fields).map(field => [field, data.get(field).trim()]);
+        const entries = Object.keys(entryFields(block)).map(field => [field, data.get(field).trim()]);
         if (entries.some(([, value]) => !value)) {
-          message.textContent = 'Completa el prompt y las tres preguntas de la bitácora.';
+          message.textContent = block.criterion ? 'Completa el registro de la versión y las tres preguntas de la bitácora.' :
+            'Completa el prompt y las tres preguntas de la bitácora.';
           return;
         }
         const file = data.get('evidence');
-        if (!file?.size || !extensions.includes(file.name.split('.').pop().toLowerCase())) {
+        const formats = block.criterion ? practiceExtensions : extensions;
+        if (!file?.size || !formats.includes(file.name.split('.').pop().toLowerCase())) {
           message.textContent = 'Selecciona un archivo admitido y con contenido.';
           return;
         }
@@ -312,13 +355,20 @@
           message.textContent = 'Escribe tu entregable antes de continuar.';
           return;
         }
+        const webUrl = externalUrl(data.get('webUrl'));
+        if (block.ent.link && !webUrl) {
+          message.textContent = 'Introduce el enlace de visita a la web, con http o https.';
+          return;
+        }
         const wasComplete = current.complete;
         current.deliverable = value;
+        current.webUrl = webUrl;
         delete current.deliverableDraft;
+        delete current.webUrlDraft;
         current.complete = true;
         save();
         if (!wasComplete && active < total - 1) select(active + 1, true);
-        else render(active === total - 1 ? 'download-prompt' : 'deliverable');
+        else render(active === total - 1 ? 'finished-project' : block.master ? 'download-prompt' : 'deliverable');
       }
     }
   });
@@ -339,6 +389,9 @@
       prompt.focus();
     }
     if (button.id === 'download-prompt') download('prompt-maestro.txt', current.deliverable);
+    if (button.id === 'download-project-prompt') {
+      download('prompt-maestro.txt', state[courseBlocks.findIndex(block => block.master)].deliverable);
+    }
     if (button.id === 'copy-prompt') {
       const status = document.getElementById('copy-status');
       try {
@@ -363,6 +416,7 @@
   // El resumen impreso identifica las sesiones sin adelantar las consignas bloqueadas.
   document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
     courseBlocks.map((block, index) => `<article><h3>${number(index)} · ${block.t}</h3>
+      ${block.criterion ? `<p><strong>${block.criterion}</strong></p>` : ''}
       <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p></article>`).join('');
 
   window.addEventListener('hashchange', followHash);
