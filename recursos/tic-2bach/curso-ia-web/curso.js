@@ -21,8 +21,9 @@
   ];
   const state = readProgress();
   let teacherBlocks = {};
-  let pendingLink = false;
-  let active = 0;
+  let accessReady = !api?.remote;
+  let accessError = false;
+  let active = -1;
 
   function blankBlock(block) {
     return {theory: false, versions: block.v.map(() => ({})), deliverable: '',
@@ -79,10 +80,11 @@
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
-  const teacherBlock = index => teacherBlocks[courseBlocks[index].id];
+  const teacherBlock = index => teacherBlocks[courseBlocks[index]?.id];
   const resetAvailable = index => (teacherBlock(index)?.reset || 0) > state[index].resetVersion;
-  const isOpen = index => state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
-    state.slice(0, index).every(block => block.complete || block.previouslyCompleted);
+  const isOpen = index => accessReady && index >= 0 && index < total && !teacherBlock(index)?.closed &&
+    (state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
+      state.slice(0, index).every(block => block.complete || block.previouslyCompleted));
   const number = index => String(index + 1).padStart(2, '0');
   const stepLabel = (block, index) => (block.phase || 'Versión') + ' ' + (index + 1);
   const entryFields = block => block.criterion ? {...fields, prompt: 'Prompt utilizado o pasos realizados'} : fields;
@@ -109,16 +111,17 @@
     for (const [menu, side] of [[tabs, false], [steps, true]]) {
       menu.innerHTML = courseBlocks.map((block, index) => {
         const open = isOpen(index);
-        const status = state[index].complete ? '✓' : open ? '○' : '🔒';
-        const label = resetAvailable(index) && open ? 'nuevo intento disponible' :
-          state[index].complete ? 'completado' : open ? 'disponible' : 'bloqueado';
+        const status = !open ? '🔒' : state[index].complete ? '✓' : '○';
+        const label = !open ? 'bloqueado' : resetAvailable(index) ? 'nuevo intento disponible' :
+          state[index].complete ? 'completado' : 'disponible';
         return `<button type="button" data-block="${index}" aria-controls="lesson" aria-label="Bloque ${index + 1}, ${block.t}, ${label}"
           ${index === active ? 'class="active" aria-current="step"' : ''} ${open ? '' : 'disabled'}>
           <b>${number(index)}</b> ${block.t}${side ? `<span aria-hidden="true">${status}</span>` : ''}</button>`;
       }).join('');
     }
     const navigation = tabs.parentElement;
-    const selected = tabs.querySelector('[aria-current="step"]').getBoundingClientRect();
+    const selected = tabs.querySelector('[aria-current="step"]')?.getBoundingClientRect();
+    if (!selected) return;
     const viewport = navigation.getBoundingClientRect();
     navigation.scrollLeft += Math.min(0, selected.left - viewport.left - 10) +
       Math.max(0, selected.right - viewport.right + 10);
@@ -218,13 +221,23 @@
   function render(focusId) {
     renderNavigation();
     const block = courseBlocks[active];
+    if (!isOpen(active)) {
+      const notice = accessReady ? block ? 'Este bloque está cerrado por el profesor.' :
+        'Cuando se abra un bloque, aparecerá disponible en el menú.' :
+        accessError ? 'No se ha podido comprobar el acceso. Vuelve a intentarlo en unos segundos.' :
+          'Comprobando el acceso a los bloques…';
+      lesson.innerHTML = `<h2 id="block-title" tabindex="-1">${block?.t ?? 'Bloques del proyecto'}</h2>
+        <p class="course-locked" role="status">${accessReady ? '🔒 ' : ''}${notice}</p>`;
+      document.getElementById(focusId)?.focus();
+      return;
+    }
     const current = state[active];
     const published = externalUrl(current.webUrl);
     const example = visualExample(block);
     lesson.innerHTML = `<div class="section-number">Bloque ${number(active)} / ${String(total).padStart(2, '0')}</div>
       <h2 id="block-title" tabindex="-1">${block.t}</h2><p class="lead">${block.obj}</p>
       <div id="course-teacher-notice"></div>
-      ${active > 0 && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
+      ${active > 0 && isOpen(active - 1) && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
       ${block.phase ? example : ''}
       <section aria-label="Teoría del bloque">${theory(block, current)}${criterionFooter(block)}</section>
       ${block.phase ? '' : example}
@@ -262,30 +275,31 @@
   }
 
   function select(index, scroll = false) {
-    if (!courseBlocks[index] || !isOpen(index)) return;
+    if (index !== -1 && !isOpen(index) && !teacherBlock(index)?.closed) return;
     active = index;
-    history.replaceState(null, '', '#bloque-' + (index + 1));
+    if (index !== -1) history.replaceState(null, '', '#bloque-' + (index + 1));
     render(scroll ? 'block-title' : undefined);
     if (scroll) lesson.scrollIntoView({block: 'start'});
   }
 
   function latestBlock() {
-    const next = state.findIndex(block => !block.complete);
-    return next === -1 ? total - 1 : next;
+    const next = state.findIndex((block, index) => !block.complete && isOpen(index));
+    return next === -1 ? state.findLastIndex((_, index) => isOpen(index)) : next;
   }
 
   function followHash() {
+    if (!accessReady) {
+      render();
+      return;
+    }
     const match = /^#bloque-(\d+)$/.exec(location.hash);
     const requested = match ? Number(match[1]) : 0;
     const index = requested === 10 || requested === 11 ? total - 1 : match ? requested - 1 : latestBlock();
     if (location.hash === '#entrega' || location.hash === '#curso') {
       active = latestBlock();
       render();
-    } else if (match && courseBlocks[index] && !isOpen(index) && api?.remote && !api.ready) {
-      pendingLink = true;
-      render();
     } else {
-      select(courseBlocks[index] && isOpen(index) ? index : latestBlock(), Boolean(match));
+      select(isOpen(index) || teacherBlock(index)?.closed ? index : latestBlock(), Boolean(match));
     }
   }
 
@@ -349,7 +363,7 @@
     const index = Number(button.dataset.downloadBlock);
     const block = courseBlocks[index];
     const current = state[index];
-    if (!current || !current.versions.every(version => version.evidence)) return;
+    if (!isOpen(index) || !current.versions.every(version => version.evidence)) return;
     const status = button.closest('.course-pdf').querySelector('[role="status"]');
     status.textContent = 'Preparando el PDF…';
     button.disabled = true;
@@ -376,6 +390,7 @@
           link: externalUrl(current.webUrlDraft ?? current.webUrl)
         } : null
       });
+      if (!isOpen(index) || current !== state[index]) return;
       downloadBlob('TIC-web-IA-bloque-' + number(index) + '.pdf', pdf);
       status.textContent = 'PDF listo para entregar en Teams.';
     } catch {
@@ -399,20 +414,24 @@
 
   function restartBlock() {
     if (!resetAvailable(active) || !confirm('¿Archivar lo que has hecho y comenzar de nuevo este bloque?')) return;
-    const previous = state[active];
-    const {archive, previousBlocks, ...attempt} = previous;
-    const hasWork = previous.theory || previous.deliverable || previous.deliverableDraft ||
-      previous.versions.some(version => Object.keys(version).length);
-    state[active] = {...blankBlock(courseBlocks[active]), resetVersion: teacherBlock(active).reset,
-      previouslyCompleted: previous.complete || previous.previouslyCompleted, archive: hasWork ? attempt : archive, previousBlocks};
+    archiveAttempt(active, teacherBlock(active).reset);
     save();
     render('block-title');
+  }
+
+  function archiveAttempt(index, resetVersion) {
+    const previous = state[index];
+    const {archive, previousBlocks, ...attempt} = previous;
+    const hasWork = previous.theory || previous.deliverable || previous.deliverableDraft || previous.webUrl || previous.webUrlDraft ||
+      previous.versions.some(version => Object.keys(version).length);
+    state[index] = {...blankBlock(courseBlocks[index]), resetVersion,
+      previouslyCompleted: previous.complete || previous.previouslyCompleted, archive: hasWork ? attempt : archive, previousBlocks};
   }
 
   lesson.addEventListener('input', event => {
     const input = event.target;
     const field = input.dataset.field;
-    if (!field) return;
+    if (!field || !isOpen(active)) return;
     const current = state[active];
     if (field === 'deliverable') current.deliverableDraft = input.value;
     else if (field === 'webUrl') current.webUrlDraft = input.value;
@@ -422,6 +441,7 @@
 
   lesson.addEventListener('submit', event => {
     event.preventDefault();
+    if (!isOpen(active)) return;
     const form = event.target;
     const message = form.querySelector('[role="status"]');
     const current = state[active];
@@ -477,7 +497,7 @@
         delete current.webUrlDraft;
         current.complete = true;
         save();
-        if (!wasComplete && active < total - 1) select(active + 1, true);
+        if (!wasComplete && (isOpen(active + 1) || teacherBlock(active + 1)?.closed)) select(active + 1, true);
         else render(active === total - 1 ? 'finished-project' : block.master ? 'download-prompt' : 'deliverable');
       }
     }
@@ -485,7 +505,7 @@
 
   lesson.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || !isOpen(active)) return;
     if (button.hasAttribute('data-download-block')) {
       await downloadBlock(button);
       return;
@@ -533,23 +553,44 @@
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
   document.getElementById('download-dossier').addEventListener('click', () => download('dossier-curso-ia-web.txt', dossier()));
   document.getElementById('print-unit').addEventListener('click', () => window.print());
-  // El resumen impreso identifica las sesiones sin adelantar las consignas bloqueadas.
-  document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
-    courseBlocks.map((block, index) => `<article><h3>${number(index)} · ${block.t}</h3>
-      <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}
-      ${visualExample(block)}</article>`).join('');
+  function renderPrintPlan() {
+    document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
+      courseBlocks.map((block, index) => teacherBlock(index)?.closed ? '' : `<article><h3>${number(index)} · ${block.t}</h3>
+        <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}
+        ${visualExample(block)}</article>`).join('');
+  }
 
   window.addEventListener('hashchange', followHash);
   followHash();
+  if (accessReady) renderPrintPlan();
   api?.onChange((status, ready, error) => {
     if (!ready) return;
+    if (error) {
+      if (!accessReady && !accessError) {
+        accessError = true;
+        render();
+      }
+      return;
+    }
+    const wasOpen = isOpen(active);
+    const firstCheck = !accessReady;
     const previous = teacherBlocks;
-    if (!error && status.projectTic) teacherBlocks = status.projectTic;
-    if (pendingLink) {
-      pendingLink = false;
+    teacherBlocks = status.projectTic ?? {};
+    accessReady = true;
+    const accessChanged = firstCheck || JSON.stringify(previous) !== JSON.stringify(teacherBlocks);
+    const restarted = state.flatMap((block, index) => {
+      const restart = teacherBlock(index)?.restart || 0;
+      if (restart <= block.resetVersion) return [];
+      archiveAttempt(index, restart);
+      return [index];
+    });
+    if (restarted.length) save();
+    if (accessChanged) renderPrintPlan();
+    if (firstCheck || active === -1) {
       followHash();
-    } else if (JSON.stringify(previous) !== JSON.stringify(teacherBlocks)) {
-      if (!isOpen(active)) select(latestBlock(), true);
+    } else if (restarted.length || accessChanged) {
+      if (!isOpen(active) && !teacherBlock(active)?.closed) select(latestBlock(), true);
+      else if (isOpen(active) !== wasOpen || restarted.includes(active)) render('block-title');
       else {
         renderNavigation();
         renderTeacherNotice();

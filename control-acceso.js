@@ -34,7 +34,9 @@ function parse(value){
  if(projectTic){
   for(const [block,control] of Object.entries(value.projectTic)){
    if(!/^(?:[1-9]|1[01])$/.test(block)||!Number.isSafeInteger(control?.reset)||control.reset<0)continue;
-   projectTic[block]={open:control.open===true,reset:control.reset};
+   const closed=control.closed===true;
+   const restart=Number.isSafeInteger(control.restart)&&control.restart>0&&control.restart<=control.reset?control.restart:0;
+   projectTic[block]={open:!closed&&control.open===true,closed,reset:control.reset,restart};
   }
  }
  return {gamesEnabled:value?.gamesEnabled===true,labsEnabled:value?.labsEnabled!==false,examsUnlocked:value?.examsUnlocked===true,commentsAutoPublish:value?.commentsAutoPublish===true,examResets,schedules,labDeadlines,viewExamDefaultMinutes,periodicExam:value?.periodicExam??null,periodicExamActive:value?.periodicExamActive===true,projectTic};

@@ -48,8 +48,29 @@
 .teacher-periodic-total {margin: 8px 0; font-weight: 730}
 #teacherPeriodicFeedback:empty {display: none}
 #teacherPeriodicFeedback[data-error="true"] {color: #ffb5bb}
+.teacher-tic-checklist {padding: 0; margin: 12px 0; list-style: none; display: grid; gap: 8px}
+.teacher-tic-checklist li {
+ display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px 12px;
+ padding: 10px 12px; border: 1px solid #456b9b; border-radius: 9px; background: #102542;
+}
+.teacher-tic-checklist label {display: flex; align-items: center; gap: 9px; cursor: pointer}
+.teacher-tic-checklist input {accent-color: #7bc5ff; width: 21px; height: 21px; flex: none; margin: 0}
+.teacher-tic-access {font-size: .85rem; font-weight: 720; color: #b7d2ef}
+[data-access="closed"] .teacher-tic-access {color: #ffc4ce}
+[data-access="open"] .teacher-tic-access {color: #9deccd}
+.teacher-tic-checklist .teacher-actions {margin: 0; justify-content: flex-start; gap: 6px}
+.teacher-tic-checklist .teacher-actions button {padding: 7px 9px; font-size: .82rem}
+.teacher-tic-checklist [data-action="sequence"] {background: #24476f}
+#teacherTicInfo:empty, #teacherTicFeedback:empty {display: none}
+#teacherTicFeedback[data-error="true"] {color: #ffb5bb}
+@media (max-width: 720px) {
+ .teacher-tic-checklist li {grid-template-columns: minmax(0, 1fr) auto}
+ .teacher-tic-checklist .teacher-actions {grid-column: 1 / -1}
+}
 @media (max-width: 520px) {
  .teacher-shell {padding: 0 10px; margin-top: 18px}
  .teacher-fold > summary {padding: 12px}
  .teacher-fold .teacher-schedule {padding: 10px}
+ .teacher-tic-checklist li {grid-template-columns: minmax(0, 1fr)}
+ .teacher-tic-access {padding-inline-start: 30px}
 }

@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profesor · Mi Aula Digital</title><link rel="stylesheet" href="estilos.css?v=1.4.98"><script src="control-config.js?v=1.4.95"></script><script src="control-acceso.js?v=1.4.179"></script>
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profesor · Mi Aula Digital</title><link rel="stylesheet" href="estilos.css?v=1.4.98"><script src="control-config.js?v=1.4.95"></script><script src="control-acceso.js?v=1.4.182"></script>
 <style>
 :root{color-scheme:dark}body{background:#08172e;color:#eaf5ff}.teacher-shell{max-width:860px;margin:32px auto 90px;padding:0 18px}.teacher-panel{padding:26px;background:#142d50;border:1px solid #456b9b;border-radius:20px;box-shadow:0 12px 35px #030d1e66}.teacher-panel h1{margin-top:0}.teacher-panel p{line-height:1.6;color:#bcd8f2}.teacher-badge{display:inline-block;border-radius:50px;background:#233d61;padding:7px 13px;font-size:12px;color:#a7d6ff;margin-bottom:12px}.teacher-form{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.teacher-form label{flex:1;min-width:210px}.teacher-form input{display:block;width:100%;padding:12px;border:1px solid #658dbd;border-radius:9px;background:#0c1f3b;color:white;margin-top:6px}.teacher-form button,.teacher-actions button{padding:12px;border:1px solid #6293c8;border-radius:10px;background:#256fcd;color:white;font-weight:700;cursor:pointer}.teacher-actions button:disabled{opacity:.55;cursor:default}#teacherExamChoice{padding:8px;margin-left:6px}.teacher-form button.secondary{background:#24476f}.teacher-option{display:flex;align-items:center;gap:14px;padding:20px;border-radius:14px;border:1px solid #3b6793;background:#112440;margin-top:16px;cursor:pointer}.teacher-option input{accent-color:#2785ef;width:26px;height:26px;flex:none}.teacher-option strong{display:block;font-size:17px}.teacher-option small{display:block;margin-top:6px;color:#afcfe9;line-height:1.55}.teacher-option:has(input:checked){border-color:#62aeef;background:#17375b}.teacher-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}#teacherStatus{font-weight:600;color:#acddff}#teacherError{color:#ffb5bb;min-height:1.5em}#teacherApp[hidden],#teacherLogin[hidden]{display:none!important}.teacher-hint{margin-top:20px;font-size:13px;color:#a5c9e8}.teacher-tag{display:inline-block;margin-left:6px;padding:4px 9px;background:#304e6c;border-radius:7px;font-size:11px}
 .teacher-schedule{border:1px solid #3b6793;border-radius:14px;padding:18px;margin:20px 0;min-inline-size:0}
@@ -25,7 +25,7 @@
 .teacher-account-list strong{overflow-wrap:anywhere}
 .teacher-grade-scroll{overflow-x:auto}.teacher-grade-scroll table{width:100%;border-collapse:collapse;text-align:left}.teacher-grade-scroll th,.teacher-grade-scroll td{padding:10px;border-bottom:1px solid #456388;vertical-align:top}.teacher-grade-scroll td:first-child{overflow-wrap:anywhere;min-width:8rem}.teacher-grade-scroll td:not(:first-child){white-space:nowrap}#teacherPeriodicGrades[hidden]{display:none}</style><link rel="stylesheet" href="redes-sociales.css">
 <link rel="stylesheet" href="cabecera-sitio.css?v=1.4.155">
-<link rel="stylesheet" href="profesor-panel.css?v=1.4.161"></head><body>
+<link rel="stylesheet" href="profesor-panel.css?v=1.4.182"></head><body>
 <script src="cabecera-sitio.js?v=1.4.175"></script>
 <main class="teacher-shell"><div class="teacher-panel"><h1>Panel del profesor</h1>
 <section id="teacherLogin" aria-labelledby="teacherLoginTitle">
@@ -209,13 +209,9 @@
 <div class="teacher-fold-content">
 <fieldset class="teacher-schedule" id="teacherTicControls" disabled aria-describedby="teacherTicHelp">
 <legend>Control de los bloques</legend>
-<label>Bloque <select id="teacherTicBlock"></select></label>
-<p id="teacherTicHelp" class="teacher-hint">Los ajustes se aplican a toda la clase. Desbloquear permite entrar en el bloque y mantiene sus pasos de trabajo. Reiniciar autoriza un nuevo intento de ese bloque en cada navegador.</p>
+<p id="teacherTicHelp" class="teacher-hint">Marca una casilla para abrir el bloque a toda la clase. Desmárcala para cerrarlo y conservar el intento. El guion indica acceso según el avance. Pulsa «Reiniciar y cerrar» para archivar el intento y dejar el candado cerrado.</p>
 <p id="teacherTicInfo"></p>
-<div class="teacher-actions">
-<button type="button" id="teacherTicOpen">Desbloquear bloque</button>
-<button type="button" id="teacherTicReset">Reiniciar bloque</button>
-</div>
+<ul class="teacher-tic-checklist" id="teacherTicChecklist" aria-label="Lista de bloques del proyecto"></ul>
 <p id="teacherTicFeedback" role="status"></p>
 </fieldset>
 </div>
@@ -282,4 +278,4 @@
 </fieldset>
 </div></details>
 <p class="teacher-hint" id="teacherSecurityNote"></p></section>
-</div></main><footer class="container"><strong>Mi Aula Digital</strong><span>Creada por Francisco José Hallado Fernández</span></footer><script src="recursos/tabla-periodica/correccion-periodica.js?v=1.4.171"></script><script src="recursos/tic-2bach/curso-ia-web/bloques.js?v=1.4.181"></script><script src="profesor.js?v=1.4.179"></script></body></html>
+</div></main><footer class="container"><strong>Mi Aula Digital</strong><span>Creada por Francisco José Hallado Fernández</span></footer><script src="recursos/tabla-periodica/correccion-periodica.js?v=1.4.171"></script><script src="recursos/tic-2bach/curso-ia-web/bloques.js?v=1.4.181"></script><script src="profesor.js?v=1.4.182"></script></body></html>

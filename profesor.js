@@ -9,8 +9,16 @@ if(!api||!marking){
 }
 const fields={teacherGames:'gamesEnabled',teacherLabs:'labsEnabled',teacherExams:'examsUnlocked',teacherCommentsAuto:'commentsAutoPublish'};
 const examNames={tic:'Programación TIC II',periodica:'Tabla Periódica',vistas:'Vistas',both:'TIC II y Tabla Periódica'};
-const ticBlockField=$('teacherTicBlock');
-for(const block of courseBlocks)ticBlockField.add(new Option(block.id+' · '+block.t,block.id));
+const ticChecklist=$('teacherTicChecklist');
+ticChecklist.innerHTML=courseBlocks.map(({id,t})=>`
+ <li data-tic-block="${id}">
+  <label><input type="checkbox" aria-describedby="teacherTicAccess${id}"><strong>${id} · ${t}</strong></label>
+  <span class="teacher-tic-access" id="teacherTicAccess${id}"></span>
+  <div class="teacher-actions">
+   <button type="button" data-action="sequence" aria-label="Según avance · Bloque ${id}">Según avance</button>
+   <button type="button" class="danger" data-action="reset" aria-label="Reiniciar y cerrar · Bloque ${id}">Reiniciar y cerrar</button>
+  </div>
+ </li>`).join('');
 const easyFigureCount=24;
 const figureNumbers=Array.from({length:48},(_,i)=>i+1);
 const figureFields=Array.from({length:5},(_,i)=>{
@@ -244,14 +252,18 @@ function ticFeedback(text='',error=false){
  feedback.dataset.error=String(error);
 }
 function renderTicProject(state,unavailable){
- const block=Number(ticBlockField.value);
- const control=state.projectTic?.[block];
  $('teacherTicControls').disabled=busy||unavailable||!api.remote||state.projectTic===null;
- $('teacherTicOpen').disabled=block===1;
- $('teacherTicOpen').textContent=control?.open?'Volver al orden del curso':'Desbloquear bloque';
- $('teacherTicInfo').textContent=state.projectTic===null?'Ajustes del proyecto no disponibles.':
-  (block===1?'El primer bloque abre el recorrido.':control?.open?'Acceso abierto por el profesor.':'Acceso según el orden del curso.')+
-  (control?.reset?' Reinicios autorizados · '+control.reset+'.':'');
+ $('teacherTicInfo').textContent=unavailable||state.projectTic===null?'No se han podido consultar los accesos del proyecto.':'';
+ for(const row of ticChecklist.children){
+  const control=state.projectTic?.[row.dataset.ticBlock];
+  const automatic=!control?.closed&&!control?.open;
+  const checkbox=row.querySelector('input');
+  checkbox.checked=!control?.closed;
+  checkbox.indeterminate=automatic;
+  row.dataset.access=control?.closed?'closed':control?.open?'open':'sequence';
+  row.querySelector('.teacher-tic-access').textContent=control?.closed?'Cerrado':control?.open?'Abierto a todos':'Según avance';
+  row.querySelector('[data-action="sequence"]').disabled=automatic;
+ }
 }
 function render(){
  $('teacherLogin').hidden=!!session;
@@ -406,23 +418,25 @@ for(const [id,key] of Object.entries(fields)){
   save('/settings','PUT',settingsPayload(key,value),'Cambios guardados.');
  });
 }
-ticBlockField.addEventListener('change',()=>{
- ticFeedback();
- renderTicProject(api.status,!api.ready||!!api.error);
+ticChecklist.addEventListener('change',event=>{
+ if(session?.role!=='admin'||$('teacherTicControls').disabled||!event.target.matches('input[type="checkbox"]'))return;
+ const block=Number(event.target.closest('li').dataset.ticBlock);
+ const open=event.target.checked;
+ save('/project-tic','PUT',{block,action:open?'open':'close'},
+  'Bloque '+block+(open?' abierto para toda la clase.':' cerrado para toda la clase.'));
 });
-$('teacherTicOpen').addEventListener('click',()=>{
- if(session?.role!=='admin'||api.error||busy)return;
- const block=Number(ticBlockField.value);
- const open=api.status.projectTic?.[block]?.open===true;
- save('/project-tic','PUT',{block,action:open?'sequence':'open'},
-  open?'El bloque vuelve a seguir el orden del curso.':'Bloque desbloqueado para toda la clase.');
-});
-$('teacherTicReset').addEventListener('click',()=>{
- if(session?.role!=='admin'||api.error||busy)return;
- const block=Number(ticBlockField.value);
- if(!confirm('¿Autorizar a toda la clase a empezar de nuevo el bloque '+block+'? Cada alumno podrá archivar su intento y reiniciar desde su navegador.'))return;
+ticChecklist.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-action]');
+ if(!button||session?.role!=='admin'||$('teacherTicControls').disabled)return;
+ const block=Number(button.closest('li').dataset.ticBlock);
+ const action=button.dataset.action;
+ if(action==='sequence'){
+  save('/project-tic','PUT',{block,action},'El bloque '+block+' vuelve a abrirse según el avance de cada alumno.');
+  return;
+ }
+ if(!confirm('¿Reiniciar y cerrar el bloque '+block+' para toda la clase? El intento actual se archivará al sincronizar y el acceso permanecerá cerrado hasta que cambies su estado.'))return;
  const expected=api.status.projectTic?.[block]?.reset??0;
- save('/project-tic','PUT',{block,action:'reset',expected},'Nuevo intento autorizado para el bloque '+block+'.');
+ save('/project-tic','PUT',{block,action,expected},'Bloque '+block+' reiniciado y cerrado para toda la clase.');
 });
 $('teacherResetForm').addEventListener('submit',event=>{
  event.preventDefault();
