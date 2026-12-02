@@ -27,11 +27,11 @@ const createCourseBlockPdf = (() => {
     return loadingLibrary;
   }
 
-  return async ({number, title, criterion, practice, versions, deliverable}) => {
+  return async ({number, title, criterion, practice, phase = 'Versión', versions, deliverable}) => {
     const pdf = await loadLibrary();
     const heading = 'Bloque ' + number + ' · ' + title;
     const sections = versions.flatMap((version, index) => [
-      {text: 'Versión ' + (index + 1) + ' · ' + version.title, style: 'section', headlineLevel: 1},
+      {text: phase + ' ' + (index + 1) + ' · ' + version.title, style: 'section', headlineLevel: 1},
       {text: (practice ? 'Archivo de evidencia · ' : 'Archivo de la conversación · ') + version.file, style: 'file'},
       ...version.fields.flatMap(([label, text]) => [{text: label, style: 'label'}, {text, style: 'answer'}])
     ]);

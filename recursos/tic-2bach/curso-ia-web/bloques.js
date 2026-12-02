@@ -113,57 +113,19 @@ ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor po
 },
 
 {
- id:9,t:"Presentación multimedia",criterion:"CE1 · 1.2 · UD2. Presentaciones multimedia e IA",
- obj:"Explicar una idea de tu web mediante una presentación que combine texto, imágenes y otro recurso multimedia.",
+ id:9,t:"Proyecto final · Presencia digital",phase:"Paso",criterion:"CE1 · 1.1, 1.2 y 1.3 · Proyecto 1",
+ obj:"Crea una presentación sobre el tema de tu web, incluye una infografía en una diapositiva y enlaza la presentación desde tu sitio publicado.",
  teoria:[
-  {h:"Herramienta recomendada · Canva Gratis",p:`<p>Crea una presentación en formato panorámico 16:9. Elige una plantilla gratuita o empieza en blanco, aplica los colores de tu web y reserva una diapositiva para la infografía del bloque 10. Añade tu audio o vídeo y comparte el diseño con permiso de visualización.</p><p><a href="https://www.canva.com/es_es/crear/presentaciones/" target="_blank" rel="noopener noreferrer">Crear presentaciones en Canva ↗</a></p>`},
-  {h:"Alternativa · Presentaciones de Google",p:`<p>Si ya utilizas la cuenta del centro, crea las diapositivas en Presentaciones de Google. Puedes insertar imágenes, audio o vídeo y añadir un enlace de lector desde la web. Revisa también los permisos de los archivos multimedia de Drive.</p><p><a href="https://support.google.com/docs/answer/97447?hl=es" target="_blank" rel="noopener noreferrer">Añadir imágenes, vídeos y audio ↗</a></p>`},
-  {h:"Multimedia con propósito",p:`<p>Añade una narración, un vídeo breve o una demostración que ayude a entender una idea. Incluye subtítulos o una transcripción cuando el mensaje dependa del audio.</p>`},
-  {h:"Revisión crítica de la IA",p:`<p>Puedes usar IA para proponer un guion, títulos o imágenes. Contrasta sus afirmaciones con fuentes, corrige lo que falle y anota qué aceptaste, cambiaste o descartaste.</p>`},
-  {h:"Lectura y acceso",p:`<p>Usa contraste, títulos claros y textos breves. Cita los recursos multimedia y comprueba la presentación en modo lectura con otra persona antes de añadirla a la web.</p>`}
+  {h:"Una presentación que puedas enseñar",p:`<p>Usa <a href="https://www.canva.com/es_es/crear/presentaciones/" target="_blank" rel="noopener noreferrer">Canva Gratis</a> o <a href="https://support.google.com/docs/answer/97447?hl=es" target="_blank" rel="noopener noreferrer">Presentaciones de Google</a>. Prepara de cinco a siete diapositivas. Incluye imágenes y un vídeo breve, una narración o una demostración que ayude a explicar tu tema. Si el mensaje depende del audio, incluye subtítulos o una transcripción.</p>`},
+  {h:"Una diapositiva que explique de un vistazo",p:`<p>Dedica una diapositiva a explicar un proceso, resumir una comparación o mostrar unos datos. Usa un título claro, texto breve y buen contraste. Incluye una descripción textual y cita las fuentes de los datos o imágenes ajenas. Si usas IA, comprueba los datos y corrige lo que haga falta.</p>`},
+  {h:"Un enlace desde tu web",p:`<p>Añade a la web del bloque 8 un botón o enlace «Ver presentación». Comparte con permiso de lectura y comprueba también los permisos del audio o vídeo. Indica en qué diapositiva está la infografía y pide a un compañero que haga el recorrido en móvil.</p>`}
  ],
- quiz:{q:"¿Cómo conviene revisar un guion sugerido por IA?",o:["Comprobar las fuentes, adaptar el guion al público y justificar las correcciones.","Copiarlo completo para respetar el orden de la IA.","Cambiar los colores aunque las afirmaciones no estén verificadas."],ok:0},
+ quiz:{q:"¿Qué debe poder hacer el profesor desde el enlace a tu web?",o:["Abrir la presentación y encontrar la infografía en una de sus diapositivas.","Ver únicamente una captura de la portada.","Leer únicamente el prompt maestro."],ok:0},
  v:[
-  {t:"Guion y storyboard",i:`<p>Prepara de cinco a siete diapositivas con portada, una pregunta inicial, una explicación y un cierre. Reserva una para la infografía y otra para el audio, vídeo o demostración. Anota el mensaje y el recurso de cada diapositiva. Contrasta al menos una afirmación y adjunta el guion.</p>`},
-  {t:"Montaje multimedia",i:`<p>Monta el guion en Canva o Presentaciones de Google. Incluye texto, imágenes y una narración, vídeo breve o demostración. Añade subtítulos o una transcripción si el contenido depende del audio. La diapositiva de la infografía llevará un título provisional hasta el bloque 10. Adjunta una captura del montaje o el archivo.</p>`},
-  {t:"Ensayo y publicación",i:`<p>Ensaya una exposición de 2 a 3 minutos. Recoge una observación de un compañero, corrige o justifica tu decisión y enlaza o inserta la presentación en tu web. Adjunta la evidencia de que se puede abrir y reproducir.</p>`}
+  {t:"Crea la presentación",i:`<p>Prepara de cinco a siete diapositivas con portada, explicación y cierre. Incluye el recurso multimedia y deja un lugar para la infografía. Adjunta una captura de la presentación en la que se vea el recurso multimedia o el archivo de la presentación.</p>`},
+  {t:"Diseña e inserta la infografía",i:`<p>Elige una idea que se beneficie de una explicación visual. Diseña la infografía, incorpórala a la diapositiva y revisa cómo se lee en móvil. Adjunta una captura que muestre la diapositiva terminada.</p>`},
+  {t:"Enlaza la presentación y prueba el recorrido",i:`<p>Añade «Ver presentación» a tu web publicada. Pide a un compañero que abra el enlace desde la web, compruebe el recurso multimedia y encuentre la infografía. Ajusta lo que no funcione. Adjunta una captura del acceso desde la web o un breve registro de la prueba.</p>`}
  ],
- ent:{t:"Ficha de la presentación multimedia",a:"Incluye el enlace de visualización, el mensaje, el recurso multimedia, el número de la diapositiva reservada a la infografía, una fuente comprobada y un cambio tras el ensayo. Si usaste IA, explica qué revisaste."}
-},
-
-{
- id:10,t:"Infografía",criterion:"CE1 · 1.3 · UD3. Infografía y comunicación visual",
- obj:"Diseñar una infografía del tema de tu web e incorporarla a la diapositiva reservada en el bloque 9.",
- teoria:[
-  {h:"Una idea principal",p:`<p>Decide qué debe entender la persona en unos segundos. Selecciona solo los datos o pasos necesarios y dales un orden claro.</p>`},
-  {h:"Maquetación y jerarquía",p:`<p>Organiza título, bloques y pie con alineaciones coherentes. Usa el tamaño, el espacio y el contraste para guiar la lectura y distingue las categorías con etiquetas, además de color.</p>`},
-  {h:"Datos y fuentes",p:`<p>Si representas cifras, comprueba los valores, indica unidades y elige una escala adecuada. Cita las fuentes y revisa manualmente las palabras, cifras o iconos sugeridos por IA.</p>`},
-  {h:"Una diapositiva dentro de la presentación",p:`<p>Diseña la pieza directamente en Canva o Presentaciones de Google, con la misma orientación de la diapositiva. Si la creas en un archivo aparte, expórtala como PNG e insértala en el hueco reservado. Comprueba que se lee en móvil y añade una descripción o resumen textual.</p>`}
- ],
- quiz:{q:"¿Qué facilita la lectura de la infografía?",o:["Usar solo colores para indicar todas las categorías.","Mantener el mismo tamaño en todos los textos.","Ordenar la información con títulos claros, contraste y etiquetas junto al color."],ok:2},
- v:[
-  {t:"Seleccionar y verificar",i:`<p>Elige una pregunta que pueda responder tu infografía. Selecciona datos, ideas o pasos y registra de dónde proceden. Adjunta un borrador de contenidos.</p>`},
-  {t:"Diseñar y comparar",i:`<p>Boceta dos disposiciones y elige una por su claridad. Diseña la pieza con la identidad visual de tu web. Comprueba rótulos, unidades, contraste y tamaño de letra. Adjunta el boceto o la pieza en revisión.</p>`},
-  {t:"Integrar y comprobar",i:`<p>Sustituye la diapositiva provisional por la infografía terminada. Añade un resumen textual en la propia diapositiva, en una nota accesible al lector o en la sección de la web que enlaza a la presentación. Pide a un compañero que encuentre la diapositiva desde la web y explique su idea principal. Adjunta una captura de la infografía dentro de la presentación o su exportación.</p>`}
- ],
- ent:{t:"Ficha de la infografía",a:"Indica el número y título de la diapositiva, la idea que comunica, las fuentes y una decisión de maquetación que mejore la comprensión. La infografía queda incluida en la presentación que entregues."}
-},
-
-{
- id:11,t:"Presencia digital",criterion:"CE1 · 1.1, 1.2 y 1.3 · Proyecto 1",
- obj:"Presentar la web, la presentación y la infografía como un único proyecto digital para el público que definiste.",
- teoria:[
-  {h:"La web como punto de entrada",p:`<p>La web es la entrada al proyecto anual. Desde su menú o una sección clara se abre la presentación, y dentro de ella está la infografía. Indica el número o título de esa diapositiva para que el público pueda encontrarla.</p>`},
-  {h:"Coherencia y accesibilidad",p:`<p>Comprueba que los tres formatos comparten el tema y los datos. Mantén una identidad reconocible y revisa lectura, acceso, créditos y funcionamiento en móvil.</p>`},
-  {h:"Decisiones que puedas explicar",p:`<p>Enseña qué necesidad detectaste, cómo probaste las soluciones y qué cambiaste. Explica qué parte resolviste tú y qué aportó la IA cuando la utilizaste.</p>`},
-  {h:"Entrega y continuidad",p:`<p>El enlace principal lleva al sitio publicado. En Teams adjunta el PDF final, el prompt maestro en TXT y la presentación que contiene la infografía. Conserva el HTML y sus recursos para seguir ampliando la web durante el curso.</p>`}
- ],
- quiz:{q:"¿Qué debe poder hacer el profesor desde el enlace principal?",o:["Abrir la web publicada y acceder desde ella a la presentación y a la infografía.","Ver solo una captura de la portada.","Leer únicamente el prompt maestro."],ok:0},
- v:[
-  {t:"Conectar los materiales",i:`<p>En la web coloca el enlace de lectura a la presentación e indica dónde está la infografía dentro de ella. Alinea títulos, datos, estilo y créditos. Adjunta una captura donde se vea el acceso a la presentación.</p>`},
-  {t:"Probar con un lector",i:`<p>Pide a un compañero que encuentre ambos recursos desde la portada, abra la presentación y explique la idea de la infografía. Corrige lo que le resulte difícil y adjunta un registro breve de la prueba.</p>`},
-  {t:"Defender y entregar",i:`<p>Haz una demostración breve del sitio, justifica una decisión de cada formato y explica qué verificaste al usar IA. Adjunta un guion o captura de la versión final y prepara el PDF para Teams.</p>`}
- ],
- ent:{t:"Memoria de Presencia digital",a:"Indica el público y la finalidad del sitio, el acceso a la presentación y el número de la diapositiva con la infografía. Resume una mejora tras las pruebas y qué verificaste al usar IA. Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y la presentación con la infografía incluida. Si la preparaste aparte, puedes adjuntar también su archivo.",link:"URL final del proyecto publicado"}
+ ent:{t:"Memoria de Presencia digital",a:"Explica a quién va dirigida tu web y qué cuenta la presentación. Indica el número y el título de la diapositiva con la infografía, el recurso multimedia y una mejora tras las pruebas. Si usaste IA, explica qué verificaste. Entrega en Teams este PDF con el enlace a la web, el prompt maestro en TXT y la presentación con la infografía incluida.",link:"URL final del proyecto publicado"}
 }
 ];

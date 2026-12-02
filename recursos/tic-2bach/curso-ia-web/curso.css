@@ -74,35 +74,27 @@
 .model-address span { display: block; font-weight: 750; }
 .model-address code { color: #145743; overflow-wrap: anywhere; }
 .model-web { padding: .8rem; background: #fff; }
-.model-web-menu, .model-story-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .22rem .8rem; font-size: .88rem; }
+.model-web-menu { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .22rem .8rem; font-size: .88rem; }
 .model-web-cover { display: flex; align-items: center; gap: 1rem; padding: .9rem; margin-top: .6rem; border-radius: 9px; background: #135744; color: #f4fff8; }
 .model-web-cover strong, .model-infographic-title { display: block; line-height: 1.2; font-size: clamp(1.02rem, 3vw, 1.6rem); }
 .model-web-cover p { margin: .35rem 0 0; font-size: .86rem; }
 .model-label { font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .model-garden { flex: 0 1 124px; min-width: 65px; display: grid; gap: 6px; transform: skewY(-8deg); padding: .4rem; margin-left: auto; }
 .model-garden i { display: block; height: 15px; border-radius: 6px; border: 2px solid #7fc593; background: repeating-linear-gradient(90deg, #ade7a9 0 6px, #285e49 6px 12px); }
-.model-story, .model-infographic-steps, .model-route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .46rem; margin: .6rem 0 0; padding: 0; list-style: none; }
-.model-story { counter-reset: slide; }
-.model-story li, .model-infographic-steps li, .model-route li { display: grid; align-content: start; gap: .2rem; min-width: 0; padding: .6rem; border: 1px solid var(--model-edge); border-radius: 8px; background: #fff; overflow-wrap: anywhere; line-height: 1.32; }
-.model-story li::before { counter-increment: slide; content: "0" counter(slide); color: #1a624b; font-size: .78rem; font-weight: 750; }
-.model-preview li span { font-size: .73rem; font-weight: 750; color: #1a624b; }
-.model-preview li strong { font-size: .88rem; }
-.model-preview li small { font-size: .75rem; }
-.model-story .model-story-key { background: #d7f0dd; border-color: #609474; }
-.model-story .model-story-media { background: #dbe8ff; border-color: #829dc9; }
+.model-web-link { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; padding: .8rem; border: 1px solid var(--model-edge); border-radius: 9px; background: #fff; }
+.model-web-link .model-label { flex-basis: 100%; margin: 0; }
+.model-link-sample { padding: .35rem .65rem; border-radius: 6px; background: #135744; color: #fff; font-size: .9rem; font-weight: 750; }
+.model-connection { margin: .55rem 0; font-size: .9rem; font-weight: 700; }
 .model-infographic { padding: .8rem; border-radius: 9px; background: var(--model-mint); }
 .model-infographic .model-label { margin: 0 0 .25rem; }
-.model-infographic-steps li span { width: fit-content; padding: .16rem .38rem; border-radius: 5px; background: #176044; color: #fff; }
-.model-infographic .model-info-credit { margin: .55rem 0 0; font-size: .73rem; }
-.model-route { counter-reset: route; }
-.model-route li::before { counter-increment: route; content: "Paso " counter(route); color: #1a624b; font-size: .75rem; font-weight: 750; }
-.model-delivery { margin-top: .65rem; padding: .6rem .75rem; border-radius: 8px; background: var(--model-mint); }
-.model-delivery ul { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .82rem; }
+.model-infographic-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .46rem; margin: .65rem 0 0; padding: 0; list-style: none; }
+.model-infographic-steps li { display: grid; align-content: start; gap: .3rem; padding: .6rem; border: 1px solid var(--model-edge); border-radius: 8px; background: #fff; line-height: 1.35; }
+.model-infographic-steps li span { width: fit-content; padding: .16rem .45rem; border-radius: 5px; background: #176044; color: #fff; font-size: .8rem; font-weight: 750; }
+.model-infographic-steps li small { font-size: .86rem; }
 .side-steps button:disabled, .nav-buttons button:disabled { opacity: .63; cursor: default; }
 @media (max-width: 600px) {
   .course-map { grid-template-columns: 1fr; }
-  .model-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .model-infographic-steps, .model-route { grid-template-columns: 1fr; }
+  .model-infographic-steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) {
   .model-web-cover { flex-wrap: wrap; }
