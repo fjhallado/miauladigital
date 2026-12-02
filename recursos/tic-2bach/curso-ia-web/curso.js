@@ -113,6 +113,16 @@
     </form>`;
   }
 
+  function pdfPanel(index, previous = false) {
+    const label = previous ? 'Descargar PDF · Bloque ' + number(index) : 'Descargar PDF del bloque';
+    const hint = previous ? 'Ya puedes entregar el bloque anterior en Teams.' :
+      'Incluye las versiones, la bitácora y el entregable si ya lo has escrito.';
+    return `<div class="course-pdf">
+      <button type="button" class="${previous ? 'ghost' : 'primary'}" data-download-block="${index}">${label}</button>
+      <p>${hint}</p><p class="course-pdf-status" role="status"></p>
+    </div>`;
+  }
+
   function task(block, current) {
     if (!current.theory) return '<p class="course-locked">🔒 Responde la pregunta de teoría para abrir la primera versión.</p>';
     const pending = current.versions.findIndex(version => !version.evidence);
@@ -124,7 +134,7 @@
       return `<li>${label} · ${index === pending ? 'En curso' : '🔒 Bloqueada'}</li>`;
     }).join('');
 
-    return `<ol class="course-versions">${list}</ol>${pending < 0 ? deliverableForm(block, current) :
+    return `<ol class="course-versions">${list}</ol>${pending < 0 ? pdfPanel(active) + deliverableForm(block, current) :
       versionForm(block.v[pending], pending, current.versions[pending])}`;
   }
 
@@ -134,13 +144,14 @@
     const current = state[active];
     lesson.innerHTML = `<div class="section-number">Bloque ${number(active)} / ${number(total - 1)}</div>
       <h2 id="block-title" tabindex="-1">${block.t}</h2><p class="lead">${block.obj}</p>
+      ${active > 0 && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
       ${theory(block, current)}
       <section class="course-task" aria-labelledby="task-title">
         <h3 id="task-title">Tarea y bitácora</h3>${task(block, current)}
       </section>
       ${active === total - 1 && current.complete ? `<section class="course-result">
         <h3>Prompt maestro listo para entregar</h3>
-        <p>Identifica tus archivos con tu nombre al enviarlos por el canal indicado en clase.</p>
+        <p>Identifica tus archivos con tu nombre al entregarlos en Teams.</p>
         <pre id="master-prompt">${escape(current.deliverable)}</pre>
         <div class="course-exports">
           <button type="button" class="primary" id="download-prompt">Descargar prompt maestro</button>
@@ -198,8 +209,8 @@
     }).join('\n\n' + '─'.repeat(28) + '\n\n');
   }
 
-  function download(name, content) {
-    const url = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}));
+  function downloadBlob(name, content) {
+    const url = URL.createObjectURL(content);
     const link = document.createElement('a');
     link.href = url;
     link.download = name;
@@ -207,6 +218,46 @@
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function download(name, content) {
+    downloadBlob(name, new Blob([content], {type: 'text/plain;charset=utf-8'}));
+  }
+
+  async function downloadBlock(button) {
+    const index = Number(button.dataset.downloadBlock);
+    const block = courseBlocks[index];
+    const current = state[index];
+    if (!current || !current.versions.every(version => version.evidence)) return;
+    const status = button.closest('.course-pdf').querySelector('[role="status"]');
+    status.textContent = 'Preparando el PDF…';
+    button.disabled = true;
+    const draft = current.deliverableDraft?.trim();
+    const deliverable = draft || current.deliverable;
+    try {
+      const pdf = await createCourseBlockPdf({
+        number: number(index),
+        title: block.t,
+        versions: block.v.map((version, step) => {
+          const entry = current.versions[step];
+          return {
+            title: version.t,
+            file: entry.evidence.name,
+            fields: Object.entries(fields).map(([field, label]) => [label, entry[field] || '—'])
+          };
+        }),
+        deliverable: deliverable ? {
+          title: (draft ? 'Borrador · ' : 'Entregable · ') + block.ent.t,
+          text: deliverable
+        } : null
+      });
+      downloadBlob('TIC-web-IA-bloque-' + number(index) + '.pdf', pdf);
+      status.textContent = 'PDF listo para entregar en Teams.';
+    } catch {
+      status.textContent = 'No se pudo generar el PDF. Vuelve a intentarlo.';
+    } finally {
+      button.disabled = false;
+    }
   }
 
   lesson.addEventListener('input', event => {
@@ -275,6 +326,10 @@
   lesson.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.hasAttribute('data-download-block')) {
+      await downloadBlock(button);
+      return;
+    }
     const current = state[active];
     if (button.id === 'build-draft') {
       const prompt = document.getElementById('prompt');

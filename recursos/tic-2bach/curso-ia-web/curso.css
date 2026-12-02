@@ -41,6 +41,10 @@
 .course-evidence { overflow-wrap: anywhere; }
 .course-result pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0b1c34; border: 1px solid #466a91; border-radius: 10px; padding: 1rem; }
 .course-exports { display: flex; flex-wrap: wrap; gap: .55rem; }
+.course-pdf { margin: 0 0 1rem; padding: .8rem; border: 1px solid #476b89; border-radius: 10px; background: #0c2543; }
+.course-pdf p { margin: .45rem 0 0; color: #b7cde4; }
+.course-pdf-status:empty { display: none; }
+.course-pdf button:disabled { opacity: .63; cursor: wait; }
 .side-steps button:disabled, .nav-buttons button:disabled { opacity: .63; cursor: default; }
 @media print {
   #lesson, .mad-site-header, .mad-page-links, .skip { display: none !important; }
