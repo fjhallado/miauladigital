@@ -27,12 +27,12 @@ const createCourseBlockPdf = (() => {
     return loadingLibrary;
   }
 
-  return async ({number, title, criterion, versions, deliverable}) => {
+  return async ({number, title, criterion, practice, versions, deliverable}) => {
     const pdf = await loadLibrary();
     const heading = 'Bloque ' + number + ' · ' + title;
     const sections = versions.flatMap((version, index) => [
       {text: 'Versión ' + (index + 1) + ' · ' + version.title, style: 'section', headlineLevel: 1},
-      {text: (criterion ? 'Archivo de evidencia · ' : 'Archivo de la conversación · ') + version.file, style: 'file'},
+      {text: (practice ? 'Archivo de evidencia · ' : 'Archivo de la conversación · ') + version.file, style: 'file'},
       ...version.fields.flatMap(([label, text]) => [{text: label, style: 'label'}, {text, style: 'answer'}])
     ]);
     if (deliverable) {
@@ -51,8 +51,8 @@ const createCourseBlockPdf = (() => {
         {text: 'MI AULA DIGITAL · TIC', style: 'eyebrow'},
         {text: heading, style: 'title'},
         {text: 'Diseña tu web profesional con IA · Bitácora para entregar en Teams', style: 'subtitle'},
-        ...(criterion ? [{text: criterion, style: 'eyebrow'}] : []),
-        ...sections
+        ...sections,
+        ...(criterion ? [{text: 'Criterio trabajado · ' + criterion, style: 'criterion'}] : [])
       ],
       styles: {
         eyebrow: {fontSize: 10, bold: true, color: '#285e8b', margin: [0, 0, 0, 5]},
@@ -61,7 +61,8 @@ const createCourseBlockPdf = (() => {
         section: {fontSize: 15, bold: true, color: '#285e8b', margin: [0, 13, 0, 4]},
         file: {fontSize: 9, color: '#4a6179', margin: [0, 0, 0, 5]},
         label: {bold: true, margin: [0, 5, 0, 2]},
-        answer: {margin: [0, 0, 0, 4], preserveLeadingSpaces: true}
+        answer: {margin: [0, 0, 0, 4], preserveLeadingSpaces: true},
+        criterion: {fontSize: 9, color: '#285e8b', alignment: 'right', margin: [0, 13, 0, 0]}
       },
       pageBreakBefore: (current, nodes) => current.headlineLevel === 1 && !nodes.getFollowingNodesOnPage().length,
       footer: (page, pages) => ({

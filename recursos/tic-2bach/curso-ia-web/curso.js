@@ -6,12 +6,20 @@
   const tabs = document.getElementById('block-tabs');
   const steps = document.getElementById('block-steps');
   const progress = root.querySelector('.progress-bar');
+  const api = window.MAD_CONTROL;
   const total = courseBlocks.length;
   const fields = {prompt: 'Prompt exacto utilizado', bien: '¿Qué ha salido bien?', falla: '¿Qué falla o falta?', cambio: '¿Qué cambiarás en la siguiente versión?'};
   const extensions = ['pdf', 'docx', 'txt', 'md', 'html', 'htm', 'png', 'jpg', 'jpeg'];
   const practiceExtensions = [...extensions, 'pptx', 'odp', 'webp', 'mp4', 'webm'];
   const state = readProgress();
+  let teacherBlocks = {};
+  let pendingLink = false;
   let active = 0;
+
+  function blankBlock(block) {
+    return {theory: false, versions: block.v.map(() => ({})), deliverable: '',
+      webUrl: '', complete: false, resetVersion: 0, previouslyCompleted: false};
+  }
 
   function readProgress() {
     let saved;
@@ -23,13 +31,17 @@
     return courseBlocks.map((block, index) => {
       const current = saved?.[index];
       return {
+        ...blankBlock(block),
         theory: current?.theory === true,
         versions: block.v.map((_, version) => current?.versions?.[version] ?? {}),
         deliverable: current?.deliverable ?? '',
         deliverableDraft: current?.deliverableDraft,
         webUrl: current?.webUrl ?? '',
         webUrlDraft: current?.webUrlDraft,
-        complete: current?.complete === true
+        complete: current?.complete === true,
+        previouslyCompleted: current?.previouslyCompleted === true,
+        resetVersion: Number.isSafeInteger(current?.resetVersion) ? current.resetVersion : 0,
+        archive: current?.archive
       };
     });
   }
@@ -44,9 +56,15 @@
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
-  const isOpen = index => state.slice(0, index).every(block => block.complete);
+  const teacherBlock = index => teacherBlocks[courseBlocks[index].id];
+  const resetAvailable = index => (teacherBlock(index)?.reset || 0) > state[index].resetVersion;
+  const isOpen = index => state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
+    state.slice(0, index).every(block => block.complete || block.previouslyCompleted);
   const number = index => String(index + 1).padStart(2, '0');
   const entryFields = block => block.criterion ? {...fields, prompt: 'Prompt utilizado o pasos realizados'} : fields;
+  const criterion = block => block.criterion || 'CE1 · 1.1 · UD1. Web y publicación digital';
+  const criterionFooter = block => `<footer class="course-criterion">Criterio trabajado · ${criterion(block)}</footer>`;
+  const savedDeliverable = block => block.deliverable || block.archive?.deliverable || '';
   const externalUrl = value => {
     try {
       const url = new URL(value);
@@ -68,7 +86,8 @@
       menu.innerHTML = courseBlocks.map((block, index) => {
         const open = isOpen(index);
         const status = state[index].complete ? '✓' : open ? '○' : '🔒';
-        const label = state[index].complete ? 'completado' : open ? 'disponible' : 'bloqueado';
+        const label = resetAvailable(index) && open ? 'nuevo intento disponible' :
+          state[index].complete ? 'completado' : open ? 'disponible' : 'bloqueado';
         return `<button type="button" data-block="${index}" aria-controls="lesson" aria-label="Bloque ${index + 1}, ${block.t}, ${label}"
           ${index === active ? 'class="active" aria-current="step"' : ''} ${open ? '' : 'disabled'}>
           <b>${number(index)}</b> ${block.t}${side ? `<span aria-hidden="true">${status}</span>` : ''}</button>`;
@@ -100,7 +119,11 @@
     const formats = block.criterion ? practiceExtensions : extensions;
     return `<article class="course-version">
       <h4 id="version-title" tabindex="-1">Versión ${index + 1} · ${version.t}</h4>
+      <h5>Qué tienes que hacer</h5>
       ${version.i}
+      <h5>Qué tienes que registrar</h5>
+      <p>${block.criterion ? 'Escribe los pasos que seguiste o el prompt si usaste IA.' : 'Pega el prompt que usaste en esta versión.'}
+        Completa la bitácora, adjunta la evidencia y pulsa «Registrar versión». Después aparecerá el siguiente paso.</p>
       <form class="course-form" data-form="version" data-version="${index}">
         ${version.montar ? '<button type="button" class="ghost" id="build-draft">Montar borrador con mis bloques</button>' : ''}
         ${Object.entries(entryFields(block)).map(([field, label]) =>
@@ -171,11 +194,12 @@
     const published = externalUrl(current.webUrl);
     lesson.innerHTML = `<div class="section-number">Bloque ${number(active)} / ${number(total - 1)}</div>
       <h2 id="block-title" tabindex="-1">${block.t}</h2><p class="lead">${block.obj}</p>
-      ${block.criterion ? `<p class="course-criterion">${block.criterion}</p>` : ''}
+      <div id="course-teacher-notice"></div>
       ${active > 0 && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
-      ${theory(block, current)}
+      <section aria-label="Teoría del bloque">${theory(block, current)}${criterionFooter(block)}</section>
       <section class="course-task" aria-labelledby="task-title">
         <h3 id="task-title">Tarea y bitácora</h3>${task(block, current)}
+        ${criterionFooter(block)}
       </section>
       ${block.master && current.complete ? `<section class="course-result">
         <h3>Prompt maestro listo para entregar</h3>
@@ -184,7 +208,7 @@
         <div class="course-exports">
           <button type="button" class="primary" id="download-prompt">Descargar prompt maestro</button>
           <button type="button" class="ghost" id="copy-prompt">Copiar prompt</button>
-        </div><p role="status" id="copy-status"></p>
+        </div><p role="status" id="copy-status"></p>${criterionFooter(block)}
       </section>` : ''}
       ${active === total - 1 && current.complete ? `<section class="course-result">
         <h3 id="finished-project" tabindex="-1">Proyecto listo para entregar</h3>
@@ -192,8 +216,9 @@
         ${published ? `<p><a href="${escape(published)}" target="_blank" rel="noopener noreferrer">Abrir el proyecto publicado ↗</a></p>` : ''}
         <div class="course-exports">
           <button type="button" class="ghost" id="download-project-prompt">Descargar prompt maestro</button>
-        </div>
+        </div>${criterionFooter(block)}
       </section>` : ''}`;
+    renderTeacherNotice();
     document.getElementById(focusId)?.focus();
   }
 
@@ -216,6 +241,9 @@
     if (location.hash === '#entrega' || location.hash === '#curso') {
       active = latestBlock();
       render();
+    } else if (match && courseBlocks[index] && !isOpen(index) && api?.remote && !api.ready) {
+      pendingLink = true;
+      render();
     } else {
       select(courseBlocks[index] && isOpen(index) ? index : latestBlock(), Boolean(match));
     }
@@ -223,27 +251,30 @@
 
   function masterDraft() {
     const sections = ['PROYECTO', 'ESTÉTICA', 'ESTRUCTURA Y NAVEGACIÓN', 'CONTENIDO', 'IMÁGENES', 'INTERACTIVIDAD Y REQUISITOS TÉCNICOS'];
-    return ['## ROL\nActúa como diseñador y desarrollador web. Genera el archivo index.html completo de la web que se describe abajo.',
-      ...sections.map((title, index) => '## ' + title + '\n' + state[index].deliverable),
+    return ['## ROL\nActúa como diseñador y desarrollador web.',
+      ...sections.map((title, index) => '## ' + title + '\n' + savedDeliverable(state[index])),
+      '## TAREA Y FORMATO\nEntrega el archivo index.html completo, con el CSS y el JavaScript necesarios.',
       '## RESTRICCIONES\n[Resume los límites acordados y elimina esta instrucción.]',
+      '## REVISIÓN\nComprueba las afirmaciones que puedan verificarse. Marca las que necesiten una fuente y señala posibles estereotipos. Prueba los enlaces, la navegación con teclado y la vista móvil con ejemplos que no aparezcan en este encargo.',
       '## HTML DE PARTIDA\n[Si tu encargo hace referencia a tu página anterior, incluye aquí el HTML necesario sin datos personales. Si no hace falta, elimina este apartado.]'
     ].join('\n\n');
   }
 
-  function dossier() {
-    return courseBlocks.map((block, index) => {
-      const current = state[index];
+  function blockDossier(block, current) {
       const versions = block.v.map((version, step) => {
-        const draft = current.versions[step];
+        const draft = current.versions[step] || {};
         return [`Versión ${step + 1} · ${version.t}`,
           draft.evidence ? 'Evidencia registrada: ' + draft.evidence.name : 'Evidencia pendiente',
           ...Object.entries(entryFields(block)).map(([field, label]) => label + '\n' + (draft[field] ?? ''))].join('\n');
       });
-      return ['BLOQUE ' + (index + 1) + ' · ' + block.t, ...versions,
+      return ['BLOQUE ' + block.id + ' · ' + block.t, ...versions,
         block.ent.t + '\n' + current.deliverable,
         ...(current.webUrl ? ['Web publicada\n' + current.webUrl] : []),
         ...(current.deliverableDraft !== undefined ? ['Borrador del entregable\n' + current.deliverableDraft] : [])].join('\n\n');
-    }).join('\n\n' + '─'.repeat(28) + '\n\n');
+  }
+
+  function dossier() {
+    return courseBlocks.map((block, index) => blockDossier(block, state[index])).join('\n\n' + '─'.repeat(28) + '\n\n');
   }
 
   function downloadBlob(name, content) {
@@ -275,7 +306,8 @@
       const pdf = await createCourseBlockPdf({
         number: number(index),
         title: block.t,
-        criterion: block.criterion,
+        criterion: criterion(block),
+        practice: !!block.criterion,
         versions: block.v.map((version, step) => {
           const entry = current.versions[step];
           return {
@@ -297,6 +329,29 @@
     } finally {
       button.disabled = false;
     }
+  }
+
+  function renderTeacherNotice() {
+    const notice = document.getElementById('course-teacher-notice');
+    if (!notice) return;
+    notice.innerHTML = `${teacherBlock(active)?.open ? '<p class="course-confirmed">Bloque desbloqueado por el profesor.</p>' : ''}
+      ${resetAvailable(active) ? `<div class="course-pdf">
+        <p>Tu profesor ha autorizado un nuevo intento. Puedes archivar lo que llevas hecho y empezar este bloque de nuevo.</p>
+        <button type="button" class="ghost" id="course-restart">Archivar y reiniciar este bloque</button>
+      </div>` : ''}
+      ${state[active].archive ? '<p><button type="button" class="ghost" id="course-archive">Descargar intento anterior (TXT)</button></p>' : ''}`;
+  }
+
+  function restartBlock() {
+    if (!resetAvailable(active) || !confirm('¿Archivar lo que has hecho y comenzar de nuevo este bloque?')) return;
+    const previous = state[active];
+    const {archive, ...attempt} = previous;
+    const hasWork = previous.theory || previous.deliverable || previous.deliverableDraft ||
+      previous.versions.some(version => Object.keys(version).length);
+    state[active] = {...blankBlock(courseBlocks[active]), resetVersion: teacherBlock(active).reset,
+      previouslyCompleted: previous.complete || previous.previouslyCompleted, archive: hasWork ? attempt : archive};
+    save();
+    render('block-title');
   }
 
   lesson.addEventListener('input', event => {
@@ -381,6 +436,13 @@
       return;
     }
     const current = state[active];
+    if (button.id === 'course-restart') {
+      restartBlock();
+      return;
+    }
+    if (button.id === 'course-archive' && current.archive) {
+      download('TIC-web-IA-intento-anterior-bloque-' + number(active) + '.txt', blockDossier(courseBlocks[active], current.archive));
+    }
     if (button.id === 'build-draft') {
       const prompt = document.getElementById('prompt');
       if (prompt.value.trim() && !window.confirm('¿Sustituir el texto por un borrador de tus seis entregables?')) return;
@@ -390,7 +452,7 @@
     }
     if (button.id === 'download-prompt') download('prompt-maestro.txt', current.deliverable);
     if (button.id === 'download-project-prompt') {
-      download('prompt-maestro.txt', state[courseBlocks.findIndex(block => block.master)].deliverable);
+      download('prompt-maestro.txt', savedDeliverable(state[courseBlocks.findIndex(block => block.master)]));
     }
     if (button.id === 'copy-prompt') {
       const status = document.getElementById('copy-status');
@@ -416,9 +478,23 @@
   // El resumen impreso identifica las sesiones sin adelantar las consignas bloqueadas.
   document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
     courseBlocks.map((block, index) => `<article><h3>${number(index)} · ${block.t}</h3>
-      ${block.criterion ? `<p><strong>${block.criterion}</strong></p>` : ''}
-      <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p></article>`).join('');
+      <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}</article>`).join('');
 
   window.addEventListener('hashchange', followHash);
   followHash();
+  api?.onChange((status, ready, error) => {
+    if (!ready) return;
+    const previous = teacherBlocks;
+    if (!error && status.projectTic) teacherBlocks = status.projectTic;
+    if (pendingLink) {
+      pendingLink = false;
+      followHash();
+    } else if (JSON.stringify(previous) !== JSON.stringify(teacherBlocks)) {
+      if (!isOpen(active)) select(latestBlock(), true);
+      else {
+        renderNavigation();
+        renderTeacherNotice();
+      }
+    }
+  });
 })();

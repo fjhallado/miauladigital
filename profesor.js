@@ -9,6 +9,8 @@ if(!api||!marking){
 }
 const fields={teacherGames:'gamesEnabled',teacherLabs:'labsEnabled',teacherExams:'examsUnlocked',teacherCommentsAuto:'commentsAutoPublish'};
 const examNames={tic:'Programación TIC II',periodica:'Tabla Periódica',vistas:'Vistas',both:'TIC II y Tabla Periódica'};
+const ticBlockField=$('teacherTicBlock');
+for(const block of courseBlocks)ticBlockField.add(new Option(block.id+' · '+block.t,block.id));
 const easyFigureCount=24;
 const figureNumbers=Array.from({length:48},(_,i)=>i+1);
 const figureFields=Array.from({length:5},(_,i)=>{
@@ -236,6 +238,21 @@ function message(text,error=false){
  node.textContent=text;
  node.style.color=error?'#ffb5bb':'#acddff';
 }
+function ticFeedback(text='',error=false){
+ const feedback=$('teacherTicFeedback');
+ feedback.textContent=text;
+ feedback.dataset.error=String(error);
+}
+function renderTicProject(state,unavailable){
+ const block=Number(ticBlockField.value);
+ const control=state.projectTic?.[block];
+ $('teacherTicControls').disabled=busy||unavailable||!api.remote||state.projectTic===null;
+ $('teacherTicOpen').disabled=block===1;
+ $('teacherTicOpen').textContent=control?.open?'Volver al orden del curso':'Desbloquear bloque';
+ $('teacherTicInfo').textContent=state.projectTic===null?'Ajustes del proyecto no disponibles.':
+  (block===1?'El primer bloque abre el recorrido.':control?.open?'Acceso abierto por el profesor.':'Acceso según el orden del curso.')+
+  (control?.reset?' Reinicios autorizados · '+control.reset+'.':'');
+}
 function render(){
  $('teacherLogin').hidden=!!session;
  $('teacherApp').hidden=!session;
@@ -246,7 +263,7 @@ function render(){
  const unavailable=!api.ready||!!api.error;
  $('teacherIdentity').textContent=session.username+(admin?' · Administración':' · Profesorado');
  for(const id of ['teacherAdminSettings','teacherPeriodicSection','teacherGradesSection',
-  'teacherBoardsSection','teacherAccountsSection','teacherResourcesSection'])$(id).hidden=!admin;
+  'teacherBoardsSection','teacherAccountsSection','teacherResourcesSection','teacherTicSection'])$(id).hidden=!admin;
  $('teacherComments').hidden=!admin;
  $('teacherPeriodicGrades').hidden=!admin;
  $('teacherAccounts').hidden=!admin;
@@ -259,6 +276,7 @@ function render(){
   renderTimetable(state,unavailable);
   renderLabDeadline(state,unavailable);
   renderPeriodicAssessment(state,unavailable);
+  renderTicProject(state,unavailable);
  }
  $('teacherReset').disabled=busy||unavailable;
  $('teacherLogout').disabled=busy||accountBusy||worksheetUpload;
@@ -305,7 +323,7 @@ function request(path,method,body){
 async function save(path,method,body,success){
  if(busy||!session)return;
  busy=true;
- const notify=path==='/periodic-exam'?periodicFeedback:message;
+ const notify=path==='/periodic-exam'?periodicFeedback:path==='/project-tic'?ticFeedback:message;
  render();
  notify('Guardando cambios…');
  try{
@@ -351,6 +369,7 @@ function closeSession(){
  periodicDirty=false;
  periodicKey='';
  periodicFeedback();
+ ticFeedback();
  $('teacherCommentList').replaceChildren();
  $('teacherGradeRows').replaceChildren();
  $('teacherGradesStatus').textContent='';
@@ -387,6 +406,24 @@ for(const [id,key] of Object.entries(fields)){
   save('/settings','PUT',settingsPayload(key,value),'Cambios guardados.');
  });
 }
+ticBlockField.addEventListener('change',()=>{
+ ticFeedback();
+ renderTicProject(api.status,!api.ready||!!api.error);
+});
+$('teacherTicOpen').addEventListener('click',()=>{
+ if(session?.role!=='admin'||api.error||busy)return;
+ const block=Number(ticBlockField.value);
+ const open=api.status.projectTic?.[block]?.open===true;
+ save('/project-tic','PUT',{block,action:open?'sequence':'open'},
+  open?'El bloque vuelve a seguir el orden del curso.':'Bloque desbloqueado para toda la clase.');
+});
+$('teacherTicReset').addEventListener('click',()=>{
+ if(session?.role!=='admin'||api.error||busy)return;
+ const block=Number(ticBlockField.value);
+ if(!confirm('¿Autorizar a toda la clase a empezar de nuevo el bloque '+block+'? Cada alumno podrá archivar su intento y reiniciar desde su navegador.'))return;
+ const expected=api.status.projectTic?.[block]?.reset??0;
+ save('/project-tic','PUT',{block,action:'reset',expected},'Nuevo intento autorizado para el bloque '+block+'.');
+});
 $('teacherResetForm').addEventListener('submit',event=>{
  event.preventDefault();
  if(!session||api.error||busy)return;

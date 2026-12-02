@@ -18,7 +18,7 @@
 .course-map div { border: 1px solid #476b89; border-radius: 10px; padding: .8rem; }
 .course-map dt { font-weight: 750; margin-bottom: .35rem; }
 .course-map dd { margin: 0; }
-.course-criterion { color: #a9d8fa; font-weight: 700; }
+.course-criterion { display: block; margin: .85rem 0 0; padding: .5rem 0 0; border-top: 1px solid #3a5a77; color: #a9d8fa; font-size: .82rem; font-weight: 700; text-align: right; }
 .course-guide table { width: 100%; margin: 15px 0; border-collapse: collapse; }
 .course-guide th, .course-guide td { padding: .55rem; text-align: left; border-bottom: 1px solid var(--edge); }
 .course-guide tbody th { font-weight: 500; }
@@ -32,6 +32,9 @@
 .course-versions { padding-left: 1.5rem; }
 .course-versions li { margin-bottom: .35rem; }
 .course-version { padding: 1rem; border: 1px solid #507aa4; border-radius: 14px; background: #0c2543; }
+.course-version h5 { margin: .75rem 0 .35rem; color: #a5ddff; font-size: .95rem; }
+.course-version ol { padding-left: 1.4rem; }
+.course-version li { margin-bottom: .35rem; }
 .course-form { display: grid; gap: .8rem; }
 .course-form label { display: grid; gap: .3rem; font-weight: 690; }
 .course-form textarea, .course-form input { width: 100%; min-width: 0; max-width: 100%; font: inherit; }
@@ -64,4 +67,5 @@
   #print-blocks h2 { break-after: avoid; }
   .course-guide { margin: 0 0 1rem; }
   .course-map div { break-inside: avoid; }
+  .course-criterion { color: #285e8b; }
 }

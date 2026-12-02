@@ -5,7 +5,7 @@ const url=/^https?:\/\//i.test(raw)?raw.replace(/\/+$/,''):'';
 const LOCAL_KEY='mad-profesor-controles-v1';
 const DEFAULT_SCHEDULES={cafeteria:null,tic:null,periodica:null,vistas:null};
 const DEFAULT_LAB_DEADLINES={periodica:null,factorlab:null,vistas:null,htmlcss:null};
-const DEFAULT={gamesEnabled:true,labsEnabled:true,examsUnlocked:false,commentsAutoPublish:false,examResets:{tic:0,periodica:0,vistas:0},schedules:DEFAULT_SCHEDULES,labDeadlines:DEFAULT_LAB_DEADLINES,viewExamDefaultMinutes:null,periodicExam:null,periodicExamActive:false};
+const DEFAULT={gamesEnabled:true,labsEnabled:true,examsUnlocked:false,commentsAutoPublish:false,examResets:{tic:0,periodica:0,vistas:0},schedules:DEFAULT_SCHEDULES,labDeadlines:DEFAULT_LAB_DEADLINES,viewExamDefaultMinutes:null,periodicExam:null,periodicExamActive:false,projectTic:null};
 const madridDate=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
 const madridTime=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 let clock=null,boundary=null;
@@ -30,7 +30,14 @@ function parse(value){
  }
  const minutes=value?.viewExamDefaultMinutes;
  const viewExamDefaultMinutes=Number.isSafeInteger(minutes)&&minutes>0?minutes:null;
- return {gamesEnabled:value?.gamesEnabled===true,labsEnabled:value?.labsEnabled!==false,examsUnlocked:value?.examsUnlocked===true,commentsAutoPublish:value?.commentsAutoPublish===true,examResets,schedules,labDeadlines,viewExamDefaultMinutes,periodicExam:value?.periodicExam??null,periodicExamActive:value?.periodicExamActive===true};
+ const projectTic=value?.projectTic&&typeof value.projectTic==='object'&&!Array.isArray(value.projectTic)?{}:null;
+ if(projectTic){
+  for(const [block,control] of Object.entries(value.projectTic)){
+   if(!/^(?:[1-9]|1[01])$/.test(block)||!Number.isSafeInteger(control?.reset)||control.reset<0)continue;
+   projectTic[block]={open:control.open===true,reset:control.reset};
+  }
+ }
+ return {gamesEnabled:value?.gamesEnabled===true,labsEnabled:value?.labsEnabled!==false,examsUnlocked:value?.examsUnlocked===true,commentsAutoPublish:value?.commentsAutoPublish===true,examResets,schedules,labDeadlines,viewExamDefaultMinutes,periodicExam:value?.periodicExam??null,periodicExamActive:value?.periodicExamActive===true,projectTic};
 }
 function readLocal(){try{return {...DEFAULT,...JSON.parse(localStorage.getItem(LOCAL_KEY)||'{}')}}catch(e){return {...DEFAULT}}}
 function notify(){
