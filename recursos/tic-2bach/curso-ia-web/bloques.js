@@ -126,6 +126,6 @@ ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor po
   {t:"Diseña e inserta la infografía",i:`<p>Elige una idea que se beneficie de una explicación visual. Diseña la infografía, incorpórala a la diapositiva y revisa cómo se lee en móvil. Adjunta una captura que muestre la diapositiva terminada.</p>`},
   {t:"Enlaza la presentación y prueba el recorrido",i:`<p>Añade «Ver presentación» a tu web publicada. Pide a un compañero que abra el enlace desde la web, compruebe el recurso multimedia y encuentre la infografía. Ajusta lo que no funcione. Adjunta una captura del acceso desde la web o un breve registro de la prueba.</p>`}
  ],
- ent:{t:"Memoria de Presencia digital",a:"Explica a quién va dirigida tu web y qué cuenta la presentación. Indica el número y el título de la diapositiva con la infografía, el recurso multimedia y una mejora tras las pruebas. Si usaste IA, explica qué verificaste. Entrega en Teams este PDF con el enlace a la web, el prompt maestro en TXT y la presentación con la infografía incluida.",link:"URL final del proyecto publicado"}
+ ent:{t:"Memoria de Presencia digital",a:"Explica a quién va dirigida tu web y qué cuenta la presentación. Indica el número y el título de la diapositiva con la infografía, el recurso multimedia y una mejora tras las pruebas. Si usaste IA, explica qué verificaste. Entrega en Teams el PDF con la bitácora y el enlace a la web, el prompt maestro en TXT y la presentación con la infografía incluida.",link:"URL final del proyecto publicado"}
 }
 ];

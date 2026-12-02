@@ -150,7 +150,7 @@
       ${version.i}
       <h5>Qué tienes que registrar</h5>
       <p>${block.criterion ? 'Escribe los pasos que seguiste o el prompt si usaste IA.' : 'Pega el prompt que usaste en esta versión.'}
-        Completa la bitácora, adjunta la evidencia y pulsa «Registrar ${stepLabel(block, index).toLowerCase()}» para continuar.</p>
+        Anota en la bitácora qué salió bien, qué faltó y qué cambiarás. Adjunta la evidencia y pulsa «Registrar ${stepLabel(block, index).toLowerCase()}» para continuar.</p>
       <form class="course-form" data-form="version" data-version="${index}">
         ${version.montar ? '<button type="button" class="ghost" id="build-draft">Montar borrador con mis bloques</button>' : ''}
         ${Object.entries(entryFields(block)).map(([field, label]) =>
@@ -194,7 +194,7 @@
     const label = previous ? 'Descargar PDF · Bloque ' + number(index) : final ? 'Descargar PDF de la tarea final' : 'Descargar PDF del bloque';
     const hint = previous ? 'Ya puedes entregar el bloque anterior en Teams.' :
       final ? 'Un solo PDF con los tres pasos de la tarea y la memoria cuando la hayas guardado.' :
-        'Incluye las versiones, la bitácora y el entregable si ya lo has escrito.';
+        'Este PDF es la entrega para Teams. Incluye la bitácora de las versiones y el entregable cuando lo hayas guardado.';
     return `<div class="course-pdf">
       <button type="button" class="${previous ? 'ghost' : 'primary'}" data-download-block="${index}">${label}</button>
       <p>${hint}</p><p class="course-pdf-status" role="status"></p>
@@ -270,7 +270,7 @@
     const example = document.getElementById('course-example-' + block.id);
     if (!example) return '';
     return `<section class="course-example" aria-label="Ejemplo visual">
-      <h3>Ejemplo visual · Huerto de Aula</h3>${example.innerHTML}${criterionFooter(block)}
+      <h3>Ejemplo visual · Mi Aula Digital</h3>${example.innerHTML}${criterionFooter(block)}
     </section>`;
   }
 
@@ -551,7 +551,7 @@
   }
 
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
-  document.getElementById('download-dossier').addEventListener('click', () => download('dossier-curso-ia-web.txt', dossier()));
+  document.getElementById('download-dossier').addEventListener('click', () => download('bitacora-curso-ia-web.txt', dossier()));
   document.getElementById('print-unit').addEventListener('click', () => window.print());
   function renderPrintPlan() {
     document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +

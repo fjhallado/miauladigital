@@ -10,12 +10,12 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.181">
+  <link rel="stylesheet" href="curso.css?v=1.4.183">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.182" defer></script>
-  <script src="bloques.js?v=1.4.181" defer></script>
+  <script src="bloques.js?v=1.4.183" defer></script>
   <script src="pdf-bloque.js?v=1.4.181" defer></script>
-  <script src="curso.js?v=1.4.182" defer></script>
+  <script src="curso.js?v=1.4.183" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -60,7 +60,9 @@
         <section class="lesson course-guide" id="entrega" aria-labelledby="guide-title">
           <h2 id="guide-title">Entrega y evaluación</h2>
           <p>En los bloques de Gemini sigue la escalera de los apuntes <cite>De novatos a expertos en IA</cite>. Las prácticas sobre reglas, modelos, clasificación y sesgo retoman las cuatro lecciones de <cite>Experience AI</cite>.</p>
-          <p>Organiza las sesiones según el trabajo de cada bloque. Descarga el <strong>PDF del bloque</strong> con la bitácora y el entregable y súbelo a <strong>Teams</strong>. En el bloque 9 genera un único PDF para los tres pasos de la tarea final. Para esa entrega añade el <strong>prompt maestro en TXT</strong> y la <strong>presentación con la infografía incluida</strong>. El PDF final contiene el enlace a la web.</p>
+          <p>La <strong>bitácora</strong> es tu diario de trabajo. En cada versión anotas qué probaste, qué salió bien, qué faltó y qué cambiarás.</p>
+          <p>Cuando termines un bloque, guarda el entregable y pulsa <strong>«Descargar PDF del bloque»</strong>. El PDF incluye la bitácora y el entregable, y es el archivo que subes a <strong>Teams</strong>. La copia general de la bitácora en TXT es opcional.</p>
+          <p>En el bloque 9, <strong>«Descargar PDF de la tarea final»</strong> reúne los tres pasos, la memoria y el enlace a tu web. Añade a esa entrega el <strong>prompt maestro en TXT</strong> y la <strong>presentación con la infografía incluida</strong>.</p>
           <h3>Evidencias del proyecto · CE1</h3>
           <dl class="course-map">
             <div><dt>1.1 · UD1. Web y publicación digital</dt><dd>Web o blog temático publicado, con acceso comprobado, navegación funcional y créditos. La web será el soporte del proyecto anual.</dd></div>
@@ -88,14 +90,14 @@
           <div class="side-steps" id="block-steps"></div>
           <div class="aside-tip">
             <p>El progreso y los nombres de los archivos se guardan en este navegador. Conserva los archivos originales. La plataforma no los envía al profesor.</p>
-            <p id="storage-warning" role="status" hidden>El navegador no ha podido guardar el progreso. Conserva una copia del dossier antes de cerrar.</p>
+            <p id="storage-warning" role="status" hidden>El navegador no ha podido guardar el progreso. Descarga una copia de tu bitácora antes de cerrar.</p>
           </div>
         </div>
         <div class="aside-panel links-panel">
           <span class="aside-label">Herramientas y entrega</span>
           <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Abrir Gemini ↗</a>
           <a href="#entrega">Ver entrega y evaluación</a>
-          <button type="button" class="ghost" id="download-dossier">Descargar dossier</button>
+          <button type="button" class="ghost" id="download-dossier">Copia de la bitácora (TXT, opcional)</button>
         </div>
       </aside>
     </div>
@@ -105,12 +107,11 @@
   <template id="course-example-8">
     <figure class="model-preview">
       <div class="model-browser">
-        <p class="model-address"><span>Dirección de muestra</span> <code>https://alumno.github.io/huerto-aula/</code></p>
+        <p class="model-address"><span>Dirección publicada</span> <a href="https://www.miauladigital.es/" target="_blank" rel="noopener noreferrer">https://www.miauladigital.es/</a></p>
         <div class="model-web">
-          <div class="model-web-menu"><strong>Huerto de Aula</strong><span>Inicio · Bancales · Presentación</span></div>
+          <div class="model-web-menu"><strong>Mi Aula Digital</strong><span>Inicio · Asignaturas · Laboratorio</span></div>
           <div class="model-web-cover">
-            <div><span class="model-label">Proyecto escolar</span><strong>Descubre el huerto del centro</strong><p>Un sitio para conocer los bancales y registrar lo que observamos.</p></div>
-            <div class="model-garden" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div><strong>Bienvenidos a Mi Aula Digital</strong><p>Apuntes, actividades y laboratorios para aprender y practicar.</p></div>
           </div>
         </div>
       </div>
@@ -121,21 +122,21 @@
   <template id="course-example-9">
     <figure class="model-preview">
       <div class="model-web-link">
-        <p class="model-label">Así se ve en tu web</p>
-        <strong>Huerto de Aula</strong>
-        <span class="model-link-sample">Ver presentación del huerto</span>
+        <p class="model-label">Ejemplo de enlace en la portada</p>
+        <strong>Mi Aula Digital</strong>
+        <span class="model-link-sample">Ver presentación de Mi Aula Digital</span>
       </div>
-      <p class="model-connection">↓ El enlace abre la presentación de Canva o de Google.</p>
+      <p class="model-connection">↓ Desde el enlace se abriría la presentación en Canva o Presentaciones de Google.</p>
       <div class="model-infographic">
-        <p class="model-label">Así se ve la diapositiva 4 de la presentación</p>
-        <strong class="model-infographic-title">Visita al huerto en tres pasos</strong>
+        <p class="model-label">Diapositiva 4 · Infografía</p>
+        <strong class="model-infographic-title">Del aula al laboratorio de gases</strong>
         <ol class="model-infographic-steps">
-          <li><span>1</span><strong>Localiza</strong><small>Busca el nombre del bancal en el plano.</small></li>
-          <li><span>2</span><strong>Identifica</strong><small>Lee la etiqueta de la planta que estás observando.</small></li>
-          <li><span>3</span><strong>Registra</strong><small>Anota la fecha y lo que te ha llamado la atención.</small></li>
+          <li><span>1</span><strong>Lee la teoría</strong><small>En Física y Química, abre «La materia y sus estados» y repasa las leyes de los gases.</small></li>
+          <li><span>2</span><strong>Abre el simulador</strong><small>Desde «Laboratorio», elige «Laboratorio de Física» y entra en el «Laboratorio de gases».</small></li>
+          <li><span>3</span><strong>Haz una prueba</strong><small>Mantén fija la temperatura, reduce el volumen y observa cómo cambia la presión.</small></li>
         </ol>
       </div>
-      <figcaption>La diapositiva 4 contiene la infografía. En este ejemplo, la diapositiva 5 incluiría un vídeo breve que muestra cómo registrar una observación en el huerto.</figcaption>
+      <figcaption>La diapositiva 4 muestra cómo pasar de los apuntes al simulador. La diapositiva 5 podría incluir una grabación breve de la prueba.</figcaption>
     </figure>
   </template>
 
