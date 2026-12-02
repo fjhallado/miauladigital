@@ -318,6 +318,12 @@ window.AULA_MATERIAS = [
     "desc": "Competencia digital, edición multimedia y programación web",
     "resources": [
       {
+        "type": "Actividad interactiva",
+        "title": "Diseña tu web profesional con IA",
+        "description": "Proyecto guiado de siete sesiones con Gemini, bitácora de prompts y una prueba final en un chat nuevo.",
+        "url": "../recursos/tic-2bach/curso-ia-web/index.html"
+      },
+      {
         "type": "Apuntes y teoría",
         "title": "Lección 1 · Configuración inicial HTML",
         "description": "Estructura y configuración de un documento HTML: DOCTYPE, html, head, meta, title, body y enlace CSS.",
@@ -437,6 +443,13 @@ window.AULA_MATERIAS = [
         "image": "../recursos/tic-2bach/banner-curso.svg",
         "aliases": ["Programación HTML y CSS2"],
         "url": "../recursos/tic-2bach/index.html"
+      },
+      {
+        "title": "Diseña tu web profesional con IA",
+        "description": "Mejora tu web HTML con Gemini, revisa tus decisiones en cada sesión y prepara un prompt maestro para entregar.",
+        "url": "../recursos/tic-2bach/curso-ia-web/index.html",
+        "image": "../recursos/tic-2bach/curso-ia-web/portada.webp",
+        "coverLines": ["Diseña tu web", "profesional con IA"]
       },
       "Competencia digital",
       "Diseño de páginas con Google Sites",
