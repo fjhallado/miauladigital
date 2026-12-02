@@ -97,71 +97,73 @@ ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor po
  id:8,t:"Publicación web",criterion:"CE1 · 1.1 · UD1. Web y publicación digital",
  obj:"Publicar la web temática que has desarrollado y comprobar que el enlace funciona para el público previsto.",
  teoria:[
-  {h:"Del archivo al sitio publicado",p:`<p>Abre tu <code>index.html</code> en el navegador para probarlo en local. Publica el HTML y sus recursos estáticos en el alojamiento que te indique el centro. Usa el enlace de visita al sitio, que abre la web ya renderizada.</p>`},
+  {h:"Ruta recomendada · GitHub Pages",p:`<p>Con GitHub Free puedes publicar el <code>index.html</code>, el CSS, el JavaScript y las imágenes desde un repositorio público, si el centro admite este tipo de publicación. Así puedes abrir en internet la web que preparaste en los bloques 1 a 7.</p><p><a href="https://docs.github.com/es/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener noreferrer">Guía de GitHub Pages ↗</a></p>`},
+  {h:"Ruta con la cuenta del centro · Google Sites",p:`<p>Si trabajas con Google Workspace, reconstruye en Sites la portada, el menú y las secciones con los textos, imágenes y diseño de tu HTML. Conserva el <code>index.html</code> para la entrega. Con «Insertar → Insertar» puedes añadir fragmentos de código o una página ya alojada. En «Publicar» ajusta quién puede ver el sitio y comprueba que el profesor tenga acceso.</p><p><a href="https://support.google.com/sites/answer/6372880?hl=es" target="_blank" rel="noopener noreferrer">Publicar y compartir un sitio ↗</a> · <a href="https://support.google.com/sites/answer/90569?hl=es" target="_blank" rel="noopener noreferrer">Insertar contenido ↗</a></p>`},
   {h:"Archivos y rutas",p:`<p>Conserva las carpetas y los nombres exactos de imágenes, hojas de estilo y archivos enlazados. Por ejemplo, si el HTML apunta a <code>img/portada.webp</code>, esa ruta debe existir también en el alojamiento.</p>`},
   {h:"Prueba con otra persona",p:`<p>Pide a un compañero que acceda con los permisos del público previsto. Comprueba en móvil y ordenador que se ven las imágenes y funcionan el menú y los enlaces.</p>`},
   {h:"Datos y derechos",p:`<p>Publica contenido propio o con licencia compatible y cita su procedencia. Revisa que la web y sus capturas estén libres de datos personales, claves y documentos privados.</p>`}
  ],
  quiz:{q:"¿Qué enlace demuestra que la web está publicada?",o:["La dirección que empieza por file:// en mi ordenador.","El enlace de visita que puede abrir otra persona con los permisos previstos.","La carpeta del editor donde guardé el HTML."],ok:1},
  v:[
-  {t:"Preparar los archivos",i:`<p>Abre el resultado del prompt maestro. Revisa el menú, las rutas, las imágenes y los créditos. Decide dónde irán la presentación y la infografía. Adjunta una captura de la web o un listado de archivos.</p>`},
-  {t:"Publicar la web",i:`<p>Sube los archivos al alojamiento indicado en clase y abre la dirección de visita. Si usas GitHub Pages, selecciona la rama y carpeta que contienen <code>index.html</code> en <em>Settings → Pages</em>. Adjunta una captura donde se aprecie la web publicada.</p>`},
-  {t:"Comprobar el acceso y corregir",i:`<p>Pide a un compañero que abra el enlace como lector. Prueba el menú, los enlaces y la vista móvil. Corrige al menos un punto detectado o documenta las comprobaciones realizadas. Adjunta una captura o una lista breve de pruebas y resultados.</p>`}
+  {t:"Preparar los archivos",i:`<ol><li>Guarda juntos el <code>index.html</code> y los archivos que utiliza. Abre esa copia y comprueba el menú, las imágenes y los créditos.</li><li>Reserva una sección para la presentación multimedia. Dentro de ella irá la infografía.</li><li>Elige la ruta de publicación con tu profesor y adjunta una captura de la web o un listado de sus archivos.</li></ol>`},
+  {t:"Publicar la web",i:`<ol><li><b>GitHub Pages.</b> Sube el sitio al repositorio público, con <code>index.html</code> en la raíz y las carpetas intactas. En <em>Settings → Pages</em>, elige <em>Deploy from a branch</em>, selecciona <code>main</code> y <code>/(root)</code> y guarda.</li><li><b>Google Sites.</b> Crea las secciones, coloca los textos e imágenes y pulsa «Publicar». Revisa quién tiene permiso para ver el sitio publicado.</li><li>Completa solo la ruta elegida. Copia el enlace de visita y adjunta una captura donde se vean la dirección y la web.</li></ol>`},
+  {t:"Comprobar el acceso y corregir",i:`<p>Abre el enlace publicado en otro navegador o pídelo a un compañero con los permisos de lector. Prueba la portada, un enlace del menú y la vista móvil. Anota qué funcionó y qué corregiste. Tu evidencia puede ser una captura y un registro breve de las pruebas.</p>`}
  ],
- ent:{t:"Ficha de la web publicada",a:"Indica el tema, el público, dos comprobaciones de funcionamiento y cualquier corrección que hayas hecho. Conserva esta dirección para seguir actualizando tu proyecto.",link:"URL de la web publicada"}
+ ent:{t:"Ficha de la web publicada",a:"Indica qué plataforma usaste, el tema, el público, dos comprobaciones de funcionamiento y cualquier corrección que hayas hecho. Utiliza el enlace de visita al sitio publicado.",link:"URL de la web publicada"}
 },
 
 {
  id:9,t:"Presentación multimedia",criterion:"CE1 · 1.2 · UD2. Presentaciones multimedia e IA",
  obj:"Explicar una idea de tu web mediante una presentación que combine texto, imágenes y otro recurso multimedia.",
  teoria:[
-  {h:"Guion para tu público",p:`<p>Define una idea por diapositiva. Empieza por una pregunta o problema, desarrolla dos o tres ideas con ejemplos y termina con una conclusión que lleve de vuelta a la web.</p>`},
+  {h:"Herramienta recomendada · Canva Gratis",p:`<p>Crea una presentación en formato panorámico 16:9. Elige una plantilla gratuita o empieza en blanco, aplica los colores de tu web y reserva una diapositiva para la infografía del bloque 10. Añade tu audio o vídeo y comparte el diseño con permiso de visualización.</p><p><a href="https://www.canva.com/es_es/crear/presentaciones/" target="_blank" rel="noopener noreferrer">Crear presentaciones en Canva ↗</a></p>`},
+  {h:"Alternativa · Presentaciones de Google",p:`<p>Si ya utilizas la cuenta del centro, crea las diapositivas en Presentaciones de Google. Puedes insertar imágenes, audio o vídeo y añadir un enlace de lector desde la web. Revisa también los permisos de los archivos multimedia de Drive.</p><p><a href="https://support.google.com/docs/answer/97447?hl=es" target="_blank" rel="noopener noreferrer">Añadir imágenes, vídeos y audio ↗</a></p>`},
   {h:"Multimedia con propósito",p:`<p>Añade una narración, un vídeo breve o una demostración que ayude a entender una idea. Incluye subtítulos o una transcripción cuando el mensaje dependa del audio.</p>`},
   {h:"Revisión crítica de la IA",p:`<p>Puedes usar IA para proponer un guion, títulos o imágenes. Contrasta sus afirmaciones con fuentes, corrige lo que falle y anota qué aceptaste, cambiaste o descartaste.</p>`},
   {h:"Lectura y acceso",p:`<p>Usa contraste, títulos claros y textos breves. Cita los recursos multimedia y comprueba la presentación en modo lectura con otra persona antes de añadirla a la web.</p>`}
  ],
  quiz:{q:"¿Cómo conviene revisar un guion sugerido por IA?",o:["Comprobar las fuentes, adaptar el guion al público y justificar las correcciones.","Copiarlo completo para respetar el orden de la IA.","Cambiar los colores aunque las afirmaciones no estén verificadas."],ok:0},
  v:[
-  {t:"Guion y storyboard",i:`<p>Prepara un guion de 5 a 7 diapositivas. Anota para cada una su mensaje, visual y recurso multimedia cuando proceda. Contrasta al menos una afirmación. Adjunta el guion o el storyboard.</p>`},
-  {t:"Montaje multimedia",i:`<p>Crea la presentación con la herramienta elegida. Incluye texto, imágenes y al menos una narración, vídeo breve o demostración. Añade subtítulos o una transcripción cuando haga falta. Adjunta el archivo o una captura con sus elementos multimedia identificados.</p>`},
+  {t:"Guion y storyboard",i:`<p>Prepara de cinco a siete diapositivas con portada, una pregunta inicial, una explicación y un cierre. Reserva una para la infografía y otra para el audio, vídeo o demostración. Anota el mensaje y el recurso de cada diapositiva. Contrasta al menos una afirmación y adjunta el guion.</p>`},
+  {t:"Montaje multimedia",i:`<p>Monta el guion en Canva o Presentaciones de Google. Incluye texto, imágenes y una narración, vídeo breve o demostración. Añade subtítulos o una transcripción si el contenido depende del audio. La diapositiva de la infografía llevará un título provisional hasta el bloque 10. Adjunta una captura del montaje o el archivo.</p>`},
   {t:"Ensayo y publicación",i:`<p>Ensaya una exposición de 2 a 3 minutos. Recoge una observación de un compañero, corrige o justifica tu decisión y enlaza o inserta la presentación en tu web. Adjunta la evidencia de que se puede abrir y reproducir.</p>`}
  ],
- ent:{t:"Ficha de la presentación multimedia",a:"Incluye la dirección desde la que se abre la presentación, su mensaje principal, el recurso multimedia utilizado, una fuente comprobada y un cambio tras el ensayo. Si usaste IA, explica qué revisaste. Conserva el archivo de la presentación para entregarlo en Teams."}
+ ent:{t:"Ficha de la presentación multimedia",a:"Incluye el enlace de visualización, el mensaje, el recurso multimedia, el número de la diapositiva reservada a la infografía, una fuente comprobada y un cambio tras el ensayo. Si usaste IA, explica qué revisaste."}
 },
 
 {
  id:10,t:"Infografía",criterion:"CE1 · 1.3 · UD3. Infografía y comunicación visual",
- obj:"Diseñar una pieza visual que explique una idea, un proceso o unos datos del tema de tu web.",
+ obj:"Diseñar una infografía del tema de tu web e incorporarla a la diapositiva reservada en el bloque 9.",
  teoria:[
   {h:"Una idea principal",p:`<p>Decide qué debe entender la persona en unos segundos. Selecciona solo los datos o pasos necesarios y dales un orden claro.</p>`},
   {h:"Maquetación y jerarquía",p:`<p>Organiza título, bloques y pie con alineaciones coherentes. Usa el tamaño, el espacio y el contraste para guiar la lectura y distingue las categorías con etiquetas, además de color.</p>`},
   {h:"Datos y fuentes",p:`<p>Si representas cifras, comprueba los valores, indica unidades y elige una escala adecuada. Cita las fuentes y revisa manualmente las palabras, cifras o iconos sugeridos por IA.</p>`},
-  {h:"Formato accesible",p:`<p>Exporta la pieza como imagen o PDF. Comprueba que se lee en móvil y pon en la web una descripción o un resumen de sus datos esenciales.</p>`}
+  {h:"Una diapositiva dentro de la presentación",p:`<p>Diseña la pieza directamente en Canva o Presentaciones de Google, con la misma orientación de la diapositiva. Si la creas en un archivo aparte, expórtala como PNG e insértala en el hueco reservado. Comprueba que se lee en móvil y añade una descripción o resumen textual.</p>`}
  ],
  quiz:{q:"¿Qué facilita la lectura de la infografía?",o:["Usar solo colores para indicar todas las categorías.","Mantener el mismo tamaño en todos los textos.","Ordenar la información con títulos claros, contraste y etiquetas junto al color."],ok:2},
  v:[
   {t:"Seleccionar y verificar",i:`<p>Elige una pregunta que pueda responder tu infografía. Selecciona datos, ideas o pasos y registra de dónde proceden. Adjunta un borrador de contenidos.</p>`},
   {t:"Diseñar y comparar",i:`<p>Boceta dos disposiciones y elige una por su claridad. Diseña la pieza con la identidad visual de tu web. Comprueba rótulos, unidades, contraste y tamaño de letra. Adjunta el boceto o la pieza en revisión.</p>`},
-  {t:"Exportar e integrar",i:`<p>Exporta la pieza como PNG, WebP o PDF e intégrala en tu web con una descripción o resumen textual. Pide a un compañero que explique la idea principal tras verla y ajusta la pieza. Adjunta la versión final o una captura de cómo queda publicada.</p>`}
+  {t:"Integrar y comprobar",i:`<p>Sustituye la diapositiva provisional por la infografía terminada. Añade un resumen textual en la propia diapositiva, en una nota accesible al lector o en la sección de la web que enlaza a la presentación. Pide a un compañero que encuentre la diapositiva desde la web y explique su idea principal. Adjunta una captura de la infografía dentro de la presentación o su exportación.</p>`}
  ],
- ent:{t:"Ficha de la infografía",a:"Indica su enlace o sección de la web, la idea que comunica, las fuentes y una decisión de maquetación que mejore la comprensión. Adjunta la infografía original al entregar en Teams."}
+ ent:{t:"Ficha de la infografía",a:"Indica el número y título de la diapositiva, la idea que comunica, las fuentes y una decisión de maquetación que mejore la comprensión. La infografía queda incluida en la presentación que entregues."}
 },
 
 {
  id:11,t:"Presencia digital",criterion:"CE1 · 1.1, 1.2 y 1.3 · Proyecto 1",
  obj:"Presentar la web, la presentación y la infografía como un único proyecto digital para el público que definiste.",
  teoria:[
-  {h:"Un proyecto, tres formatos",p:`<p>La web es la entrada al proyecto anual. La presentación desarrolla una idea y la infografía la sintetiza visualmente. El menú y los enlaces deben facilitar el paso de un formato a otro.</p>`},
+  {h:"La web como punto de entrada",p:`<p>La web es la entrada al proyecto anual. Desde su menú o una sección clara se abre la presentación, y dentro de ella está la infografía. Indica el número o título de esa diapositiva para que el público pueda encontrarla.</p>`},
   {h:"Coherencia y accesibilidad",p:`<p>Comprueba que los tres formatos comparten el tema y los datos. Mantén una identidad reconocible y revisa lectura, acceso, créditos y funcionamiento en móvil.</p>`},
   {h:"Decisiones que puedas explicar",p:`<p>Enseña qué necesidad detectaste, cómo probaste las soluciones y qué cambiaste. Explica qué parte resolviste tú y qué aportó la IA cuando la utilizaste.</p>`},
-  {h:"Entrega y continuidad",p:`<p>El enlace principal debe llevar al sitio publicado, desde donde el profesor acceda a la presentación y a la infografía. Conserva el HTML y sus recursos para seguir ampliando la web durante el curso.</p>`}
+  {h:"Entrega y continuidad",p:`<p>El enlace principal lleva al sitio publicado. En Teams adjunta el PDF final, el prompt maestro en TXT y la presentación que contiene la infografía. Conserva el HTML y sus recursos para seguir ampliando la web durante el curso.</p>`}
  ],
  quiz:{q:"¿Qué debe poder hacer el profesor desde el enlace principal?",o:["Abrir la web publicada y acceder desde ella a la presentación y a la infografía.","Ver solo una captura de la portada.","Leer únicamente el prompt maestro."],ok:0},
  v:[
-  {t:"Conectar los materiales",i:`<p>Comprueba que la presentación y la infografía tienen acceso desde el menú o una sección clara de la web. Alinea títulos, datos, estilo y créditos. Adjunta una captura de la navegación.</p>`},
+  {t:"Conectar los materiales",i:`<p>En la web coloca el enlace de lectura a la presentación e indica dónde está la infografía dentro de ella. Alinea títulos, datos, estilo y créditos. Adjunta una captura donde se vea el acceso a la presentación.</p>`},
   {t:"Probar con un lector",i:`<p>Pide a un compañero que encuentre ambos recursos desde la portada, abra la presentación y explique la idea de la infografía. Corrige lo que le resulte difícil y adjunta un registro breve de la prueba.</p>`},
   {t:"Defender y entregar",i:`<p>Haz una demostración breve del sitio, justifica una decisión de cada formato y explica qué verificaste al usar IA. Adjunta un guion o captura de la versión final y prepara el PDF para Teams.</p>`}
  ],
- ent:{t:"Memoria de Presencia digital",a:"Indica el público y la finalidad del sitio, los accesos a la presentación y a la infografía, una mejora tras las pruebas y qué verificaste al usar IA. Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y los archivos originales de la presentación y la infografía.",link:"URL final del proyecto publicado"}
+ ent:{t:"Memoria de Presencia digital",a:"Indica el público y la finalidad del sitio, el acceso a la presentación y el número de la diapositiva con la infografía. Resume una mejora tras las pruebas y qué verificaste al usar IA. Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y la presentación con la infografía incluida. Si la preparaste aparte, puedes adjuntar también su archivo.",link:"URL final del proyecto publicado"}
 }
 ];

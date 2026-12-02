@@ -10,12 +10,12 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.179">
+  <link rel="stylesheet" href="curso.css?v=1.4.180">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.179" defer></script>
-  <script src="bloques.js?v=1.4.179" defer></script>
+  <script src="bloques.js?v=1.4.180" defer></script>
   <script src="pdf-bloque.js?v=1.4.179" defer></script>
-  <script src="curso.js?v=1.4.179" defer></script>
+  <script src="curso.js?v=1.4.180" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -30,7 +30,7 @@
       <div class="hero-copy">
         <span class="pill">TIC · 2.º de Bachillerato · Proyecto 1</span>
         <h1 id="course-title">Diseña tu web <span>profesional con IA</span></h1>
-        <p>El proyecto <strong>Presencia digital</strong> parte del HTML que ya creaste. Mejora la web con Gemini y prepara un prompt maestro que se pueda reproducir en un chat nuevo. Después publica el sitio e integra en él una presentación multimedia y una infografía.</p>
+        <p>En los bloques 1 a 7 de <strong>Presencia digital</strong> crearás tu web con Gemini a partir de un buen prompt. Desde el bloque 8 publicarás el sitio, enlazarás una presentación multimedia e incorporarás la infografía dentro de esa presentación.</p>
         <div class="hero-actions">
           <button type="button" class="primary" id="start-unit">Comenzar el proyecto →</button>
           <button type="button" class="ghost" id="print-unit">Imprimir guía</button>
@@ -60,13 +60,13 @@
         <section class="lesson course-guide" id="entrega" aria-labelledby="guide-title">
           <h2 id="guide-title">Entrega y evaluación</h2>
           <p>En los bloques de Gemini sigue la escalera de los apuntes <cite>De novatos a expertos en IA</cite>. Las prácticas sobre reglas, modelos, clasificación y sesgo retoman las cuatro lecciones de <cite>Experience AI</cite>.</p>
-          <p>Dedica una sesión a cada bloque. Descarga el <strong>PDF del bloque</strong> con la bitácora y el entregable y súbelo a <strong>Teams</strong>. En la entrega final adjunta también el <strong>prompt maestro en TXT</strong>, la presentación y la infografía originales. El PDF final incluye el enlace a la web.</p>
+          <p>Dedica una sesión a cada bloque. Descarga el <strong>PDF del bloque</strong> con la bitácora y el entregable y súbelo a <strong>Teams</strong>. En la entrega final añade el <strong>prompt maestro en TXT</strong> y la <strong>presentación con la infografía incluida</strong>. El PDF final contiene el enlace a la web.</p>
           <h3>Evidencias del proyecto · CE1</h3>
           <dl class="course-map">
             <div><dt>1.1 · UD1. Web y publicación digital</dt><dd>Web o blog temático publicado, con acceso comprobado, navegación funcional y créditos. La web será el soporte del proyecto anual.</dd></div>
             <div><dt>1.2 · UD2. Presentaciones multimedia e IA</dt><dd>Presentación enlazada desde la web, con un recurso multimedia que ayude a explicar el tema. Se revisan las fuentes y las aportaciones de la IA cuando se utiliza.</dd></div>
-            <div><dt>1.3 · UD3. Infografía y comunicación visual</dt><dd>Infografía integrada en el sitio, con jerarquía visual clara, fuentes y una alternativa textual de la información principal.</dd></div>
-            <div><dt>1.1, 1.2 y 1.3 · Proyecto 1. Presencia digital</dt><dd>Un enlace a la web desde el que se puede abrir la presentación y la infografía. La memoria justifica las decisiones y documenta las pruebas con un lector.</dd></div>
+            <div><dt>1.3 · UD3. Infografía y comunicación visual</dt><dd>Infografía integrada en la presentación y localizable desde la web, con jerarquía visual clara, fuentes cuando proceda y una alternativa textual.</dd></div>
+            <div><dt>1.1, 1.2 y 1.3 · Proyecto 1. Presencia digital</dt><dd>Un enlace a la web desde el que se abre la presentación con la infografía. La memoria justifica las decisiones y documenta las pruebas con un lector.</dd></div>
           </dl>
           <h3>Rúbrica del trabajo con IA · Bloques 1 a 7</h3>
           <table>
@@ -101,6 +101,68 @@
     </div>
     <section id="print-blocks" hidden aria-label="Guía de las sesiones"></section>
   </main>
+
+  <template id="course-example-8">
+    <figure class="model-preview">
+      <div class="model-browser">
+        <p class="model-address"><span>Dirección de muestra</span> <code>https://alumno.github.io/huerto-aula/</code></p>
+        <div class="model-web">
+          <div class="model-web-menu"><strong>Huerto de Aula</strong><span>Inicio · Bancales · Presentación</span></div>
+          <div class="model-web-cover">
+            <div><span class="model-label">Proyecto escolar</span><strong>Descubre el huerto del centro</strong><p>Un sitio para conocer los bancales y registrar lo que observamos.</p></div>
+            <div class="model-garden" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>Así puede verse tu captura de entrega. Enseña la portada y la dirección publicada. En tu PDF, usa el enlace real de tu proyecto.</figcaption>
+    </figure>
+  </template>
+
+  <template id="course-example-9">
+    <figure class="model-preview">
+      <div class="model-story-head"><strong>Huerto de Aula</strong><span>Guion de 6 diapositivas · 16:9</span></div>
+      <ol class="model-story">
+        <li><span>Portada</span><strong>Huerto de Aula</strong><small>Imagen del proyecto y su objetivo.</small></li>
+        <li><span>Pregunta</span><strong>¿Qué vemos en el huerto?</strong><small>Una pregunta para abrir la visita.</small></li>
+        <li><span>Explicación</span><strong>En el bancal</strong><small>Una foto con dos elementos señalados.</small></li>
+        <li class="model-story-key"><span>Infografía</span><strong>Visita en tres pasos</strong><small>Hueco que se completa en el bloque 10.</small></li>
+        <li class="model-story-media"><span>Vídeo · 20 s</span><strong>Así anotamos una visita</strong><small>Demostración con subtítulos.</small></li>
+        <li><span>Cierre</span><strong>Vuelve a la web</strong><small>Enlace al sitio y créditos.</small></li>
+      </ol>
+      <figcaption>Modelo de guion para Canva o Presentaciones de Google. En el bloque 9 se comparte la presentación con la diapositiva 4 reservada.</figcaption>
+    </figure>
+  </template>
+
+  <template id="course-example-10">
+    <figure class="model-preview">
+      <div class="model-infographic">
+        <p class="model-label">Huerto de Aula · Diapositiva 4</p>
+        <strong class="model-infographic-title">Visita al huerto en tres pasos</strong>
+        <ol class="model-infographic-steps">
+          <li><span aria-hidden="true">01</span><strong>Localiza</strong><small>Elige un bancal y señala su nombre en el plano.</small></li>
+          <li><span aria-hidden="true">02</span><strong>Identifica</strong><small>Lee la etiqueta para saber qué planta estás observando.</small></li>
+          <li><span aria-hidden="true">03</span><strong>Registra</strong><small>Anota la fecha y algo que te haya llamado la atención.</small></li>
+        </ol>
+        <p class="model-info-credit">Guion de visita ficticio · Elaboración propia</p>
+      </div>
+      <figcaption>Esta pieza ocupa la diapositiva reservada. En la web o en la presentación, acompáñala con un resumen como «Localiza el bancal, identifica la planta y registra tu observación».</figcaption>
+    </figure>
+  </template>
+
+  <template id="course-example-11">
+    <figure class="model-preview">
+      <ol class="model-route" aria-label="Recorrido de la persona que recibe la entrega">
+        <li><span>Web publicada</span><strong>Huerto de Aula</strong><small>El menú muestra «Presentación».</small></li>
+        <li><span>Presentación</span><strong>Visita al huerto</strong><small>El enlace abre el modo lector.</small></li>
+        <li><span>Infografía</span><strong>Diapositiva 4</strong><small>Explica la visita en tres pasos.</small></li>
+      </ol>
+      <div class="model-delivery">
+        <strong>Entrega en Teams</strong>
+        <ul><li>PDF final con el enlace a la web y la memoria.</li><li>Prompt maestro en TXT.</li><li>Presentación con la infografía incluida.</li></ul>
+      </div>
+      <figcaption>Prueba el recorrido con otra persona. A partir del enlace de la web, debe poder abrir la presentación y localizar la infografía.</figcaption>
+    </figure>
+  </template>
 
   <footer class="footer"><div class="wrap">
     <strong>Mi Aula Digital</strong>

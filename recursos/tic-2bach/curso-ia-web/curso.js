@@ -197,6 +197,7 @@
       <div id="course-teacher-notice"></div>
       ${active > 0 && state[active - 1].complete ? pdfPanel(active - 1, true) : ''}
       <section aria-label="Teoría del bloque">${theory(block, current)}${criterionFooter(block)}</section>
+      ${visualExample(block)}
       <section class="course-task" aria-labelledby="task-title">
         <h3 id="task-title">Tarea y bitácora</h3>${task(block, current)}
         ${criterionFooter(block)}
@@ -212,7 +213,7 @@
       </section>` : ''}
       ${active === total - 1 && current.complete ? `<section class="course-result">
         <h3 id="finished-project" tabindex="-1">Proyecto listo para entregar</h3>
-        <p>Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y los archivos originales de la presentación y la infografía.</p>
+        <p>Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y la presentación con la infografía incluida.</p>
         ${published ? `<p><a href="${escape(published)}" target="_blank" rel="noopener noreferrer">Abrir el proyecto publicado ↗</a></p>` : ''}
         <div class="course-exports">
           <button type="button" class="ghost" id="download-project-prompt">Descargar prompt maestro</button>
@@ -220,6 +221,14 @@
       </section>` : ''}`;
     renderTeacherNotice();
     document.getElementById(focusId)?.focus();
+  }
+
+  function visualExample(block) {
+    const example = document.getElementById('course-example-' + block.id);
+    if (!example) return '';
+    return `<section class="course-example" aria-label="Ejemplo visual">
+      <h3>Ejemplo visual · Huerto de Aula</h3>${example.innerHTML}${criterionFooter(block)}
+    </section>`;
   }
 
   function select(index, scroll = false) {
@@ -478,7 +487,8 @@
   // El resumen impreso identifica las sesiones sin adelantar las consignas bloqueadas.
   document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
     courseBlocks.map((block, index) => `<article><h3>${number(index)} · ${block.t}</h3>
-      <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}</article>`).join('');
+      <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}
+      ${visualExample(block)}</article>`).join('');
 
   window.addEventListener('hashchange', followHash);
   followHash();

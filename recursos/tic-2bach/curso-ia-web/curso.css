@@ -56,9 +56,57 @@
 .course-pdf p { margin: .45rem 0 0; color: #b7cde4; }
 .course-pdf-status:empty { display: none; }
 .course-pdf button:disabled { opacity: .63; cursor: wait; }
+.course-example { margin: 1.45rem 0 0; min-width: 0; }
+.model-preview {
+  --model-ink: #12392e;
+  --model-mint: #e5f6ea;
+  --model-edge: #a4c6b3;
+  margin: 0;
+  padding: clamp(.55rem, 2vw, 1rem);
+  border: 1px solid #6b9a91;
+  border-radius: 14px;
+  background: #f3fcf6;
+  color: var(--model-ink);
+}
+.model-preview figcaption { margin-top: .65rem; font-size: .88rem; line-height: 1.45; }
+.model-browser { overflow: hidden; border: 1px solid var(--model-edge); border-radius: 10px; }
+.model-browser .model-address { margin: 0; padding: .5rem .7rem; background: #e1eee7; font-size: .8rem; }
+.model-address span { display: block; font-weight: 750; }
+.model-address code { color: #145743; overflow-wrap: anywhere; }
+.model-web { padding: .8rem; background: #fff; }
+.model-web-menu, .model-story-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .22rem .8rem; font-size: .88rem; }
+.model-web-cover { display: flex; align-items: center; gap: 1rem; padding: .9rem; margin-top: .6rem; border-radius: 9px; background: #135744; color: #f4fff8; }
+.model-web-cover strong, .model-infographic-title { display: block; line-height: 1.2; font-size: clamp(1.02rem, 3vw, 1.6rem); }
+.model-web-cover p { margin: .35rem 0 0; font-size: .86rem; }
+.model-label { font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.model-garden { flex: 0 1 124px; min-width: 65px; display: grid; gap: 6px; transform: skewY(-8deg); padding: .4rem; margin-left: auto; }
+.model-garden i { display: block; height: 15px; border-radius: 6px; border: 2px solid #7fc593; background: repeating-linear-gradient(90deg, #ade7a9 0 6px, #285e49 6px 12px); }
+.model-story, .model-infographic-steps, .model-route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .46rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.model-story { counter-reset: slide; }
+.model-story li, .model-infographic-steps li, .model-route li { display: grid; align-content: start; gap: .2rem; min-width: 0; padding: .6rem; border: 1px solid var(--model-edge); border-radius: 8px; background: #fff; overflow-wrap: anywhere; line-height: 1.32; }
+.model-story li::before { counter-increment: slide; content: "0" counter(slide); color: #1a624b; font-size: .78rem; font-weight: 750; }
+.model-preview li span { font-size: .73rem; font-weight: 750; color: #1a624b; }
+.model-preview li strong { font-size: .88rem; }
+.model-preview li small { font-size: .75rem; }
+.model-story .model-story-key { background: #d7f0dd; border-color: #609474; }
+.model-story .model-story-media { background: #dbe8ff; border-color: #829dc9; }
+.model-infographic { padding: .8rem; border-radius: 9px; background: var(--model-mint); }
+.model-infographic .model-label { margin: 0 0 .25rem; }
+.model-infographic-steps li span { width: fit-content; padding: .16rem .38rem; border-radius: 5px; background: #176044; color: #fff; }
+.model-infographic .model-info-credit { margin: .55rem 0 0; font-size: .73rem; }
+.model-route { counter-reset: route; }
+.model-route li::before { counter-increment: route; content: "Paso " counter(route); color: #1a624b; font-size: .75rem; font-weight: 750; }
+.model-delivery { margin-top: .65rem; padding: .6rem .75rem; border-radius: 8px; background: var(--model-mint); }
+.model-delivery ul { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .82rem; }
 .side-steps button:disabled, .nav-buttons button:disabled { opacity: .63; cursor: default; }
 @media (max-width: 600px) {
   .course-map { grid-template-columns: 1fr; }
+  .model-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .model-infographic-steps, .model-route { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .model-web-cover { flex-wrap: wrap; }
+  .model-garden { margin-left: 0; }
 }
 @media print {
   #lesson, .mad-site-header, .mad-page-links, .skip { display: none !important; }
@@ -68,4 +116,5 @@
   .course-guide { margin: 0 0 1rem; }
   .course-map div { break-inside: avoid; }
   .course-criterion { color: #285e8b; }
+  .model-preview { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
