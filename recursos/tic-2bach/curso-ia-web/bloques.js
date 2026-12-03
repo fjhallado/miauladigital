@@ -9,9 +9,9 @@ teoria:[
  {h:"Gemini genera propuestas",p:`<p>Una aplicación de IA generativa procesa instrucciones y genera texto, imágenes u otros contenidos. Describe lo que hace con esos términos y registra en tu bitácora qué comprobaste tú antes de utilizar el resultado.</p>`}],
 quiz:{q:"¿Qué le falta al prompt «Mejora mi página web»?",o:["Nada: es corto y claro.","Contexto, objetivo, público y formato de la respuesta.","Escribirlo en mayúsculas para que la IA lo tome en serio."],ok:1},
 v:[
- {t:"Prompt libre",i:`<ol><li>Abre un chat nuevo en Gemini y pega el HTML de partida después de quitar nombres, correos reales y otros datos personales.</li><li>Pide que mejore la web con una frase breve, sin añadir todavía el público, el tono ni la estética.</li><li>Anota dos decisiones que la aplicación ha tomado por su cuenta. Guarda la conversación para compararla con la siguiente versión.</li></ol>`},
+ {t:"Prompt libre",i:`<ol><li>Incluye el HTML de partida después de quitar nombres, correos reales y otros datos personales.</li><li>Pide que mejore la web con una frase breve, sin añadir todavía el público, el tono ni la estética. Envía la petición y el HTML en el mismo mensaje.</li><li>Anota dos decisiones que la aplicación ha tomado por su cuenta. Si obtienes una web, guarda el HTML para compararlo con la siguiente versión.</li></ol>`},
  {t:"Rol, contexto y preguntas",i:`<ol><li>Abre otro chat con el mismo HTML y añade el contexto (tema, objetivo y público) y el rol de diseñador web.</li><li>Pide al menos ocho preguntas numeradas sobre el encargo antes de generar código. Ese será el límite de esta versión.</li><li>Compara las dos respuestas e indica qué información útil apareció con el nuevo prompt.</li></ol>`},
- {t:"La ficha del proyecto",i:`<ol><li>Responde las preguntas. Pide una ficha con seis apartados: tema, objetivo, público, tono, secciones y estilo.</li><li>Comprueba que la ficha respeta tus decisiones y corrige aquello que haya supuesto la aplicación. Conserva la versión que utilizarás en los bloques siguientes.</li></ol>`}],
+ {t:"La ficha del proyecto",i:`<ol><li>Responde las preguntas del paso anterior. Incluye tus respuestas en el prompt del chat nuevo y pide una ficha que recoja tema, objetivo, público, tono, secciones y estilo.</li><li>Comprueba que la ficha respeta tus decisiones y corrige lo que haya supuesto la aplicación. Conserva la ficha que utilizarás en los bloques siguientes.</li></ol>`}],
 ent:{t:"Ficha del proyecto",a:"Pega aquí la ficha definitiva (tema, objetivo, público, tono, secciones y estilo). Será la sección PROYECTO de tu prompt maestro."}},
 
 {id:2,t:"Identidad visual",obj:"Definir colores, tipografías y estilo con datos concretos en vez de adjetivos.",
@@ -23,8 +23,8 @@ teoria:[
 quiz:{q:"¿Qué instrucción es más precisa?",o:["Pon colores bonitos y modernos.","Fondo #F7F7F2, texto #1B1B1B y color de acento #E4572E en botones y enlaces.","Elige los colores que quieras."],ok:1},
 v:[
  {t:"Tres propuestas",i:`<p>Pega tu ficha del proyecto y pide a Gemini <b>tres propuestas de estilo claramente diferentes</b>. Cada una debe incluir una paleta en hexadecimal (y para qué sirve cada color), dos tipografías de Google Fonts y una descripción del ambiente.</p>`},
- {t:"Refinar la elegida",i:`<p>Compara las propuestas por claridad, adecuación al público y legibilidad. Elige una y pide <b>tres cambios concretos</b> y un límite. Anota qué valor CSS ha cambiado y comprueba su efecto en el navegador.</p>`},
- {t:"Muestra en Canvas",i:`<p>Activa <b>Canvas</b> y pide una página de muestra que tenga <b>solo</b> esa estética: un título, un párrafo, un botón y una tarjeta. Ajústala hasta que te guste de verdad.</p>`}],
+ {t:"Refinar la elegida",i:`<p>Compara las propuestas por claridad, adecuación al público y legibilidad. Incluye en el nuevo prompt la propuesta elegida, <b>tres cambios concretos</b> y un límite. Anota qué valor CSS ha cambiado y comprueba su efecto en el navegador.</p>`},
+ {t:"Muestra en Canvas",i:`<p>Activa <b>Canvas</b> e incluye tu paleta, las tipografías y las decisiones de estilo en el prompt. Pide una página de muestra con un título, un párrafo, un botón y una tarjeta. Guarda la web de muestra.</p>`}],
 ent:{t:"Bloque de estética",a:"Paleta con hexadecimales y uso de cada color, tipografías, estilo de botones, bordes, sombras y ambiente general."}},
 
 {id:3,t:"Estructura y menús",obj:"Organizar las secciones y diseñar una navegación cómoda en ordenador y en móvil.",
@@ -89,7 +89,7 @@ teoria:[
 quiz:{q:"¿Dónde debes probar tu prompt maestro?",o:["En la misma conversación donde lo has preparado.","En una conversación nueva de Gemini.","No hace falta probarlo."],ok:1},
 v:[
  {t:"Primer montaje",i:`<p>Pulsa <b>«Montar borrador»</b>: se juntan tus 6 entregables en la plantilla. Revísalo, pégalo en una <b>conversación nueva</b> de Gemini con Canvas y mira el resultado.</p>`,montar:true},
- {t:"Prueba a ciegas",i:`<p>Pasa tu prompt a un compañero. Que lo ejecute él en su Gemini, sin ver tu web, y te cuente qué ha salido diferente. Corrige tu prompt y sube la conversación de esa prueba.</p>`},
+ {t:"Prueba a ciegas",i:`<p>Pasa tu prompt completo a un compañero para que lo ejecute en un chat nuevo de Gemini sin ver tu web. Anota qué ha salido diferente. Corrige el prompt, prueba el texto completo en otra conversación y guarda las versiones web que obtengas.</p>`},
  {t:"Versión definitiva",i:`<p>Aplica las últimas mejoras y ejecútalo una vez más en una conversación nueva. Comprueba que se pueden abrir el menú, las secciones y el formulario, y que la versión móvil funciona. Si mencionas tu HTML de partida, inclúyelo dentro del propio prompt para que el profesor pueda reproducir la prueba.</p>`}],
 ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor podrá ejecutar en un chat nuevo. Guarda el HTML obtenido y las imágenes que hayas utilizado para la publicación."}},
 
@@ -105,9 +105,9 @@ ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor po
  ],
  quiz:{q:"¿Qué enlace demuestra que la web está publicada?",o:["La dirección que empieza por file:// en mi ordenador.","El enlace de visita que puede abrir otra persona con los permisos previstos.","La carpeta del editor donde guardé el HTML."],ok:1},
  v:[
-  {t:"Preparar los archivos",i:`<ol><li>Guarda juntos el <code>index.html</code> y los archivos que utiliza. Abre esa copia y comprueba el menú, las imágenes y los créditos.</li><li>Reserva una sección para la presentación multimedia. Dentro de ella irá la infografía.</li><li>Elige la ruta de publicación con tu profesor y adjunta una captura de la web o un listado de sus archivos.</li></ol>`},
-  {t:"Publicar la web",i:`<ol><li><b>GitHub Pages.</b> Sube el sitio al repositorio público, con <code>index.html</code> en la raíz y las carpetas intactas. En <em>Settings → Pages</em>, elige <em>Deploy from a branch</em>, selecciona <code>main</code> y <code>/(root)</code> y guarda.</li><li><b>Google Sites.</b> Crea las secciones, coloca los textos e imágenes y pulsa «Publicar». Revisa quién tiene permiso para ver el sitio publicado.</li><li>Completa solo la ruta elegida. Copia el enlace de visita y adjunta una captura donde se vean la dirección y la web.</li></ol>`},
-  {t:"Comprobar el acceso y corregir",i:`<p>Abre el enlace publicado en otro navegador o pídelo a un compañero con los permisos de lector. Prueba la portada, un enlace del menú y la vista móvil. Anota qué funcionó y qué corregiste. Tu evidencia puede ser una captura y un registro breve de las pruebas.</p>`}
+  {t:"Preparar los archivos",i:`<ol><li>Guarda juntos el <code>index.html</code> y los archivos que utiliza. Abre esa copia y comprueba el menú, las imágenes y los créditos.</li><li>Reserva una sección para la presentación multimedia. Dentro de ella irá la infografía.</li><li>Elige la ruta de publicación con tu profesor y anota qué archivos publicarás.</li></ol>`},
+  {t:"Publicar la web",i:`<ol><li><b>GitHub Pages.</b> Sube el sitio al repositorio público, con <code>index.html</code> en la raíz y las carpetas intactas. En <em>Settings → Pages</em>, elige <em>Deploy from a branch</em>, selecciona <code>main</code> y <code>/(root)</code> y guarda.</li><li><b>Google Sites.</b> Crea las secciones, coloca los textos e imágenes y pulsa «Publicar». Revisa quién tiene permiso para ver el sitio publicado.</li><li>Completa solo la ruta elegida y anota en la bitácora el enlace de visita y cómo lo comprobaste.</li></ol>`},
+  {t:"Comprobar el acceso y corregir",i:`<p>Abre el enlace publicado en otro navegador o pídelo a un compañero con permisos de lector. Prueba la portada, un enlace del menú y la vista móvil. Anota qué funcionó y qué corregiste. Guarda una copia de la versión publicada para la entrega final.</p>`}
  ],
  ent:{t:"Ficha de la web publicada",a:"Indica qué plataforma usaste, el tema, el público, dos comprobaciones de funcionamiento y cualquier corrección que hayas hecho. Utiliza el enlace de visita al sitio publicado.",link:"URL de la web publicada"}
 },
@@ -122,10 +122,10 @@ ent:{t:"Prompt maestro definitivo",a:"Entrega el texto exacto que tu profesor po
  ],
  quiz:{q:"¿Qué debe poder hacer el profesor desde el enlace a tu web?",o:["Abrir la presentación y encontrar la infografía en una de sus diapositivas.","Ver únicamente una captura de la portada.","Leer únicamente el prompt maestro."],ok:0},
  v:[
-  {t:"Crea la presentación",i:`<p>Prepara de cinco a siete diapositivas con portada, explicación y cierre. Incluye el recurso multimedia y deja un lugar para la infografía. Adjunta una captura de la presentación en la que se vea el recurso multimedia o el archivo de la presentación.</p>`},
-  {t:"Diseña e inserta la infografía",i:`<p>Elige una idea que se beneficie de una explicación visual. Diseña la infografía, incorpórala a la diapositiva y revisa cómo se lee en móvil. Adjunta una captura que muestre la diapositiva terminada.</p>`},
-  {t:"Enlaza la presentación y prueba el recorrido",i:`<p>Añade «Ver presentación» a tu web publicada. Pide a un compañero que abra el enlace desde la web, compruebe el recurso multimedia y encuentre la infografía. Ajusta lo que no funcione. Adjunta una captura del acceso desde la web o un breve registro de la prueba.</p>`}
+  {t:"Crea la presentación",i:`<p>Prepara de cinco a siete diapositivas con portada, explicación y cierre. Incluye el recurso multimedia y deja un lugar para la infografía. Anota cómo has organizado la presentación y conserva el archivo o enlace de entrega.</p>`},
+  {t:"Diseña e inserta la infografía",i:`<p>Elige una idea que se beneficie de una explicación visual. Incorpora la infografía a la diapositiva y revisa cómo se lee en móvil. Anota qué representa y en qué diapositiva aparece.</p>`},
+  {t:"Enlaza la presentación y prueba el recorrido",i:`<p>Añade «Ver presentación» a tu web publicada. Pide a un compañero que abra el enlace desde la web, compruebe el recurso multimedia y encuentre la infografía. Anota el resultado de la prueba y guarda la versión final de la web.</p>`}
  ],
- ent:{t:"Memoria de Presencia digital",a:"Explica a quién va dirigida tu web y qué cuenta la presentación. Indica el número y el título de la diapositiva con la infografía, el recurso multimedia y una mejora tras las pruebas. Si usaste IA, explica qué verificaste. Entrega en Teams el PDF con la bitácora y el enlace a la web, el prompt maestro en TXT y la presentación con la infografía incluida.",link:"URL final del proyecto publicado"}
+ ent:{t:"Memoria de Presencia digital",a:"Explica a quién va dirigida tu web, qué cuenta la presentación, dónde está la infografía y qué mejoraste tras las pruebas. Si usaste IA, explica qué verificaste. Entrega en Teams este PDF, el PDF del prompt maestro, la presentación con la infografía y las versiones web guardadas.",link:"URL final del proyecto publicado"}
 }
 ];

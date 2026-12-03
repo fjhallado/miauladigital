@@ -10,12 +10,12 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.183">
+  <link rel="stylesheet" href="curso.css?v=1.4.184">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.182" defer></script>
-  <script src="bloques.js?v=1.4.183" defer></script>
-  <script src="pdf-bloque.js?v=1.4.181" defer></script>
-  <script src="curso.js?v=1.4.183" defer></script>
+  <script src="bloques.js?v=1.4.184" defer></script>
+  <script src="pdf-bloque.js?v=1.4.184" defer></script>
+  <script src="curso.js?v=1.4.184" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -31,8 +31,22 @@
         <span class="pill">TIC · 2.º de Bachillerato · Proyecto 1</span>
         <h1 id="course-title">Diseña tu web <span>profesional con IA</span></h1>
         <p>En los bloques 1 a 7 de <strong>Presencia digital</strong> crearás tu web con Gemini a partir de un buen prompt. En el bloque 8 publicarás el sitio. En la tarea final del bloque 9 crearás una presentación con una infografía y la enlazarás desde tu web.</p>
+        <form class="course-form course-identity" id="course-identity" method="post" hidden>
+          <h2>Identifica tu trabajo</h2>
+          <p>Tu nombre figurará en los PDF de la actividad y se guardará en este navegador.</p>
+          <div class="course-identity-fields">
+            <label for="student-name">Nombre<input type="text" id="student-name" name="name" autocomplete="given-name" maxlength="70" required></label>
+            <label for="student-surnames">Apellidos<input type="text" id="student-surnames" name="surnames" autocomplete="family-name" maxlength="90" required></label>
+          </div>
+          <button type="submit" class="primary" id="student-submit">Guardar y comenzar</button>
+          <p class="course-message" role="status" id="student-message"></p>
+        </form>
+        <div class="course-student" id="course-student" hidden>
+          <span id="student-label"></span>
+          <button type="button" class="ghost" id="student-edit">Corregir nombre</button>
+        </div>
         <div class="hero-actions">
-          <button type="button" class="primary" id="start-unit">Comenzar el proyecto →</button>
+          <button type="button" class="primary" id="start-unit" hidden>Ir a mi proyecto →</button>
           <button type="button" class="ghost" id="print-unit">Imprimir guía</button>
         </div>
         <div class="progress-summary">
@@ -60,9 +74,11 @@
         <section class="lesson course-guide" id="entrega" aria-labelledby="guide-title">
           <h2 id="guide-title">Entrega y evaluación</h2>
           <p>En los bloques de Gemini sigue la escalera de los apuntes <cite>De novatos a expertos en IA</cite>. Las prácticas sobre reglas, modelos, clasificación y sesgo retoman las cuatro lecciones de <cite>Experience AI</cite>.</p>
-          <p>La <strong>bitácora</strong> es tu diario de trabajo. En cada versión anotas qué probaste, qué salió bien, qué faltó y qué cambiarás.</p>
-          <p>Cuando termines un bloque, guarda el entregable y pulsa <strong>«Descargar PDF del bloque»</strong>. El PDF incluye la bitácora y el entregable, y es el archivo que subes a <strong>Teams</strong>. La copia general de la bitácora en TXT es opcional.</p>
-          <p>En el bloque 9, <strong>«Descargar PDF de la tarea final»</strong> reúne los tres pasos, la memoria y el enlace a tu web. Añade a esa entrega el <strong>prompt maestro en TXT</strong> y la <strong>presentación con la infografía incluida</strong>.</p>
+          <p>La <strong>bitácora</strong> es tu diario de trabajo. En cada versión anotas qué probaste, qué salió bien, qué faltó y qué cambiarás. Puedes volver a cualquiera de las versiones registradas para editarla.</p>
+          <p><strong>Abre una conversación nueva en Gemini para cada prompt.</strong> Incluye en el mismo mensaje el encargo y todo el contexto que necesite. Si corriges el prompt, prueba el texto completo en otro chat. Al final, el profesor debe poder obtener una web profesional con un único mensaje.</p>
+          <p><strong>Guarda cada versión de la web</strong> en tu equipo para la entrega final. Usa carpetas con nombres como <code>Bloque-02-Version-03</code> y conserva en cada una su <code>index.html</code> y los archivos que utiliza. Si una prueba genera solo texto o imágenes, guarda ese material para incorporarlo a tu web.</p>
+          <p>Cuando termines un bloque, guarda el entregable y pulsa <strong>«Descargar PDF del bloque»</strong>. El PDF lleva tu nombre, la bitácora y el entregable. También puedes descargar un PDF con toda tu bitácora.</p>
+          <p>En <strong>Teams</strong>, adjunta el <strong>PDF de la tarea final</strong>, el <strong>prompt maestro en PDF</strong>, la presentación con la infografía y las carpetas con todas las versiones web que guardaste. Puedes reunir las carpetas en un único ZIP. El PDF final incluye el enlace a la web publicada.</p>
           <h3>Evidencias del proyecto · CE1</h3>
           <dl class="course-map">
             <div><dt>1.1 · UD1. Web y publicación digital</dt><dd>Web o blog temático publicado, con acceso comprobado, navegación funcional y créditos. La web será el soporte del proyecto anual.</dd></div>
@@ -89,15 +105,16 @@
           <h3>Tu recorrido</h3>
           <div class="side-steps" id="block-steps"></div>
           <div class="aside-tip">
-            <p>El progreso y los nombres de los archivos se guardan en este navegador. Conserva los archivos originales. La plataforma no los envía al profesor.</p>
+            <p>Tu nombre y tus respuestas se guardan en este navegador. Conserva las versiones web en tu equipo y entrégalas en Teams al final.</p>
             <p id="storage-warning" role="status" hidden>El navegador no ha podido guardar el progreso. Descarga una copia de tu bitácora antes de cerrar.</p>
           </div>
         </div>
-        <div class="aside-panel links-panel">
+        <div class="aside-panel links-panel" data-pdf-panel>
           <span class="aside-label">Herramientas y entrega</span>
           <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Abrir Gemini ↗</a>
           <a href="#entrega">Ver entrega y evaluación</a>
-          <button type="button" class="ghost" id="download-dossier">Copia de la bitácora (TXT, opcional)</button>
+          <button type="button" class="ghost" id="download-dossier" disabled>Descargar bitácora completa en PDF</button>
+          <p class="course-pdf-status" data-pdf-status role="status"></p>
         </div>
       </aside>
     </div>

@@ -9,8 +9,9 @@
   const api = window.MAD_CONTROL;
   const total = courseBlocks.length;
   const fields = {prompt: 'Prompt exacto utilizado', bien: '¿Qué ha salido bien?', falla: '¿Qué falla o falta?', cambio: '¿Qué cambiarás en la siguiente versión?'};
-  const extensions = ['pdf', 'docx', 'txt', 'md', 'html', 'htm', 'png', 'jpg', 'jpeg'];
-  const practiceExtensions = [...extensions, 'pptx', 'odp', 'webp', 'mp4', 'webm'];
+  const identity = document.getElementById('course-identity');
+  const studentKey = root.dataset.studyKey + '-student';
+  const masterIndex = courseBlocks.findIndex(block => block.master);
   const previousFinalBlocks = [
     {id: 9, t: 'Presentación multimedia', v: ['Guion y storyboard', 'Montaje multimedia', 'Ensayo y publicación'],
       ent: {t: 'Ficha de la presentación multimedia'}},
@@ -20,10 +21,40 @@
       ent: {t: 'Memoria de Presencia digital'}}
   ];
   const state = readProgress();
+  let student = readStudent();
   let teacherBlocks = {};
   let accessReady = !api?.remote;
   let accessError = false;
   let active = -1;
+  let viewedVersion = null;
+
+  function registered(version) {
+    // Los registros anteriores se daban por válidos al elegir un archivo.
+    return version?.registered === true || Boolean(version?.evidence);
+  }
+
+  function cleanName(value) {
+    return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+  }
+
+  function readStudent() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(studentKey));
+      const name = cleanName(saved?.name);
+      const surnames = cleanName(saved?.surnames);
+      return name && surnames ? {name, surnames} : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderIdentity() {
+    identity.hidden = Boolean(student);
+    document.getElementById('course-student').hidden = !student;
+    document.getElementById('start-unit').hidden = !student;
+    document.getElementById('download-dossier').disabled = !student;
+    if (student) document.getElementById('student-label').textContent = student.name + ' ' + student.surnames;
+  }
 
   function blankBlock(block) {
     return {theory: false, versions: block.v.map(() => ({})), deliverable: '',
@@ -37,8 +68,8 @@
     const versions = [presentation?.versions?.[1], infographic?.versions?.[2], finalProject?.versions?.[1]];
     return {
       ...finalProject, versions, previousBlocks,
-      theory: presentation?.theory || versions.some(version => version?.evidence),
-      complete: finalProject?.complete && versions.every(version => version?.evidence),
+      theory: presentation?.theory || versions.some(registered),
+      complete: finalProject?.complete && versions.every(registered),
       resetVersion: presentation?.resetVersion, archive: undefined
     };
   }
@@ -82,11 +113,15 @@
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const teacherBlock = index => teacherBlocks[courseBlocks[index]?.id];
   const resetAvailable = index => (teacherBlock(index)?.reset || 0) > state[index].resetVersion;
-  const isOpen = index => accessReady && index >= 0 && index < total && !teacherBlock(index)?.closed &&
+  const isOpen = index => Boolean(student) && accessReady && index >= 0 && index < total && !teacherBlock(index)?.closed &&
     (state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
       state.slice(0, index).every(block => block.complete || block.previouslyCompleted));
   const number = index => String(index + 1).padStart(2, '0');
   const stepLabel = (block, index) => (block.phase || 'Versión') + ' ' + (index + 1);
+  const versionText = (version, field) => version?.draft?.[field] ?? version?.[field] ?? '';
+  const nextVersion = current => current.versions.findIndex(version => !registered(version));
+  const canEditVersion = (current, index) => current.theory && Number.isInteger(index) && index >= 0 &&
+    index < current.versions.length && (registered(current.versions[index]) || index === nextVersion(current));
   const entryFields = block => block.criterion ? {...fields, prompt: 'Prompt utilizado o pasos realizados'} : fields;
   const criterion = block => block.criterion || 'CE1 · 1.1 · UD1. Web y publicación digital';
   const criterionFooter = block => `<footer class="course-criterion">Criterio trabajado · ${criterion(block)}</footer>`;
@@ -143,29 +178,24 @@
 
   function versionForm(block, index, draft) {
     const version = block.v[index];
-    const formats = block.criterion ? practiceExtensions : extensions;
+    const editing = registered(draft);
     return `<article class="course-version">
       <h4 id="version-title" tabindex="-1">${stepLabel(block, index)} · ${version.t}</h4>
       <h5>Qué tienes que hacer</h5>
+      ${block.criterion ? '<p>Si usas Gemini, prueba cada prompt completo en una conversación nueva.</p>' :
+        '<p><strong>Abre una conversación nueva en Gemini</strong> para este prompt. Incluye en el mismo mensaje todo el contexto necesario. Si generas una versión web, guárdala con sus recursos en una carpeta propia.</p>'}
       ${version.i}
       <h5>Qué tienes que registrar</h5>
       <p>${block.criterion ? 'Escribe los pasos que seguiste o el prompt si usaste IA.' : 'Pega el prompt que usaste en esta versión.'}
-        Anota en la bitácora qué salió bien, qué faltó y qué cambiarás. Adjunta la evidencia y pulsa «Registrar ${stepLabel(block, index).toLowerCase()}» para continuar.</p>
+        Anota en la bitácora qué salió bien, qué faltó y qué cambiarás.</p>
       <form class="course-form" data-form="version" data-version="${index}">
         ${version.montar ? '<button type="button" class="ghost" id="build-draft">Montar borrador con mis bloques</button>' : ''}
         ${Object.entries(entryFields(block)).map(([field, label]) =>
-          `<label for="${field}">${label}<textarea id="${field}" name="${field}" data-field="${field}" required>${escape(draft[field])}</textarea></label>`).join('')}
-        <label for="evidence">${block.phase ? 'Evidencia de este paso' : block.criterion ? 'Archivo de evidencia de esta versión' : 'Conversación de Gemini'}
-          <input type="file" id="evidence" name="evidence" accept="${formats.map(ext => '.' + ext).join(',')}" required>
-        </label>
-        ${block.criterion ? '<p>Si usaste IA, registra el prompt y explica qué verificaste.</p>' : `<details class="course-help">
-          <summary>Cómo guardar la conversación</summary>
-          <ol><li>Abre la conversación en Gemini y pulsa <kbd>Ctrl</kbd> + <kbd>P</kbd> (o <kbd>⌘</kbd> + <kbd>P</kbd> en Mac).</li>
-          <li>Selecciona «Guardar como PDF» y pon un nombre que identifique el bloque y la versión.</li>
-          <li>Selecciona el archivo en este formulario y pulsa «Registrar versión».</li></ol>
-          <small>También puedes adjuntar un documento de Word, texto o una captura. Usa datos ficticios y evita incluir información personal.</small>
-        </details>`}
-        <button type="submit" class="primary">Registrar ${stepLabel(block, index).toLowerCase()}</button>
+          `<label for="${field}">${label}<textarea id="${field}" name="${field}" data-field="${field}" required>${escape(versionText(draft, field))}</textarea></label>`).join('')}
+        <div class="course-exports">
+          <button type="submit" class="primary">${editing ? 'Guardar cambios' : 'Registrar ' + stepLabel(block, index).toLowerCase()}</button>
+          ${editing ? '<button type="button" class="ghost" id="return-to-task">Continuar con la tarea</button>' : ''}
+        </div>
         <p class="course-message" role="status"></p>
       </form>
     </article>`;
@@ -195,32 +225,37 @@
     const hint = previous ? 'Ya puedes entregar el bloque anterior en Teams.' :
       final ? 'Un solo PDF con los tres pasos de la tarea y la memoria cuando la hayas guardado.' :
         'Este PDF es la entrega para Teams. Incluye la bitácora de las versiones y el entregable cuando lo hayas guardado.';
-    return `<div class="course-pdf">
+    return `<div class="course-pdf" data-pdf-panel>
       <button type="button" class="${previous ? 'ghost' : 'primary'}" data-download-block="${index}">${label}</button>
-      <p>${hint}</p><p class="course-pdf-status" role="status"></p>
+      <p>${hint}</p><p class="course-pdf-status" data-pdf-status role="status"></p>
     </div>`;
   }
 
   function task(block, current) {
-    const pending = current.versions.findIndex(version => !version.evidence);
+    const pending = nextVersion(current);
+    const selected = canEditVersion(current, viewedVersion) ? viewedVersion : pending;
     const locked = '<p class="course-locked">🔒 Responde la pregunta de teoría para empezar la tarea.</p>';
     if (!current.theory && !block.phase) return locked;
     const list = current.versions.map((version, index) => {
       const label = stepLabel(block, index) + (block.phase ? ' · ' + block.v[index].t : '');
       if (!current.theory) return `<li>${label}</li>`;
-      if (version.evidence) {
-        return `<li class="course-evidence">✓ ${label} registrada · ${escape(version.evidence.name)}</li>`;
-      }
-      return `<li>${label} · ${index === pending ? 'En curso' : '🔒 Bloqueada'}</li>`;
+      if (!canEditVersion(current, index)) return `<li>${label} · 🔒 Bloqueada</li>`;
+      const status = registered(version) ? ' · Registrada, editar' : ' · En curso';
+      return `<li><button type="button" class="ghost course-version-link" data-select-version="${index}"${index === selected ? ' aria-current="step"' : ''}>
+        ${label}${status}</button></li>`;
     }).join('');
 
-    return `<ol class="course-versions">${list}</ol>${!current.theory ? locked : pending < 0 ? pdfPanel(active) + deliverableForm(block, current) :
-      versionForm(block, pending, current.versions[pending])}`;
+    return `<ol class="course-versions">${list}</ol>${!current.theory ? locked : selected < 0 ?
+      pdfPanel(active) + deliverableForm(block, current) : versionForm(block, selected, current.versions[selected])}`;
   }
 
   function render(focusId) {
     renderNavigation();
     const block = courseBlocks[active];
+    if (!student) {
+      lesson.innerHTML = '<h2 id="block-title">Antes de empezar</h2><p class="course-locked">Escribe tu nombre y apellidos al principio de la página para acceder a la actividad.</p>';
+      return;
+    }
     if (!isOpen(active)) {
       const notice = accessReady ? block ? 'Este bloque está cerrado por el profesor.' :
         'Cuando se abra un bloque, aparecerá disponible en el menú.' :
@@ -245,22 +280,22 @@
         <h3 id="task-title">${block.phase ? 'Tarea final · Tres pasos, una entrega' : 'Tarea y bitácora'}</h3>${task(block, current)}
         ${criterionFooter(block)}
       </section>
-      ${block.master && current.complete ? `<section class="course-result">
+      ${block.master && current.complete ? `<section class="course-result" data-pdf-panel>
         <h3>Prompt maestro listo para entregar</h3>
         <p>Identifica tus archivos con tu nombre al entregarlos en Teams.</p>
         <pre id="master-prompt">${escape(current.deliverable)}</pre>
         <div class="course-exports">
-          <button type="button" class="primary" id="download-prompt">Descargar prompt maestro</button>
+          <button type="button" class="primary" id="download-prompt">Descargar prompt maestro en PDF</button>
           <button type="button" class="ghost" id="copy-prompt">Copiar prompt</button>
-        </div><p role="status" id="copy-status"></p>${criterionFooter(block)}
+        </div><p class="course-pdf-status" data-pdf-status role="status"></p><p role="status" id="copy-status"></p>${criterionFooter(block)}
       </section>` : ''}
-      ${active === total - 1 && current.complete ? `<section class="course-result">
+      ${active === total - 1 && current.complete ? `<section class="course-result" data-pdf-panel>
         <h3 id="finished-project" tabindex="-1">Proyecto listo para entregar</h3>
-        <p>Entrega en Teams el PDF de este bloque, el prompt maestro en TXT y la presentación con la infografía incluida.</p>
+        <p>Entrega en Teams el PDF de este bloque, el prompt maestro en PDF, la presentación con la infografía y las carpetas con las versiones web que guardaste.</p>
         ${published ? `<p><a href="${escape(published)}" target="_blank" rel="noopener noreferrer">Abrir el proyecto publicado ↗</a></p>` : ''}
         <div class="course-exports">
-          <button type="button" class="ghost" id="download-project-prompt">Descargar prompt maestro</button>
-        </div>${criterionFooter(block)}
+          ${savedDeliverable(state[masterIndex]) ? '<button type="button" class="ghost" id="download-project-prompt">Descargar prompt maestro en PDF</button>' : ''}
+        </div><p class="course-pdf-status" data-pdf-status role="status"></p>${criterionFooter(block)}
       </section>` : ''}`;
     renderTeacherNotice();
     document.getElementById(focusId)?.focus();
@@ -275,8 +310,10 @@
   }
 
   function select(index, scroll = false) {
+    if (!student) return;
     if (index !== -1 && !isOpen(index) && !teacherBlock(index)?.closed) return;
     active = index;
+    viewedVersion = null;
     if (index !== -1) history.replaceState(null, '', '#bloque-' + (index + 1));
     render(scroll ? 'block-title' : undefined);
     if (scroll) lesson.scrollIntoView({block: 'start'});
@@ -288,7 +325,7 @@
   }
 
   function followHash() {
-    if (!accessReady) {
+    if (!student || !accessReady) {
       render();
       return;
     }
@@ -314,34 +351,31 @@
     ].join('\n\n');
   }
 
-  function blockDossier(block, current) {
-      const versions = block.v.map((version, step) => {
-        const draft = current.versions?.[step] || {};
-        return [`${stepLabel(block, step)} · ${version.t}`,
-          draft.evidence ? 'Evidencia registrada: ' + draft.evidence.name : 'Evidencia pendiente',
-          ...Object.entries(entryFields(block)).map(([field, label]) => label + '\n' + (draft[field] ?? ''))].join('\n');
-      });
-      return ['BLOQUE ' + block.id + ' · ' + block.t, ...versions,
-        block.ent.t + '\n' + (current.deliverable ?? ''),
-        ...(current.webUrl ? ['Web publicada\n' + current.webUrl] : []),
-        ...(current.deliverableDraft !== undefined ? ['Borrador del entregable\n' + current.deliverableDraft] : [])].join('\n\n');
-  }
-
-  function dossier() {
-    return courseBlocks.map((block, index) => blockDossier(block, state[index]))
-      .concat(previousFinalDossier(state[total - 1])).filter(Boolean).join('\n\n' + '─'.repeat(28) + '\n\n');
-  }
-
-  function previousFinalDossier(current) {
-    if (!current.previousBlocks) return '';
-    const sections = previousFinalBlocks.flatMap((block, index) => {
-      const saved = current.previousBlocks[index];
-      if (!saved) return [];
-      const renderBlock = {...block, criterion: true, v: block.v.map(t => ({t}))};
-      return [blockDossier(renderBlock, saved),
-        ...(saved.archive ? ['Intento archivado\n' + blockDossier(renderBlock, saved.archive)] : [])];
+  function pdfBlock(block, current, title = 'Bloque ' + number(block.id - 1) + ' · ' + block.t) {
+    const versions = block.v.flatMap((version, index) => {
+      const entry = current.versions?.[index];
+      const answers = Object.entries(entryFields(block)).map(([field, label]) => [label, versionText(entry, field)]);
+      if (!answers.some(([, value]) => value.trim())) return [];
+      const draft = entry.draft || !registered(entry) ? ' · Borrador' : '';
+      return [{title: stepLabel(block, index) + ' · ' + version.t + draft, fields: answers}];
     });
-    return ['BITÁCORAS ANTERIORES A LA UNIÓN DE LAS TAREAS', ...sections].join('\n\n');
+    const text = current.deliverableDraft ?? current.deliverable;
+    const link = externalUrl(current.webUrlDraft ?? current.webUrl);
+    const deliverable = text || link ? {
+      title: (current.deliverableDraft !== undefined ? 'Borrador · ' : '') + block.ent.t,
+      text, link
+    } : null;
+    return {title, criterion: criterion(block), versions, deliverable};
+  }
+
+  function previousFinalBlocksForPdf(current) {
+    return previousFinalBlocks.flatMap((block, index) => {
+      const saved = current.previousBlocks?.[index];
+      if (!saved) return [];
+      const renderBlock = {...block, criterion: courseBlocks[total - 1].criterion, v: block.v.map(t => ({t}))};
+      return [pdfBlock(renderBlock, saved),
+        ...(saved.archive ? [pdfBlock(renderBlock, saved.archive, 'Intento archivado · ' + block.t)] : [])];
+    });
   }
 
   function downloadBlob(name, content) {
@@ -355,49 +389,47 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function download(name, content) {
-    downloadBlob(name, new Blob([content], {type: 'text/plain;charset=utf-8'}));
-  }
-
-  async function downloadBlock(button) {
-    const index = Number(button.dataset.downloadBlock);
-    const block = courseBlocks[index];
-    const current = state[index];
-    if (!isOpen(index) || !current.versions.every(version => version.evidence)) return;
-    const status = button.closest('.course-pdf').querySelector('[role="status"]');
+  async function downloadPdf(button, filename, documentData, stillAvailable = () => true) {
+    if (!student) return;
+    const status = button.closest('[data-pdf-panel]').querySelector('[data-pdf-status]');
+    const fullName = student.name + ' ' + student.surnames;
+    const filenameName = fullName.replace(/[^\p{L}\p{M}\p{N}-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80);
     status.textContent = 'Preparando el PDF…';
     button.disabled = true;
-    const draft = current.deliverableDraft?.trim();
-    const deliverable = draft || current.deliverable;
     try {
-      const pdf = await createCourseBlockPdf({
-        number: number(index),
-        title: block.t,
-        criterion: criterion(block),
-        practice: !!block.criterion,
-        phase: block.phase,
-        versions: block.v.map((version, step) => {
-          const entry = current.versions[step];
-          return {
-            title: version.t,
-            file: entry.evidence.name,
-            fields: Object.entries(entryFields(block)).map(([field, label]) => [label, entry[field] || '—'])
-          };
-        }),
-        deliverable: deliverable ? {
-          title: (draft ? 'Borrador · ' : 'Entregable · ') + block.ent.t,
-          text: deliverable,
-          link: externalUrl(current.webUrlDraft ?? current.webUrl)
-        } : null
-      });
-      if (!isOpen(index) || current !== state[index]) return;
-      downloadBlob('TIC-web-IA-bloque-' + number(index) + '.pdf', pdf);
-      status.textContent = 'PDF listo para entregar en Teams.';
+      const pdf = await createCoursePdf({...documentData, student: fullName});
+      if (stillAvailable()) {
+        downloadBlob(filename + (filenameName ? '-' + filenameName : '') + '.pdf', pdf);
+        status.textContent = 'PDF descargado.';
+      } else {
+        status.textContent = 'El bloque ya no está disponible.';
+      }
     } catch {
       status.textContent = 'No se pudo generar el PDF. Vuelve a intentarlo.';
     } finally {
       button.disabled = false;
     }
+  }
+
+  function downloadBlock(button) {
+    const index = Number(button.dataset.downloadBlock);
+    const current = state[index];
+    if (!isOpen(index) || nextVersion(current) !== -1) return;
+    const section = pdfBlock(courseBlocks[index], current);
+    return downloadPdf(button, 'TIC-web-IA-bloque-' + number(index), {title: section.title, blocks: [section]},
+      () => isOpen(index) && current === state[index]);
+  }
+
+  function downloadDossier(event) {
+    const button = event.currentTarget;
+    const blocks = courseBlocks.map((block, index) => pdfBlock(block, state[index]))
+      .concat(previousFinalBlocksForPdf(state[total - 1]))
+      .filter(block => block.versions.length || block.deliverable);
+    if (!blocks.length) {
+      button.closest('[data-pdf-panel]').querySelector('[data-pdf-status]').textContent = 'Escribe tu primera respuesta antes de descargar la bitácora.';
+      return;
+    }
+    return downloadPdf(button, 'bitacora-curso-ia-web', {title: 'Bitácora de trabajo', blocks});
   }
 
   function renderTeacherNotice() {
@@ -408,13 +440,18 @@
         <p>Tu profesor ha autorizado un nuevo intento. Puedes archivar lo que llevas hecho y empezar este bloque de nuevo.</p>
         <button type="button" class="ghost" id="course-restart">Archivar y reiniciar este bloque</button>
       </div>` : ''}
-      ${state[active].archive ? '<p><button type="button" class="ghost" id="course-archive">Descargar intento anterior (TXT)</button></p>' : ''}
-      ${state[active].previousBlocks ? '<p><button type="button" class="ghost" id="course-previous-final">Descargar bitácoras anteriores (TXT)</button></p>' : ''}`;
+      ${state[active].archive || state[active].previousBlocks ? `<div class="course-pdf" data-pdf-panel>
+        <div class="course-exports">
+          ${state[active].archive ? '<button type="button" class="ghost" id="course-archive">Descargar intento anterior en PDF</button>' : ''}
+          ${state[active].previousBlocks ? '<button type="button" class="ghost" id="course-previous-final">Descargar bitácoras anteriores en PDF</button>' : ''}
+        </div><p class="course-pdf-status" data-pdf-status role="status"></p>
+      </div>` : ''}`;
   }
 
   function restartBlock() {
     if (!resetAvailable(active) || !confirm('¿Archivar lo que has hecho y comenzar de nuevo este bloque?')) return;
     archiveAttempt(active, teacherBlock(active).reset);
+    viewedVersion = null;
     save();
     render('block-title');
   }
@@ -435,7 +472,11 @@
     const current = state[active];
     if (field === 'deliverable') current.deliverableDraft = input.value;
     else if (field === 'webUrl') current.webUrlDraft = input.value;
-    else current.versions[Number(input.form.dataset.version)][field] = input.value;
+    else {
+      const version = current.versions[Number(input.form.dataset.version)];
+      version.draft ??= {};
+      version.draft[field] = input.value;
+    }
     save();
   });
 
@@ -460,26 +501,23 @@
         break;
       case 'version': {
         const index = Number(form.dataset.version);
-        if (!current.theory || index !== current.versions.findIndex(version => !version.evidence)) return;
+        if (!canEditVersion(current, index)) return;
         const entries = Object.keys(entryFields(block)).map(field => [field, data.get(field).trim()]);
         if (entries.some(([, value]) => !value)) {
           message.textContent = block.criterion ? 'Completa el registro y las tres preguntas de la bitácora.' :
             'Completa el prompt y las tres preguntas de la bitácora.';
           return;
         }
-        const file = data.get('evidence');
-        const formats = block.criterion ? practiceExtensions : extensions;
-        if (!file?.size || !formats.includes(file.name.split('.').pop().toLowerCase())) {
-          message.textContent = 'Selecciona un archivo admitido y con contenido.';
-          return;
-        }
-        current.versions[index] = {...Object.fromEntries(entries), evidence: {name: file.name}};
+        const editing = registered(current.versions[index]);
+        current.versions[index] = {...Object.fromEntries(entries), registered: true};
         save();
-        render(index + 1 === current.versions.length ? 'deliverable' : 'version-title');
+        viewedVersion = editing ? index : null;
+        render(!editing && nextVersion(current) === -1 ? 'deliverable' : 'version-title');
+        if (editing) lesson.querySelector('[data-form="version"] [role="status"]').textContent = 'Cambios guardados.';
         break;
       }
       case 'deliverable': {
-        if (!current.theory || current.versions.some(version => !version.evidence)) return;
+        if (!current.theory || nextVersion(current) !== -1) return;
         const value = data.get('deliverable').trim();
         if (!value) {
           message.textContent = 'Escribe tu entregable antes de continuar.';
@@ -511,15 +549,33 @@
       return;
     }
     const current = state[active];
+    if (button.hasAttribute('data-select-version')) {
+      const index = Number(button.dataset.selectVersion);
+      if (canEditVersion(current, index)) {
+        viewedVersion = index;
+        render('version-title');
+      }
+      return;
+    }
+    if (button.id === 'return-to-task') {
+      viewedVersion = null;
+      render(nextVersion(current) === -1 ? 'deliverable' : 'version-title');
+      return;
+    }
     if (button.id === 'course-restart') {
       restartBlock();
       return;
     }
     if (button.id === 'course-archive' && current.archive) {
-      download('TIC-web-IA-intento-anterior-bloque-' + number(active) + '.txt', blockDossier(courseBlocks[active], current.archive));
+      const section = pdfBlock(courseBlocks[active], current.archive);
+      await downloadPdf(button, 'TIC-web-IA-intento-anterior-bloque-' + number(active),
+        {title: 'Intento anterior', blocks: [section]});
+      return;
     }
     if (button.id === 'course-previous-final' && current.previousBlocks) {
-      download('TIC-web-IA-bitacoras-anteriores.txt', previousFinalDossier(current));
+      await downloadPdf(button, 'TIC-web-IA-bitacoras-anteriores',
+        {title: 'Bitácoras anteriores', blocks: previousFinalBlocksForPdf(current)});
+      return;
     }
     if (button.id === 'build-draft') {
       const prompt = document.getElementById('prompt');
@@ -528,9 +584,10 @@
       prompt.dispatchEvent(new Event('input', {bubbles: true}));
       prompt.focus();
     }
-    if (button.id === 'download-prompt') download('prompt-maestro.txt', current.deliverable);
-    if (button.id === 'download-project-prompt') {
-      download('prompt-maestro.txt', savedDeliverable(state[courseBlocks.findIndex(block => block.master)]));
+    if (button.id === 'download-prompt' || button.id === 'download-project-prompt') {
+      const prompt = savedDeliverable(state[masterIndex]);
+      if (prompt) await downloadPdf(button, 'prompt-maestro', {title: 'Prompt maestro definitivo', prompt});
+      return;
     }
     if (button.id === 'copy-prompt') {
       const status = document.getElementById('copy-status');
@@ -538,7 +595,7 @@
         await navigator.clipboard.writeText(current.deliverable);
         status.textContent = 'Prompt copiado.';
       } catch {
-        status.textContent = 'Puedes seleccionar el texto o descargar el archivo TXT.';
+        status.textContent = 'Puedes seleccionar el texto o descargar el prompt maestro en PDF.';
       }
     }
   });
@@ -550,8 +607,43 @@
     });
   }
 
+  identity.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(identity);
+    const name = cleanName(data.get('name'));
+    const surnames = cleanName(data.get('surnames'));
+    const message = document.getElementById('student-message');
+    if (!name || !surnames) {
+      message.textContent = 'Escribe tu nombre y tus apellidos.';
+      return;
+    }
+    const first = !student;
+    student = {name, surnames};
+    try {
+      localStorage.setItem(studentKey, JSON.stringify(student));
+    } catch {
+      document.getElementById('storage-warning').hidden = false;
+    }
+    message.textContent = '';
+    renderIdentity();
+    if (first) {
+      followHash();
+      document.getElementById('block-title')?.focus();
+      lesson.scrollIntoView({block: 'start'});
+    } else {
+      document.getElementById('student-edit').focus();
+    }
+  });
+  document.getElementById('student-edit').addEventListener('click', () => {
+    identity.elements.namedItem('name').value = student.name;
+    identity.elements.namedItem('surnames').value = student.surnames;
+    document.getElementById('student-submit').textContent = 'Guardar nombre';
+    document.getElementById('course-student').hidden = true;
+    identity.hidden = false;
+    identity.elements.namedItem('name').focus();
+  });
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
-  document.getElementById('download-dossier').addEventListener('click', () => download('bitacora-curso-ia-web.txt', dossier()));
+  document.getElementById('download-dossier').addEventListener('click', downloadDossier);
   document.getElementById('print-unit').addEventListener('click', () => window.print());
   function renderPrintPlan() {
     document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
@@ -561,6 +653,7 @@
   }
 
   window.addEventListener('hashchange', followHash);
+  renderIdentity();
   followHash();
   if (accessReady) renderPrintPlan();
   api?.onChange((status, ready, error) => {
@@ -590,7 +683,10 @@
       followHash();
     } else if (restarted.length || accessChanged) {
       if (!isOpen(active) && !teacherBlock(active)?.closed) select(latestBlock(), true);
-      else if (isOpen(active) !== wasOpen || restarted.includes(active)) render('block-title');
+      else if (isOpen(active) !== wasOpen || restarted.includes(active)) {
+        if (restarted.includes(active)) viewedVersion = null;
+        render('block-title');
+      }
       else {
         renderNavigation();
         renderTeacherNotice();
