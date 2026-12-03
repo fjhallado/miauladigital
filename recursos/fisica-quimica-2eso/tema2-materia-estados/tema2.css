@@ -7,3 +7,20 @@
 .gas-lab-callout p{margin:4px 0 0;color:#c9dff2}
 .gas-lab-callout a{display:inline-flex;align-items:center;text-decoration:none}
 @media print{.gas-lab-callout{display:none!important}}
+
+.density-comparison {margin: 1.25rem 0}
+.density-comparison figure {margin: 1rem 0}
+.density-comparison img {display: block; width: 100%; height: auto; border-radius: .75rem}
+.density-comparison figcaption {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .75rem}
+.density-comparison figcaption div {padding: .75rem; border: 1px solid #c1d9ec; border-radius: .6rem; background: #e9f4fc}
+.density-comparison h4 {margin: 0 0 .25rem; font-size: 1rem; line-height: 1.3}
+.density-comparison figcaption p {margin: .2rem 0 0}
+.density-comparison > p:last-child {margin-bottom: 0}
+@media (max-width: 520px) {
+ .density-comparison figcaption {gap: .4rem}
+ .density-comparison figcaption div {padding: .5rem; font-size: .88rem}
+}
+@media print {
+ .density-comparison {break-inside: avoid}
+ .density-comparison img {max-height: 85mm; width: auto; max-width: 100%; margin-inline: auto}
+}
