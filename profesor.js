@@ -253,6 +253,10 @@ function ticFeedback(text='',error=false){
 }
 function renderTicProject(state,unavailable){
  $('teacherTicControls').disabled=busy||unavailable||!api.remote||state.projectTic===null;
+ if(!busy)$('teacherTicEnabled').checked=state.projectTicEnabled;
+ $('teacherTicAccessStatus').textContent=unavailable||state.projectTic===null?'Estado pendiente de comprobar.':
+  state.projectTicEnabled?'Abierta. El alumnado puede trabajar en los bloques habilitados.':
+   'Cerrada. El alumnado podrá retomar sus respuestas cuando vuelvas a abrirla.';
  $('teacherTicInfo').textContent=unavailable||state.projectTic===null?'No se han podido consultar los accesos del proyecto.':'';
  for(const row of ticChecklist.children){
   const control=state.projectTic?.[row.dataset.ticBlock];
@@ -418,6 +422,11 @@ for(const [id,key] of Object.entries(fields)){
   save('/settings','PUT',settingsPayload(key,value),'Cambios guardados.');
  });
 }
+$('teacherTicEnabled').addEventListener('change',event=>{
+ if(session?.role!=='admin'||$('teacherTicControls').disabled)return;
+ const enabled=event.target.checked;
+ save('/project-tic','PUT',{enabled},enabled?'Actividad abierta.':'Actividad cerrada. Las respuestas guardadas se conservan.');
+});
 ticChecklist.addEventListener('change',event=>{
  if(session?.role!=='admin'||$('teacherTicControls').disabled||!event.target.matches('input[type="checkbox"]'))return;
  const block=Number(event.target.closest('li').dataset.ticBlock);

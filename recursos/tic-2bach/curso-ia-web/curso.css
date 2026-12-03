@@ -11,6 +11,9 @@
 .art-preview b { height: 38px; background: linear-gradient(120deg, #70ccf3, #777bdd); }
 #lesson { scroll-margin-top: 85px; }
 #lesson h2:focus { outline: none; }
+.course-access { margin-bottom: 2rem; }
+#course-access[hidden], #course-work[hidden], #course-navigation[hidden], #course-progress-summary[hidden],
+#course-access-retry[hidden], #print-unit[hidden] { display: none; }
 #curso .topic-nav { overflow: auto; scrollbar-width: thin; }
 #block-tabs { flex-wrap: nowrap; min-width: max-content; }
 .course-guide { margin-top: 22px; scroll-margin-top: 85px; }

@@ -6,6 +6,7 @@
   const tabs = document.getElementById('block-tabs');
   const steps = document.getElementById('block-steps');
   const progress = root.querySelector('.progress-bar');
+  const projectAccess = document.getElementById('course-access');
   const api = window.MAD_CONTROL;
   const total = courseBlocks.length;
   const fields = {prompt: 'Prompt exacto utilizado', bien: '¿Qué ha salido bien?', falla: '¿Qué falla o falta?', cambio: '¿Qué cambiarás en la siguiente versión?'};
@@ -33,8 +34,10 @@
   let teacherBlocks = {};
   let accessReady = !api?.remote;
   let accessError = false;
+  let projectEnabled = true;
   let active = -1;
   let viewedVersion = null;
+  const canWork = () => accessReady && !accessError && projectEnabled;
 
   function registered(version) {
     // Los registros anteriores se daban por válidos al elegir un archivo.
@@ -57,14 +60,34 @@
   }
 
   function renderIdentity() {
-    identity.hidden = Boolean(student) && !correctingStudent;
-    document.getElementById('course-student').hidden = !student || correctingStudent;
+    identity.hidden = !canWork() || (Boolean(student) && !correctingStudent);
+    document.getElementById('course-student').hidden = !canWork() || !student || correctingStudent;
     document.getElementById('student-form-title').textContent = correctingStudent ? 'Corrige tus datos' : 'Identifica tu trabajo';
     document.getElementById('student-submit').textContent = correctingStudent ? 'Guardar corrección' : 'Guardar y comenzar';
     document.getElementById('student-cancel').hidden = !correctingStudent;
-    document.getElementById('start-unit').hidden = !student;
-    document.getElementById('download-dossier').disabled = !student;
+    document.getElementById('start-unit').hidden = !canWork() || !student;
+    document.getElementById('download-dossier').disabled = !canWork() || !student;
     if (student) document.getElementById('student-label').textContent = student.name + ' ' + student.surnames;
+  }
+
+  function renderProjectAccess() {
+    const available = canWork();
+    projectAccess.hidden = available;
+    for (const id of ['course-navigation', 'course-work', 'course-progress-summary', 'print-unit']) {
+      document.getElementById(id).hidden = !available;
+    }
+    if (!available) {
+      document.getElementById('course-access-title').textContent = accessError ? 'No se ha podido comprobar el acceso' :
+        accessReady ? 'Actividad cerrada por el profesor' : 'Comprobando el acceso';
+      document.getElementById('course-access-message').textContent = accessReady && !accessError ?
+        'Podrás continuar con tus respuestas guardadas cuando el profesor vuelva a abrirla.' :
+        accessError ? 'Vuelve a comprobar el acceso para continuar.' : 'Consultando si la actividad está abierta.';
+      document.getElementById('course-access-retry').hidden = !accessReady;
+      if (identityDialog.open) closeIdentityDialog();
+      correctingStudent = false;
+      lesson.replaceChildren();
+    }
+    renderIdentity();
   }
 
   function blankBlock(block) {
@@ -124,7 +147,7 @@
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const teacherBlock = index => teacherBlocks[courseBlocks[index]?.id];
   const resetAvailable = index => (teacherBlock(index)?.reset || 0) > state[index].resetVersion;
-  const isOpen = index => Boolean(student) && accessReady && index >= 0 && index < total && !teacherBlock(index)?.closed &&
+  const isOpen = index => Boolean(student) && canWork() && index >= 0 && index < total && !teacherBlock(index)?.closed &&
     (state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
       state.slice(0, index).every(block => block.complete || block.previouslyCompleted));
   const number = index => String(index + 1).padStart(2, '0');
@@ -261,6 +284,7 @@
   }
 
   function render(focusId) {
+    if (!canWork()) return;
     renderNavigation();
     const block = courseBlocks[active];
     if (!student) {
@@ -268,12 +292,10 @@
       return;
     }
     if (!isOpen(active)) {
-      const notice = accessReady ? block ? 'Este bloque está cerrado por el profesor.' :
-        'Cuando se abra un bloque, aparecerá disponible en el menú.' :
-        accessError ? 'No se ha podido comprobar el acceso. Vuelve a intentarlo en unos segundos.' :
-          'Comprobando el acceso a los bloques…';
+      const notice = block ? 'Este bloque está cerrado por el profesor.' :
+        'Cuando se abra un bloque, aparecerá disponible en el menú.';
       lesson.innerHTML = `<h2 id="block-title" tabindex="-1">${block?.t ?? 'Bloques del proyecto'}</h2>
-        <p class="course-locked" role="status">${accessReady ? '🔒 ' : ''}${notice}</p>`;
+        <p class="course-locked" role="status">🔒 ${notice}</p>`;
       document.getElementById(focusId)?.focus();
       return;
     }
@@ -321,7 +343,7 @@
   }
 
   function select(index, scroll = false) {
-    if (!student) return;
+    if (!student || !canWork()) return;
     if (index !== -1 && !isOpen(index) && !teacherBlock(index)?.closed) return;
     active = index;
     viewedVersion = null;
@@ -336,7 +358,8 @@
   }
 
   function followHash() {
-    if (!student || !accessReady) {
+    if (!canWork()) return;
+    if (!student) {
       render();
       return;
     }
@@ -401,7 +424,7 @@
   }
 
   async function downloadPdf(button, filename, documentData, stillAvailable = () => true) {
-    if (!student) return;
+    if (!student || !canWork()) return;
     const status = button.closest('[data-pdf-panel]').querySelector('[data-pdf-status]');
     const fullName = student.name + ' ' + student.surnames;
     const filenameName = fullName.replace(/[^\p{L}\p{M}\p{N}-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -409,7 +432,7 @@
     button.disabled = true;
     try {
       const pdf = await createCoursePdf({...documentData, student: fullName});
-      if (stillAvailable()) {
+      if (canWork() && stillAvailable()) {
         downloadBlob(filename + (filenameName ? '-' + filenameName : '') + '.pdf', pdf);
         status.textContent = 'PDF descargado.';
       } else {
@@ -432,6 +455,7 @@
   }
 
   function downloadDossier(event) {
+    if (!canWork()) return;
     const button = event.currentTarget;
     const blocks = courseBlocks.map((block, index) => pdfBlock(block, state[index]))
       .concat(previousFinalBlocksForPdf(state[total - 1]))
@@ -491,10 +515,14 @@
     save();
   });
 
-  lesson.addEventListener('submit', event => {
+  lesson.addEventListener('submit', async event => {
     event.preventDefault();
     if (!isOpen(active)) return;
     const form = event.target;
+    if (api?.remote) {
+      await api.refresh(true);
+      if (!isOpen(active) || !lesson.contains(form)) return;
+    }
     const message = form.querySelector('[role="status"]');
     const current = state[active];
     const block = courseBlocks[active];
@@ -620,7 +648,7 @@
 
   identity.addEventListener('submit', event => {
     event.preventDefault();
-    if (student && !correctingStudent) return;
+    if (!canWork() || (student && !correctingStudent)) return;
     const data = new FormData(identity);
     const name = cleanName(data.get('name'));
     const surnames = cleanName(data.get('surnames'));
@@ -663,7 +691,9 @@
     identityDialog.close();
   }
 
-  editStudent.addEventListener('click', () => identityDialog.showModal());
+  editStudent.addEventListener('click', () => {
+    if (canWork()) identityDialog.showModal();
+  });
   document.getElementById('student-dialog-cancel').addEventListener('click', closeIdentityDialog);
   identityDialog.addEventListener('cancel', event => {
     event.preventDefault();
@@ -671,7 +701,7 @@
   });
   passwordForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!student || !identityDialog.open || pendingVerification) return;
+    if (!canWork() || !student || !identityDialog.open || pendingVerification) return;
     if (!api?.remote) {
       passwordMessage.textContent = 'El servicio de corrección no está disponible.';
       return;
@@ -717,34 +747,45 @@
     }
   });
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
+  document.getElementById('course-access-retry').addEventListener('click', () => api?.refresh(true));
   document.getElementById('download-dossier').addEventListener('click', downloadDossier);
-  document.getElementById('print-unit').addEventListener('click', () => window.print());
+  document.getElementById('print-unit').addEventListener('click', () => {
+    if (canWork()) window.print();
+  });
   function renderPrintPlan() {
-    document.getElementById('print-blocks').innerHTML = '<h2>Plan de trabajo</h2>' +
+    document.getElementById('print-blocks').innerHTML = canWork() ? '<h2>Plan de trabajo</h2>' +
       courseBlocks.map((block, index) => teacherBlock(index)?.closed ? '' : `<article><h3>${number(index)} · ${block.t}</h3>
         <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}
-        ${visualExample(block)}</article>`).join('');
+        ${visualExample(block)}</article>`).join('') : '';
   }
 
-  window.addEventListener('hashchange', followHash);
-  renderIdentity();
+  window.addEventListener('hashchange', () => {
+    if (!canWork()) active = -1;
+    followHash();
+  });
+  renderProjectAccess();
   followHash();
-  if (accessReady) renderPrintPlan();
+  if (canWork()) renderPrintPlan();
   api?.onChange((status, ready, error) => {
     if (!ready) return;
-    if (error) {
-      if (!accessReady && !accessError) {
-        accessError = true;
-        render();
-      }
+    const wasOpen = isOpen(active);
+    const couldWork = canWork();
+    const firstCheck = !accessReady;
+    const enabled = error ? projectEnabled : status.projectTicEnabled !== false;
+    const accessStateChanged = firstCheck || accessError !== Boolean(error) ||
+      projectEnabled !== enabled;
+    accessReady = true;
+    accessError = Boolean(error);
+    projectEnabled = enabled;
+    if (accessStateChanged) renderProjectAccess();
+    if (!canWork()) {
+      if (accessStateChanged) renderPrintPlan();
+      if (couldWork) document.getElementById('course-access-title').focus();
       return;
     }
-    const wasOpen = isOpen(active);
-    const firstCheck = !accessReady;
     const previous = teacherBlocks;
     teacherBlocks = status.projectTic ?? {};
-    accessReady = true;
-    const accessChanged = firstCheck || JSON.stringify(previous) !== JSON.stringify(teacherBlocks);
+    const accessChanged = accessStateChanged || JSON.stringify(previous) !== JSON.stringify(teacherBlocks);
     const restarted = state.flatMap((block, index) => {
       const restart = teacherBlock(index)?.restart || 0;
       if (restart <= block.resetVersion) return [];
@@ -757,7 +798,7 @@
       followHash();
     } else if (restarted.length || accessChanged) {
       if (!isOpen(active) && !teacherBlock(active)?.closed) select(latestBlock(), true);
-      else if (isOpen(active) !== wasOpen || restarted.includes(active)) {
+      else if (!couldWork || isOpen(active) !== wasOpen || restarted.includes(active)) {
         if (restarted.includes(active)) viewedVersion = null;
         render('block-title');
       }

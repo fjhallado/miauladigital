@@ -10,12 +10,12 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.185">
+  <link rel="stylesheet" href="curso.css?v=1.4.186">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
-  <script src="../../../control-acceso.js?v=1.4.182" defer></script>
+  <script src="../../../control-acceso.js?v=1.4.186" defer></script>
   <script src="bloques.js?v=1.4.184" defer></script>
   <script src="pdf-bloque.js?v=1.4.184" defer></script>
-  <script src="curso.js?v=1.4.185" defer></script>
+  <script src="curso.js?v=1.4.186" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -63,9 +63,9 @@
         </dialog>
         <div class="hero-actions">
           <button type="button" class="primary" id="start-unit" hidden>Ir a mi proyecto →</button>
-          <button type="button" class="ghost" id="print-unit">Imprimir guía</button>
+          <button type="button" class="ghost" id="print-unit" hidden>Imprimir guía</button>
         </div>
-        <div class="progress-summary">
+        <div class="progress-summary" id="course-progress-summary" hidden>
           <span id="progress-copy" role="status">0 de 9 bloques completados</span>
           <div class="progress-bar" role="progressbar" aria-label="Bloques completados" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><div id="progress-fill"></div></div>
         </div>
@@ -81,10 +81,15 @@
       </div>
     </section>
     <noscript><p class="note">Activa JavaScript para responder la teoría y registrar el progreso de las tareas.</p></noscript>
-    <nav class="topic-nav" aria-label="Bloques del proyecto">
+    <section class="lesson course-access" id="course-access" aria-labelledby="course-access-title" aria-live="polite">
+      <h2 id="course-access-title" tabindex="-1">Comprobando el acceso</h2>
+      <p id="course-access-message">Consultando si la actividad está abierta.</p>
+      <button type="button" class="ghost" id="course-access-retry" hidden>Volver a comprobar</button>
+    </section>
+    <nav class="topic-nav" id="course-navigation" aria-label="Bloques del proyecto" hidden>
       <span class="nav-title">Contenidos</span><div class="nav-buttons" id="block-tabs"></div>
     </nav>
-    <div class="topic-layout">
+    <div class="topic-layout" id="course-work" hidden>
       <div class="main-column">
         <section class="lesson" id="lesson" tabindex="-1" aria-labelledby="block-title"></section>
         <section class="lesson course-guide" id="entrega" aria-labelledby="guide-title">
