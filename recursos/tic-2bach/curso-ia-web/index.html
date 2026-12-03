@@ -10,12 +10,12 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.184">
+  <link rel="stylesheet" href="curso.css?v=1.4.185">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.182" defer></script>
   <script src="bloques.js?v=1.4.184" defer></script>
   <script src="pdf-bloque.js?v=1.4.184" defer></script>
-  <script src="curso.js?v=1.4.184" defer></script>
+  <script src="curso.js?v=1.4.185" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -32,19 +32,35 @@
         <h1 id="course-title">Diseña tu web <span>profesional con IA</span></h1>
         <p>En los bloques 1 a 7 de <strong>Presencia digital</strong> crearás tu web con Gemini a partir de un buen prompt. En el bloque 8 publicarás el sitio. En la tarea final del bloque 9 crearás una presentación con una infografía y la enlazarás desde tu web.</p>
         <form class="course-form course-identity" id="course-identity" method="post" hidden>
-          <h2>Identifica tu trabajo</h2>
+          <h2 id="student-form-title">Identifica tu trabajo</h2>
           <p>Tu nombre figurará en los PDF de la actividad y se guardará en este navegador.</p>
           <div class="course-identity-fields">
             <label for="student-name">Nombre<input type="text" id="student-name" name="name" autocomplete="given-name" maxlength="70" required></label>
             <label for="student-surnames">Apellidos<input type="text" id="student-surnames" name="surnames" autocomplete="family-name" maxlength="90" required></label>
           </div>
-          <button type="submit" class="primary" id="student-submit">Guardar y comenzar</button>
+          <div class="course-exports">
+            <button type="submit" class="primary" id="student-submit">Guardar y comenzar</button>
+            <button type="button" class="ghost" id="student-cancel" hidden>Cancelar</button>
+          </div>
           <p class="course-message" role="status" id="student-message"></p>
         </form>
         <div class="course-student" id="course-student" hidden>
           <span id="student-label"></span>
           <button type="button" class="ghost" id="student-edit">Corregir nombre</button>
         </div>
+        <dialog class="course-identity-dialog" id="student-edit-dialog" aria-labelledby="student-edit-title">
+          <form class="course-form" id="student-password-form" method="dialog">
+            <h2 id="student-edit-title">Corregir nombre y apellidos</h2>
+            <label for="student-edit-password">Contraseña de corrección
+              <input type="password" id="student-edit-password" name="password" autocomplete="off" maxlength="256" required autofocus>
+            </label>
+            <div class="course-exports">
+              <button type="submit" class="primary" id="student-unlock">Desbloquear</button>
+              <button type="button" class="ghost" id="student-dialog-cancel">Cancelar</button>
+            </div>
+            <p class="course-message" id="student-password-message" role="status"></p>
+          </form>
+        </dialog>
         <div class="hero-actions">
           <button type="button" class="primary" id="start-unit" hidden>Ir a mi proyecto →</button>
           <button type="button" class="ghost" id="print-unit">Imprimir guía</button>

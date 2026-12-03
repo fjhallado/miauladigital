@@ -10,6 +10,12 @@
   const total = courseBlocks.length;
   const fields = {prompt: 'Prompt exacto utilizado', bien: '¿Qué ha salido bien?', falla: '¿Qué falla o falta?', cambio: '¿Qué cambiarás en la siguiente versión?'};
   const identity = document.getElementById('course-identity');
+  const identityDialog = document.getElementById('student-edit-dialog');
+  const passwordForm = document.getElementById('student-password-form');
+  const passwordInput = document.getElementById('student-edit-password');
+  const passwordMessage = document.getElementById('student-password-message');
+  const unlockStudent = document.getElementById('student-unlock');
+  const editStudent = document.getElementById('student-edit');
   const studentKey = root.dataset.studyKey + '-student';
   const masterIndex = courseBlocks.findIndex(block => block.master);
   const previousFinalBlocks = [
@@ -22,6 +28,8 @@
   ];
   const state = readProgress();
   let student = readStudent();
+  let correctingStudent = false;
+  let pendingVerification = null;
   let teacherBlocks = {};
   let accessReady = !api?.remote;
   let accessError = false;
@@ -49,8 +57,11 @@
   }
 
   function renderIdentity() {
-    identity.hidden = Boolean(student);
-    document.getElementById('course-student').hidden = !student;
+    identity.hidden = Boolean(student) && !correctingStudent;
+    document.getElementById('course-student').hidden = !student || correctingStudent;
+    document.getElementById('student-form-title').textContent = correctingStudent ? 'Corrige tus datos' : 'Identifica tu trabajo';
+    document.getElementById('student-submit').textContent = correctingStudent ? 'Guardar corrección' : 'Guardar y comenzar';
+    document.getElementById('student-cancel').hidden = !correctingStudent;
     document.getElementById('start-unit').hidden = !student;
     document.getElementById('download-dossier').disabled = !student;
     if (student) document.getElementById('student-label').textContent = student.name + ' ' + student.surnames;
@@ -609,6 +620,7 @@
 
   identity.addEventListener('submit', event => {
     event.preventDefault();
+    if (student && !correctingStudent) return;
     const data = new FormData(identity);
     const name = cleanName(data.get('name'));
     const surnames = cleanName(data.get('surnames'));
@@ -619,6 +631,7 @@
     }
     const first = !student;
     student = {name, surnames};
+    correctingStudent = false;
     try {
       localStorage.setItem(studentKey, JSON.stringify(student));
     } catch {
@@ -631,16 +644,77 @@
       document.getElementById('block-title')?.focus();
       lesson.scrollIntoView({block: 'start'});
     } else {
-      document.getElementById('student-edit').focus();
+      editStudent.focus();
     }
   });
-  document.getElementById('student-edit').addEventListener('click', () => {
-    identity.elements.namedItem('name').value = student.name;
-    identity.elements.namedItem('surnames').value = student.surnames;
-    document.getElementById('student-submit').textContent = 'Guardar nombre';
-    document.getElementById('course-student').hidden = true;
-    identity.hidden = false;
-    identity.elements.namedItem('name').focus();
+  document.getElementById('student-cancel').addEventListener('click', () => {
+    correctingStudent = false;
+    document.getElementById('student-message').textContent = '';
+    renderIdentity();
+    editStudent.focus();
+  });
+
+  function closeIdentityDialog() {
+    pendingVerification?.abort();
+    pendingVerification = null;
+    passwordForm.reset();
+    passwordMessage.textContent = '';
+    unlockStudent.disabled = false;
+    identityDialog.close();
+  }
+
+  editStudent.addEventListener('click', () => identityDialog.showModal());
+  document.getElementById('student-dialog-cancel').addEventListener('click', closeIdentityDialog);
+  identityDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeIdentityDialog();
+  });
+  passwordForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!student || !identityDialog.open || pendingVerification) return;
+    if (!api?.remote) {
+      passwordMessage.textContent = 'El servicio de corrección no está disponible.';
+      return;
+    }
+
+    const request = new AbortController();
+    pendingVerification = request;
+    const timeout = window.setTimeout(() => request.abort(), 8000);
+    const password = passwordInput.value;
+    passwordInput.value = '';
+    passwordMessage.textContent = 'Comprobando contraseña…';
+    unlockStudent.disabled = true;
+    try {
+      const response = await fetch(api.url + '/project-tic/verify-identity', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({password}),
+        signal: request.signal
+      });
+      if (request.signal.aborted) return;
+      if (response.status !== 204) {
+        const problem = await response.json().catch(() => null);
+        if (request.signal.aborted) return;
+        passwordMessage.textContent = problem?.error || 'No se pudo comprobar la contraseña.';
+        passwordInput.focus();
+        return;
+      }
+
+      closeIdentityDialog();
+      correctingStudent = true;
+      renderIdentity();
+      identity.elements.namedItem('name').value = student.name;
+      identity.elements.namedItem('surnames').value = student.surnames;
+      identity.elements.namedItem('name').focus();
+    } catch {
+      if (pendingVerification === request) passwordMessage.textContent = 'No se pudo conectar con el servicio de corrección.';
+    } finally {
+      window.clearTimeout(timeout);
+      if (pendingVerification === request) {
+        pendingVerification = null;
+        unlockStudent.disabled = false;
+      }
+    }
   });
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
   document.getElementById('download-dossier').addEventListener('click', downloadDossier);
