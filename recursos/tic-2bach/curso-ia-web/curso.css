@@ -12,6 +12,12 @@
 #lesson { scroll-margin-top: 85px; }
 #lesson h2:focus { outline: none; }
 .course-access { margin-bottom: 2rem; }
+.course-access[data-reconnecting] {
+  position: fixed; z-index: 20; inset: auto 1rem 1rem auto; width: min(24rem, calc(100vw - 2rem));
+  margin: 0; padding: 1rem; border-color: #9ac7e8;
+}
+.course-access[data-reconnecting] h2 { margin: 0; font-size: 1.1rem; }
+.course-access[data-reconnecting] p { margin: .35rem 0 .65rem; }
 .course-copy { margin-bottom: 1.25rem; padding: 1rem 1.25rem; }
 .course-copy h2 { margin: 0 0 .4rem; font-size: 1.18rem; }
 .course-copy > p { margin: .4rem 0 .8rem; }
@@ -115,6 +121,8 @@
 }
 @media print {
   #lesson, .mad-site-header, .mad-page-links, .skip, .course-identity, .course-student, .course-identity-dialog, .course-copy { display: none !important; }
+  [data-access-paused] #entrega, [data-access-paused] #print-blocks[hidden],
+  .course-access[data-reconnecting] { display: none !important; }
   #print-blocks[hidden] { display: block !important; }
   #print-blocks article { break-inside: avoid; margin-block: 0 1rem; }
   #print-blocks h2 { break-after: avoid; }

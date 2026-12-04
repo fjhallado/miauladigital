@@ -43,7 +43,10 @@
   let projectEnabled = true;
   let active = -1;
   let viewedVersion = null;
-  const canWork = () => accessReady && !accessError && projectEnabled;
+  let accessRetryTimer;
+  let accessRetryDelay = 2000;
+  const workspaceVisible = () => accessReady && projectEnabled;
+  const canWork = () => workspaceVisible() && !accessError;
 
   function registered(version) {
     // Los registros anteriores se daban por válidos al elegir un archivo.
@@ -66,31 +69,45 @@
   }
 
   function renderIdentity() {
-    identity.hidden = !canWork() || (Boolean(student) && !correctingStudent);
-    document.getElementById('course-student').hidden = !canWork() || !student || correctingStudent;
+    identity.hidden = !workspaceVisible() || (Boolean(student) && !correctingStudent);
+    identity.inert = !canWork();
+    document.getElementById('course-student').hidden = !workspaceVisible() || !student || correctingStudent;
+    editStudent.disabled = !canWork();
     document.getElementById('student-form-title').textContent = correctingStudent ? 'Corrige tus datos' : 'Identifica tu trabajo';
     document.getElementById('student-submit').textContent = correctingStudent ? 'Guardar corrección' : 'Guardar y comenzar';
     document.getElementById('student-cancel').hidden = !correctingStudent;
-    document.getElementById('start-unit').hidden = !canWork() || !student;
+    document.getElementById('start-unit').hidden = !workspaceVisible() || !student;
+    document.getElementById('start-unit').disabled = !canWork();
     document.getElementById('download-dossier').disabled = !canWork() || !student;
     document.getElementById('course-copy-download').disabled = !student && !state.some(ticProgressCopy.hasWork);
     if (student) document.getElementById('student-label').textContent = student.name + ' ' + student.surnames;
   }
 
   function renderProjectAccess() {
+    const visible = workspaceVisible();
     const available = canWork();
+    const reconnecting = visible && !available;
     projectAccess.hidden = available;
+    projectAccess.toggleAttribute('data-reconnecting', reconnecting);
+    root.toggleAttribute('data-access-paused', !available);
     for (const id of ['course-navigation', 'course-work', 'course-progress-summary', 'print-unit']) {
-      document.getElementById(id).hidden = !available;
+      document.getElementById(id).hidden = !visible;
     }
+    document.getElementById('course-navigation').inert = reconnecting;
+    document.getElementById('course-work').inert = reconnecting;
+    document.getElementById('print-unit').disabled = !available;
     if (!available) {
-      document.getElementById('course-access-title').textContent = accessError ? 'No se ha podido comprobar el acceso' :
-        accessReady ? 'Actividad cerrada por el profesor' : 'Comprobando el acceso';
-      document.getElementById('course-access-message').textContent = accessReady && !accessError ?
-        'Podrás continuar con tus respuestas guardadas cuando el profesor vuelva a abrirla.' :
-        accessError ? 'Vuelve a comprobar el acceso para continuar.' : 'Consultando si la actividad está abierta.';
-      document.getElementById('course-access-retry').hidden = !accessReady;
       if (identityDialog.open) closeIdentityDialog();
+      const closed = accessReady && !projectEnabled;
+      document.getElementById('course-access-title').textContent = closed ? 'Actividad cerrada por el profesor' :
+        reconnecting ? 'Volviendo a conectar' : accessError ? 'No se ha podido comprobar el acceso' : 'Comprobando el acceso';
+      document.getElementById('course-access-message').textContent = closed ?
+        'Podrás continuar con tus respuestas guardadas cuando el profesor vuelva a abrirla.' : reconnecting ?
+          'Tu trabajo sigue guardado. Podrás continuar cuando se confirme el acceso.' : accessError ?
+            'Se volverá a intentar automáticamente.' : 'Consultando si la actividad está abierta.';
+      document.getElementById('course-access-retry').hidden = !accessReady && !accessError;
+    }
+    if (!visible) {
       correctingStudent = false;
       lesson.replaceChildren();
     }
@@ -161,9 +178,10 @@
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
   const teacherBlock = index => teacherBlocks[courseBlocks[index]?.id];
   const resetAvailable = index => (teacherBlock(index)?.reset || 0) > state[index].resetVersion;
-  const isOpen = index => Boolean(student) && canWork() && index >= 0 && index < total && !teacherBlock(index)?.closed &&
+  const blockAvailable = index => Boolean(student) && index >= 0 && index < total && !teacherBlock(index)?.closed &&
     (state[index].complete || state[index].previouslyCompleted || teacherBlock(index)?.open === true ||
       state.slice(0, index).every(block => block.complete || block.previouslyCompleted));
+  const isOpen = index => canWork() && blockAvailable(index);
   const number = index => String(index + 1).padStart(2, '0');
   const stepLabel = (block, index) => (block.phase || 'Versión') + ' ' + (index + 1);
   const versionText = (version, field) => version?.draft?.[field] ?? version?.[field] ?? '';
@@ -883,7 +901,7 @@
     }
   });
   document.getElementById('start-unit').addEventListener('click', () => select(latestBlock(), true));
-  document.getElementById('course-access-retry').addEventListener('click', () => api?.refresh(true));
+  document.getElementById('course-access-retry').addEventListener('click', retryAccess);
   document.getElementById('download-dossier').addEventListener('click', downloadDossier);
   document.getElementById('print-unit').addEventListener('click', () => {
     if (canWork()) window.print();
@@ -893,6 +911,12 @@
       courseBlocks.map((block, index) => teacherBlock(index)?.closed ? '' : `<article><h3>${number(index)} · ${block.t}</h3>
         <p>${block.obj}</p><p><strong>Entregable</strong> · ${block.ent.t}.</p>${criterionFooter(block)}
         ${visualExample(block)}</article>`).join('') : '';
+  }
+
+  function retryAccess() {
+    window.clearTimeout(accessRetryTimer);
+    accessRetryTimer = undefined;
+    api?.refresh();
   }
 
   window.addEventListener('hashchange', () => {
@@ -906,19 +930,34 @@
   if (canWork()) renderPrintPlan();
   api?.onChange((status, ready, error) => {
     if (!ready) return;
-    const wasOpen = isOpen(active);
-    const couldWork = canWork();
+    if (error) {
+      if (!accessError) {
+        accessError = true;
+        renderProjectAccess();
+      }
+      if (accessRetryTimer === undefined) {
+        accessRetryTimer = window.setTimeout(retryAccess, accessRetryDelay);
+        accessRetryDelay = Math.min(accessRetryDelay * 2, 10000);
+      }
+      return;
+    }
+
+    window.clearTimeout(accessRetryTimer);
+    accessRetryTimer = undefined;
+    accessRetryDelay = 2000;
+    const wasVisible = workspaceVisible();
+    const wasOpen = wasVisible && blockAvailable(active);
     const firstCheck = !accessReady;
-    const enabled = error ? projectEnabled : status.projectTicEnabled !== false;
-    const accessStateChanged = firstCheck || accessError !== Boolean(error) ||
-      projectEnabled !== enabled;
+    const enabled = status.projectTicEnabled !== false;
+    const accessStateChanged = firstCheck || projectEnabled !== enabled;
+    const recovering = accessError;
     accessReady = true;
-    accessError = Boolean(error);
+    accessError = false;
     projectEnabled = enabled;
-    if (accessStateChanged) renderProjectAccess();
+    if (accessStateChanged || recovering) renderProjectAccess();
     if (!canWork()) {
       if (accessStateChanged) renderPrintPlan();
-      if (couldWork) document.getElementById('course-access-title').focus();
+      if (wasVisible) document.getElementById('course-access-title').focus();
       return;
     }
     const previous = teacherBlocks;
@@ -936,7 +975,7 @@
       followHash();
     } else if (restarted.length || accessChanged) {
       if (!isOpen(active) && !teacherBlock(active)?.closed) select(latestBlock(), true);
-      else if (!couldWork || isOpen(active) !== wasOpen || restarted.includes(active)) {
+      else if (!wasVisible || isOpen(active) !== wasOpen || restarted.includes(active)) {
         if (restarted.includes(active)) viewedVersion = null;
         render('block-title');
       }
