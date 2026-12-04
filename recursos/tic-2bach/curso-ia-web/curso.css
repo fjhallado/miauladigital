@@ -12,6 +12,12 @@
 #lesson { scroll-margin-top: 85px; }
 #lesson h2:focus { outline: none; }
 .course-access { margin-bottom: 2rem; }
+.course-copy { margin-bottom: 1.25rem; padding: 1rem 1.25rem; }
+.course-copy h2 { margin: 0 0 .4rem; font-size: 1.18rem; }
+.course-copy > p { margin: .4rem 0 .8rem; }
+.course-copy details { margin-top: .8rem; }
+.course-copy summary { cursor: pointer; }
+.course-copy ul { padding-inline-start: 1.2rem; }
 #course-access[hidden], #course-work[hidden], #course-navigation[hidden], #course-progress-summary[hidden],
 #course-access-retry[hidden], #print-unit[hidden] { display: none; }
 #curso .topic-nav { overflow: auto; scrollbar-width: thin; }
@@ -108,7 +114,7 @@
   .model-infographic-steps { grid-template-columns: 1fr; }
 }
 @media print {
-  #lesson, .mad-site-header, .mad-page-links, .skip, .course-identity, .course-student, .course-identity-dialog { display: none !important; }
+  #lesson, .mad-site-header, .mad-page-links, .skip, .course-identity, .course-student, .course-identity-dialog, .course-copy { display: none !important; }
   #print-blocks[hidden] { display: block !important; }
   #print-blocks article { break-inside: avoid; margin-block: 0 1rem; }
   #print-blocks h2 { break-after: avoid; }

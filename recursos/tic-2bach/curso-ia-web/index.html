@@ -10,12 +10,13 @@
   <link rel="canonical" href="https://www.miauladigital.es/recursos/tic-2bach/curso-ia-web/">
   <link rel="stylesheet" href="../../visor-temas.css?v=1.4.111">
   <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
-  <link rel="stylesheet" href="curso.css?v=1.4.186">
+  <link rel="stylesheet" href="curso.css?v=1.4.188">
   <script src="../../../control-config.js?v=1.4.95" defer></script>
   <script src="../../../control-acceso.js?v=1.4.186" defer></script>
   <script src="bloques.js?v=1.4.184" defer></script>
   <script src="pdf-bloque.js?v=1.4.184" defer></script>
-  <script src="curso.js?v=1.4.186" defer></script>
+  <script src="copia-progreso.js?v=1.4.188" defer></script>
+  <script src="curso.js?v=1.4.188" defer></script>
 </head>
 <body>
   <a class="skip" href="#curso">Saltar al curso</a>
@@ -81,6 +82,20 @@
       </div>
     </section>
     <noscript><p class="note">Activa JavaScript para responder la teoría y registrar el progreso de las tareas.</p></noscript>
+    <section class="lesson course-copy" id="course-copy" aria-labelledby="course-copy-title" hidden>
+      <h2 id="course-copy-title">Copia del progreso</h2>
+      <p>Descarga la copia y cárgala en otro ordenador para continuar. Guarda aparte los archivos de tu web y de la presentación.</p>
+      <div class="course-exports">
+        <button type="button" class="ghost" id="course-copy-download" disabled>Descargar copia</button>
+        <button type="button" class="ghost" id="course-copy-open">Cargar copia</button>
+        <input type="file" id="course-copy-file" accept=".json,application/json" hidden>
+      </div>
+      <p class="course-message" id="course-copy-status" role="status"></p>
+      <details id="course-copy-history" hidden>
+        <summary>Copias guardadas antes de cargar otro progreso</summary>
+        <ul id="course-copy-history-list"></ul>
+      </details>
+    </section>
     <section class="lesson course-access" id="course-access" aria-labelledby="course-access-title" aria-live="polite">
       <h2 id="course-access-title" tabindex="-1">Comprobando el acceso</h2>
       <p id="course-access-message">Consultando si la actividad está abierta.</p>
@@ -127,7 +142,7 @@
           <div class="side-steps" id="block-steps"></div>
           <div class="aside-tip">
             <p>Tu nombre y tus respuestas se guardan en este navegador. Conserva las versiones web en tu equipo y entrégalas en Teams al final.</p>
-            <p id="storage-warning" role="status" hidden>El navegador no ha podido guardar el progreso. Descarga una copia de tu bitácora antes de cerrar.</p>
+            <p id="storage-warning" role="status" hidden>El navegador no ha podido guardar el progreso. Descarga una copia del progreso antes de cerrar.</p>
           </div>
         </div>
         <div class="aside-panel links-panel" data-pdf-panel>

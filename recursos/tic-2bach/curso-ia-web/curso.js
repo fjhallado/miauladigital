@@ -17,7 +17,12 @@
   const passwordMessage = document.getElementById('student-password-message');
   const unlockStudent = document.getElementById('student-unlock');
   const editStudent = document.getElementById('student-edit');
-  const studentKey = root.dataset.studyKey + '-student';
+  const progressKey = root.dataset.studyKey;
+  const studentKey = progressKey + '-student';
+  const copyHistoryPrefix = progressKey + '-before-import-';
+  const copyStatus = document.getElementById('course-copy-status');
+  const copyFile = document.getElementById('course-copy-file');
+  const openCopy = document.getElementById('course-copy-open');
   const masterIndex = courseBlocks.findIndex(block => block.master);
   const previousFinalBlocks = [
     {id: 9, t: 'Presentación multimedia', v: ['Guion y storyboard', 'Montaje multimedia', 'Ensayo y publicación'],
@@ -27,6 +32,7 @@
     {id: 11, t: 'Presencia digital', v: ['Conectar los materiales', 'Probar con un lector', 'Defender y entregar'],
       ent: {t: 'Memoria de Presencia digital'}}
   ];
+  let storedProgress = null;
   const state = readProgress();
   let student = readStudent();
   let correctingStudent = false;
@@ -67,6 +73,7 @@
     document.getElementById('student-cancel').hidden = !correctingStudent;
     document.getElementById('start-unit').hidden = !canWork() || !student;
     document.getElementById('download-dossier').disabled = !canWork() || !student;
+    document.getElementById('course-copy-download').disabled = !student && !state.some(ticProgressCopy.hasWork);
     if (student) document.getElementById('student-label').textContent = student.name + ' ' + student.surnames;
   }
 
@@ -111,10 +118,15 @@
   function readProgress() {
     let saved;
     try {
-      saved = JSON.parse(localStorage.getItem(root.dataset.studyKey));
+      storedProgress = localStorage.getItem(progressKey);
+      saved = JSON.parse(storedProgress);
     } catch {
       document.getElementById('storage-warning').hidden = false;
     }
+    return normalizeProgress(saved);
+  }
+
+  function normalizeProgress(saved) {
     return courseBlocks.map((block, index) => {
       const current = block.phase && Array.isArray(saved) && saved.length > total ?
         combinePreviousFinalBlocks(saved) : saved?.[index];
@@ -137,7 +149,9 @@
 
   function save() {
     try {
-      localStorage.setItem(root.dataset.studyKey, JSON.stringify(state));
+      const progress = JSON.stringify(state);
+      localStorage.setItem(progressKey, progress);
+      storedProgress = progress;
     } catch {
       document.getElementById('storage-warning').hidden = false;
     }
@@ -422,6 +436,128 @@
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  function downloadProgressCopy(copy, previous = false) {
+    const date = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Madrid'}).format(new Date(copy.savedAt));
+    const filename = 'progreso-tic-2bach' + (previous ? '-anterior' : '') + '-' + date + '.json';
+    downloadBlob(filename, new Blob([JSON.stringify(copy)], {type: 'application/json'}));
+  }
+
+  function renderCopyHistory() {
+    const historyList = document.getElementById('course-copy-history-list');
+    historyList.replaceChildren();
+    const dateLabel = new Intl.DateTimeFormat('es-ES', {
+      dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid'
+    });
+    try {
+      const keys = Object.keys(localStorage).filter(key => key.startsWith(copyHistoryPrefix)).sort().reverse();
+      for (const key of keys) {
+        const copy = JSON.parse(localStorage.getItem(key));
+        if (!copy || !Number.isFinite(Date.parse(copy.savedAt))) continue;
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ghost';
+        button.textContent = 'Descargar copia del ' + dateLabel.format(new Date(copy.savedAt));
+        button.addEventListener('click', () => downloadProgressCopy(copy, true));
+        item.append(button);
+        historyList.append(item);
+      }
+    } catch {
+      // Si el navegador no ofrece almacenamiento, aún se puede descargar el progreso en memoria.
+    }
+    document.getElementById('course-copy-history').hidden = !historyList.childElementCount;
+  }
+
+  function storeRestoredProgress(blocks, restoredStudent, recovery) {
+    if (localStorage.getItem(progressKey) !== storedProgress) {
+      throw new Error('El progreso ha cambiado en otra pestaña. Abre esa pestaña para cargar la copia.');
+    }
+    const progress = JSON.stringify(blocks);
+    const oldIdentity = localStorage.getItem(studentKey);
+    let updatedIdentity = false;
+    let recoveryKey;
+    try {
+      if (recovery) {
+        recoveryKey = copyHistoryPrefix + recovery.savedAt + '-' + crypto.randomUUID();
+        localStorage.setItem(recoveryKey, JSON.stringify(recovery));
+      }
+      if (!readStudent() && restoredStudent) {
+        localStorage.setItem(studentKey, JSON.stringify(restoredStudent));
+        updatedIdentity = true;
+      }
+      localStorage.setItem(progressKey, progress);
+    } catch {
+      if (updatedIdentity) {
+        if (oldIdentity === null) localStorage.removeItem(studentKey);
+        else localStorage.setItem(studentKey, oldIdentity);
+      }
+      if (recoveryKey) localStorage.removeItem(recoveryKey);
+      throw new Error('El navegador no ha podido guardar la copia. Tu progreso anterior sigue disponible.');
+    }
+    storedProgress = progress;
+  }
+
+  function restoreProgressCopy(copy) {
+    const localStudent = readStudent() || student;
+    const importedStudent = copy.student && {
+      name: cleanName(copy.student.name),
+      surnames: cleanName(copy.student.surnames)
+    };
+    const sameName = (left, right) => left.normalize('NFC').toLocaleLowerCase('es') === right.normalize('NFC').toLocaleLowerCase('es');
+    if (localStudent && importedStudent &&
+      (!sameName(localStudent.name, importedStudent.name) || !sameName(localStudent.surnames, importedStudent.surnames))) {
+      throw new Error('La copia pertenece a otro nombre y apellidos. Usa un perfil de navegador distinto para cargarla.');
+    }
+    const {blocks, conflicts} = ticProgressCopy.restoreBlocks(state, normalizeProgress(copy.blocks));
+    let recovery;
+    if (conflicts.length) {
+      const names = conflicts.map(index => courseBlocks[index].t).join(', ');
+      if (!confirm('Ya hay progreso en estos bloques · ' + names +
+        '. Se guardará una copia del progreso de este navegador antes de cargar el archivo. ¿Continuar?')) {
+        copyStatus.textContent = 'Carga cancelada. Tu progreso sigue disponible.';
+        return;
+      }
+      recovery = ticProgressCopy.create(localStudent, state);
+    }
+    const restoredStudent = localStudent || importedStudent;
+    storeRestoredProgress(blocks, restoredStudent, recovery);
+    state.splice(0, state.length, ...blocks);
+    student = restoredStudent;
+    active = -1;
+    viewedVersion = null;
+    if (identityDialog.open) closeIdentityDialog();
+    correctingStudent = false;
+    renderProjectAccess();
+    if (canWork() && student) select(latestBlock());
+    else followHash();
+    renderCopyHistory();
+    copyStatus.textContent = recovery ? 'Copia cargada. Encontrarás tu progreso anterior en las copias guardadas.' :
+      'Copia cargada. Tu progreso ya está disponible en este navegador.';
+    api?.refresh(true);
+  }
+
+  document.getElementById('course-copy-download').addEventListener('click', () => {
+    downloadProgressCopy(ticProgressCopy.create(student, state));
+    copyStatus.textContent = 'Copia descargada. Llévala al ordenador donde quieras continuar.';
+  });
+  openCopy.addEventListener('click', () => copyFile.click());
+  copyFile.addEventListener('change', async () => {
+    const file = copyFile.files[0];
+    copyFile.value = '';
+    if (!file) return;
+    openCopy.disabled = true;
+    try {
+      if (file.size > 12 * 1024 * 1024) throw new Error('El archivo es demasiado grande para una copia de progreso.');
+      const copy = ticProgressCopy.parse(await file.text(), courseBlocks.map(block => block.v.length));
+      restoreProgressCopy(copy);
+    } catch (error) {
+      copyStatus.textContent = error instanceof SyntaxError ? 'El archivo seleccionado no es una copia JSON válida.' :
+        error.message || 'No se ha podido cargar la copia.';
+    } finally {
+      openCopy.disabled = false;
+    }
+  });
 
   async function downloadPdf(button, filename, documentData, stillAvailable = () => true) {
     if (!student || !canWork()) return;
@@ -764,6 +900,8 @@
     followHash();
   });
   renderProjectAccess();
+  renderCopyHistory();
+  document.getElementById('course-copy').hidden = false;
   followHash();
   if (canWork()) renderPrintPlan();
   api?.onChange((status, ready, error) => {
