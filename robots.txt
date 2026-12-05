@@ -1,10 +1,2 @@
 User-agent: *
-Allow: /
-Disallow: /editor.html
-Disallow: /profesor.html
-Disallow: /v.html
-Disallow: /SERVIDOR_IMPOSTOR_NO_SUBIR_A_GITHUB_PAGES/
-Disallow: /docs/
-Disallow: /*.txt$
-
-Sitemap: https://www.miauladigital.es/sitemap.xml
+Disallow: /

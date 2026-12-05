@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Busca temas, apuntes, actividades y laboratorios de Mi Aula Digital.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Buscar recursos | Mi Aula Digital</title>
+  <link rel="stylesheet" href="cabecera-sitio.css">
+  <link rel="stylesheet" href="aula-visual.css">
+  <script defer src="datos.js?v=1.4.178"></script>
+  <script defer src="explorar.js"></script>
+</head>
+<body class="aula-visual">
+  <a class="skip-main" href="#contenido">Saltar al contenido</a>
+  <script src="cabecera-sitio.js"></script>
+  <main id="contenido">
+    <section class="catalog-hero">
+      <div class="aula-shell">
+        <h1>Encuentra un <em>recurso.</em></h1>
+        <p>Busca por tema, asignatura o nombre de la actividad.</p>
+        <form class="catalog-search" action="explorar.html">
+          <label class="sr-only" for="catalog-query">Busca por tema, asignatura o actividad</label>
+          <input id="catalog-query" name="q" type="search" placeholder="Ej. densidad, primos o dibujo técnico">
+          <button type="submit">Buscar <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </section>
+    <section class="aula-shell aula-section" aria-label="Resultados de búsqueda">
+      <div class="catalog-filters" role="group" aria-label="Tipo de recurso">
+        <button class="aula-button aula-outline" type="button" data-filter="todo" aria-pressed="true">Todo</button>
+        <button class="aula-button aula-outline" type="button" data-filter="temas" aria-pressed="false">Temas y apuntes</button>
+        <button class="aula-button aula-outline" type="button" data-filter="actividades" aria-pressed="false">Actividades y fichas</button>
+        <button class="aula-button aula-outline" type="button" data-filter="laboratorios" aria-pressed="false">Laboratorios</button>
+        <button class="aula-button aula-outline" type="button" data-filter="juegos" aria-pressed="false">Juegos</button>
+      </div>
+      <p class="catalog-status" id="catalog-status" role="status"></p>
+      <div class="catalog-results" id="catalog-results"></div>
+      <button class="aula-button aula-outline catalog-more" type="button" id="catalog-more" hidden>Mostrar más recursos</button>
+      <noscript><p>El buscador necesita JavaScript. Puedes navegar por <a href="index.html#asignaturas">asignaturas</a> o <a href="laboratorio.html">laboratorios</a>.</p></noscript>
+    </section>
+  </main>
+  <footer class="aula-footer"><div class="aula-shell footer-layout"><div><strong>Mi Aula Digital</strong><p>Creada por Francisco José Hallado Fernández · Profesor de ESO y Bachillerato</p></div><nav aria-label="Información del sitio"><a href="index.html">Inicio</a><a href="aviso-legal.html">Aviso legal</a></nav></div></footer>
+</body>
+</html>

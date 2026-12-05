@@ -16,8 +16,8 @@
     if (!Number.isSafeInteger(value) || value < 0) throw new Error('Respuesta incorrecta');
     show('Visitas a Mi Aula Digital: ' + value.toLocaleString('es-ES'));
   };
-  if (location.protocol === 'file:') {
-    show('El contador global se activará al publicar la web');
+  if (!['www.miauladigital.es', 'miauladigital.es'].includes(location.hostname)) {
+    show('Vista de revisión');
     return;
   }
   let counted = false;

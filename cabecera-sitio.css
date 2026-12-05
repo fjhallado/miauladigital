@@ -194,3 +194,70 @@ body.full-workspace:has(> .mad-site-header) > .wrap { height: auto; }
 @media print {
   .mad-site-header, .mad-page-links { display: none !important; }
 }
+
+.mad-site-header {
+  background: #101e37;
+  border-color: #293c57;
+}
+.mad-header-inner {
+  width: min(1240px, calc(100% - 64px));
+  min-height: 77px;
+  padding: 10px 0;
+}
+.mad-brand { display: flex; align-items: center; gap: 12px; }
+.mad-brand .mad-brand-mark {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #f3cb78;
+  color: #172844;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -.08em;
+}
+.mad-brand-mark span { color: #6449bf; }
+.mad-brand-title > a:first-child { font-size: 1.16rem; }
+.mad-author { color: #b7c8e0; font-size: .73rem; margin-top: 3px; }
+.mad-primary-links { gap: 5px; }
+.mad-primary-links > li > a { padding: 10px 9px; font-size: .88rem; font-weight: 650; }
+.mad-more .mad-dropdown > summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 8px;
+  padding: 10px 9px;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.mad-more .mad-menu-panel { inset-inline-start: auto; inset-inline-end: 0; }
+.mad-primary-links > .mad-search > a,
+.mad-primary-links > .mad-teacher > a {
+  border: 1px solid #465d7c;
+  border-radius: 9px;
+  padding-inline: 12px;
+}
+.mad-search > a::before {
+  content: "";
+  display: inline-block;
+  margin-right: 7px;
+  width: .86em;
+  height: .86em;
+  background: currentColor;
+  mask: radial-gradient(circle at 38% 38%, transparent 25%, #000 29% 42%, transparent 46%) 0 0/78% 78% no-repeat,
+        linear-gradient(45deg, transparent 40%, #000 41% 58%, transparent 59%) bottom right/57% 57% no-repeat;
+}
+@media (max-width: 950px) {
+  .mad-header-inner { width: calc(100% - 32px); }
+  .mad-more .mad-dropdown > summary { position: static; justify-content: space-between; padding-inline: 10px 20px; }
+  .mad-primary-links > .mad-search > a, .mad-primary-links > .mad-teacher > a { margin-top: 3px; }
+}
+@media (max-width: 420px) {
+  .mad-brand { gap: 8px; }
+  .mad-brand .mad-brand-mark { width: 34px; height: 34px; font-size: 20px; border-radius: 8px; }
+  .mad-brand-title > a:first-child { font-size: 1.04rem; }
+  .mad-author { font-size: .65rem; max-width: 165px; }
+  .mad-mobile-menu { padding-inline: 8px; }
+}

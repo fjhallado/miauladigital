@@ -1,2 +1,4 @@
-// Worker de control de Profesor para fjhallado.github.io/miauladigital.
-window.MAD_CONTROL_API = 'https://mi-aula-digital-control-profesor.fjhallado-15b.workers.dev';
+// Los servicios del aula se comparten solo desde la web publicada.
+window.MAD_CONTROL_API = ['www.miauladigital.es', 'miauladigital.es'].includes(location.hostname)
+  ? 'https://mi-aula-digital-control-profesor.fjhallado-15b.workers.dev'
+  : '';

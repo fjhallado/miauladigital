@@ -67,31 +67,41 @@
 
  const labSection=script.dataset.seccion==='laboratorio'||path==='laboratorio.html'||path.startsWith('laboratorios/')||
   labs.some(([, ,entries])=>entries.some(([,destination])=>path===destination));
- const assignmentSection=path.startsWith('asignaturas/')||path==='tema.html'&&!!subject||
-  /^recursos\/(?:matematicas-|fisica-quimica-|tecnologia-|tic-)/.test(path);
+ const assignmentSection=!labSection&&(path.startsWith('asignaturas/')||path==='tema.html'&&!!subject||
+  /^recursos\/(?:matematicas-|fisica-quimica-|tecnologia-|tic-)/.test(path));
  const gamesSection=script.dataset.seccion==='cafeteria'||path==='cafeteria.html'||path.startsWith('juegos/');
  const header=document.createElement('header');
  header.className='mad-site-header';
  header.innerHTML=`<div class="mad-header-inner">
   <div class="mad-brand">
+   <a class="mad-brand-mark" href="${new URL('index.html',base)}" aria-hidden="true" tabindex="-1">M<span>.</span></a>
+   <div>
    <div class="mad-brand-title">${link('Mi Aula Digital','index.html')}
     <a class="mad-youtube" href="https://www.youtube.com/@mi_aula_digital" aria-label="Canal de YouTube de Mi Aula Digital"><span aria-hidden="true"></span></a>
    </div>
-   <div class="mad-author"><span>Creada por:</span><span>Francisco José Hallado Fernández</span><span>Profesor de ESO y Bachillerato</span></div>
+   <div class="mad-author"><span>Creada por Francisco José Hallado Fernández</span></div>
+   </div>
   </div>
   <button class="mad-mobile-menu" type="button" aria-controls="mad-main-navigation" aria-expanded="false">Menú <span aria-hidden="true">☰</span></button>
   <nav class="mad-main-navigation" id="mad-main-navigation" aria-label="Navegación principal">
    <ul class="mad-primary-links">
-    <li>${link('Inicio','index.html')}</li>
     ${group('Asignaturas','index.html#asignaturas',list(subjects),assignmentSection)}
-    <li>${link('Cómo funciona','index.html#funcionamiento')}</li>
-    ${group('Laboratorio','laboratorio.html',labMenu(),labSection)}
+    ${group('Laboratorios','laboratorio.html',labMenu(),labSection)}
     ${group('Cafetería','cafeteria.html',list(games),gamesSection)}
-    <li>${link('Tablón','index.html#tablon')}</li>
-    <li>${link('¿Qué es?','acerca.html')}</li>
-    <li>${link('Contacto','contacto.html')}</li>
-    <li>${link('Otros recursos','otros-recursos.html',true)}</li>
-    <li>${link('Profesor','profesor.html',true)}</li>
+    <li class="mad-menu-group mad-more">
+     <details class="mad-dropdown" name="mad-dropdown">
+      <summary>Más <span aria-hidden="true"></span></summary>
+      <div class="mad-menu-panel">${list([
+       ['Cómo funciona','index.html#funcionamiento'],
+       ['Tablón','index.html#tablon'],
+       ['¿Qué es Mi Aula Digital?','acerca.html'],
+       ['Contacto','contacto.html'],
+       ['Recursos docentes','otros-recursos.html',true]
+      ])}</div>
+     </details>
+    </li>
+    <li class="mad-search">${link('Buscar','explorar.html')}</li>
+    <li class="mad-teacher">${link('Profesor','profesor.html',true)}</li>
    </ul>
   </nav>
  </div>`;
