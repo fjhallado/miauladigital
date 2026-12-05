@@ -55,8 +55,8 @@
    `<details class="mad-lab-group" name="mad-lab-group"><summary>Laboratorio de ${name}</summary>${list([['Ver laboratorio de '+name.toLowerCase(),destination],...links])}</details>`
   ).join('');
  }
- function group(label,destination,panel,active){
-  return `<li class="mad-menu-group${active?' mad-current-section':''}">
+ function group(label,destination,panel,active,extra=''){
+  return `<li class="mad-menu-group${active?' mad-current-section':''}${extra?' '+extra:''}">
    ${link(label,destination)}
    <details class="mad-dropdown" name="mad-dropdown">
     <summary aria-label="Desplegar ${label}"><span aria-hidden="true"></span></summary>
@@ -72,30 +72,41 @@
  const gamesSection=script.dataset.seccion==='cafeteria'||path==='cafeteria.html'||path.startsWith('juegos/');
  const header=document.createElement('header');
  header.className='mad-site-header';
- header.innerHTML=`<div class="mad-header-inner">
-  <div class="mad-brand">
-   <div class="mad-brand-title">${link('Mi Aula Digital','index.html')}
-    <a class="mad-youtube" href="https://www.youtube.com/@mi_aula_digital" aria-label="Canal de YouTube de Mi Aula Digital"><span aria-hidden="true"></span></a>
-   </div>
-   <div class="mad-author"><span>Creada por:</span><span>Francisco José Hallado Fernández</span><span>Profesor de ESO y Bachillerato</span></div>
-  </div>
-  <button class="mad-mobile-menu" type="button" aria-controls="mad-main-navigation" aria-expanded="false">Menú <span aria-hidden="true">☰</span></button>
+ if(!document.querySelector('link[data-mad-fonts]')){
+  const fonts=document.createElement('link');
+  fonts.rel='stylesheet';
+  fonts.dataset.madFonts='';
+  fonts.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap';
+  document.head.append(fonts);
+ }
+ const teachers=[
+  ['Recursos para docentes','otros-recursos.html',true],
+  ['Zona del profesor','profesor.html',true]
+ ];
+ header.innerHTML=`<a class="mad-skip" href="#contenido">Saltar al contenido</a>
+ <div class="mad-header-inner">
+  <a class="mad-brand" href="${new URL('index.html',base).href}" aria-label="Mi Aula Digital, ir a la página de inicio">
+   <span class="mad-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+   <span class="mad-brand-name">Mi Aula Digital</span>
+  </a>
+  <button class="mad-mobile-menu" type="button" aria-controls="mad-main-navigation" aria-expanded="false"><span aria-hidden="true" class="mad-burger"></span>Menú</button>
   <nav class="mad-main-navigation" id="mad-main-navigation" aria-label="Navegación principal">
    <ul class="mad-primary-links">
-    <li>${link('Inicio','index.html')}</li>
     ${group('Asignaturas','index.html#asignaturas',list(subjects),assignmentSection)}
-    <li>${link('Cómo funciona','index.html#funcionamiento')}</li>
     ${group('Laboratorio','laboratorio.html',labMenu(),labSection)}
     ${group('Cafetería','cafeteria.html',list(games),gamesSection)}
+    <li>${link('Novedades','index.html#novedades')}</li>
     <li>${link('Tablón','index.html#tablon')}</li>
-    <li>${link('¿Qué es?','acerca.html')}</li>
+    <li>${link('Sobre el proyecto','acerca.html')}</li>
     <li>${link('Contacto','contacto.html')}</li>
-    <li>${link('Otros recursos','otros-recursos.html',true)}</li>
-    <li>${link('Profesor','profesor.html',true)}</li>
+    ${group('Docentes','otros-recursos.html',list(teachers),path==='otros-recursos.html'||path==='profesor.html'||path.startsWith('recursos-docentes/'),'mad-teachers')}
    </ul>
   </nav>
  </div>`;
  script.before(header);
+ const target=document.getElementById('contenido')||document.querySelector('main');
+ if(target&&!target.id)target.id='contenido';
+ if(target&&!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
 
  const mobile=header.querySelector('.mad-mobile-menu');
  function collapse(){

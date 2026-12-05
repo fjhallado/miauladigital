@@ -1,137 +1,173 @@
+/* Mi Aula Digital · cabecera común (propuesta de rediseño).
+   Se usa en todas las páginas, también en los temas y laboratorios,
+   por eso define su propia tipografía y colores. */
 .mad-site-header {
+  --mad-night: #0e1b33;
+  --mad-night-2: #172a4a;
+  --mad-line: #2c4068;
+  --mad-text: #e9f0fb;
+  --mad-soft: #b9c7de;
+  --mad-mark: #ffd84d;
   display: block;
   position: relative;
   z-index: 30;
   flex: none;
   width: 100%;
-  color: #f0f5ff;
-  background: #0b152a;
-  border-bottom: 1px solid #29426b;
-  font: 400 15px/1.4 Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--mad-text);
+  background: var(--mad-night);
+  border-bottom: 1px solid var(--mad-line);
+  font: 400 16px/1.4 "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   text-align: start;
 }
 .mad-site-header *, .mad-page-links * { box-sizing: border-box; }
+.mad-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 40;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--mad-mark);
+  color: #12203a !important;
+  font-weight: 700;
+}
+.mad-skip:focus { top: 10px; }
 .mad-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   margin: 0 auto;
-  padding: 13px 0 15px;
+  padding: 10px 0;
   width: min(1200px, calc(100% - 40px));
+  min-height: 64px;
 }
-.mad-brand { flex: none; }
-.mad-brand-title { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
 .mad-site-header a { text-decoration: none; color: inherit; }
-.mad-brand-title > a:first-child {
-  font-size: 1.32rem;
-  line-height: 1.2;
-  font-weight: 790;
+.mad-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex: none;
+  padding: 4px 6px 4px 0;
+  border-radius: 10px;
 }
-.mad-youtube {
+.mad-brand-mark {
   display: grid;
-  place-items: center;
-  border-radius: 6px;
-  width: 23px;
-  height: 16px;
-  background: #ff0033;
+  grid-template-columns: repeat(2, 13px);
+  gap: 3px;
+  transform: rotate(-8deg);
 }
-.mad-youtube span {
-  width: 0;
-  height: 0;
-  border: 4px solid transparent;
-  border-right: none;
-  border-left: 7px solid #fff;
+.mad-brand-mark i { display: block; width: 13px; height: 13px; border-radius: 3px; }
+.mad-brand-mark i:nth-child(1) { background: #5b8cff; }
+.mad-brand-mark i:nth-child(2) { background: #f29a3a; }
+.mad-brand-mark i:nth-child(3) { background: #2cc0a4; }
+.mad-brand-mark i:nth-child(4) { background: #f0609e; }
+.mad-brand-name {
+  font-family: "Bricolage Grotesque", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  white-space: nowrap;
 }
-.mad-author { display: grid; margin-top: 5px; color: #adc0da; font-size: .83rem; }
-.mad-main-navigation,
-.mad-page-links {
-  display: block;
-  color: #cad7eb;
-}
+.mad-main-navigation, .mad-page-links { display: block; color: var(--mad-soft, #b9c7de); }
 .mad-site-header ul { margin: 0; padding: 0; list-style: none; }
 .mad-primary-links {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 4px 3px;
+  gap: 2px;
 }
 .mad-primary-links > li > a {
   display: block;
   border-radius: 8px;
-  padding: 7px 6px;
-  font-size: .9rem;
+  padding: 9px 10px;
+  font-size: .95rem;
   white-space: nowrap;
+  color: var(--mad-text);
 }
 .mad-site-header a:hover,
-.mad-site-header summary:hover { color: #fff; background-color: #1b3558; }
-.mad-site-header .mad-brand-title a:first-child:hover { background: transparent; }
-.mad-site-header .mad-youtube:hover { background: #d9002b; }
+.mad-site-header summary:hover { color: #fff; background-color: var(--mad-night-2); }
 .mad-site-header a:focus-visible,
 .mad-site-header summary:focus-visible,
 .mad-site-header button:focus-visible,
-.mad-page-links a:focus-visible { outline: 2px solid #a9d9ff; outline-offset: 2px; }
+.mad-page-links a:focus-visible { outline: 3px solid var(--mad-mark, #ffd84d); outline-offset: 2px; }
 .mad-primary-links a[aria-current],
-.mad-current-section > a,
-.mad-dropdown[open] > summary { background: #234263; color: #fff; }
-.mad-primary-links a[aria-disabled="true"] { opacity: .55; }
+.mad-current-section > a { color: #fff; box-shadow: inset 0 -3px 0 var(--mad-mark); border-radius: 8px 8px 2px 2px; }
+.mad-dropdown[open] > summary { background: var(--mad-night-2); color: #fff; }
+/* La Cafetería puede estar cerrada desde la zona del profesor:
+   se muestra como «cerrada» en lugar de un enlace atenuado. */
+.mad-site-header a[aria-disabled="true"] { opacity: 1 !important; color: #8fa0bd; }
+.mad-site-header a[aria-disabled="true"]::after {
+  content: "cerrada";
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid #50638a;
+  font-size: .72rem;
+  vertical-align: 1px;
+}
 .mad-lock { font-size: .8em; }
 .mad-menu-group { position: relative; display: flex; align-items: center; }
-.mad-menu-group > a { border-radius: 8px 0 0 8px; }
+.mad-menu-group > a { border-radius: 8px 0 0 8px; padding-right: 4px !important; }
 .mad-site-header summary { cursor: pointer; list-style: none; }
 .mad-site-header summary::-webkit-details-marker { display: none; }
 .mad-dropdown > summary {
   display: grid;
   place-items: center;
-  min-width: 25px;
-  min-height: 34px;
+  min-width: 28px;
+  min-height: 40px;
   border-radius: 0 8px 8px 0;
 }
 .mad-dropdown > summary span,
 .mad-lab-group > summary::after {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
+  border-width: 0 2px 2px 0;
   transform: rotate(45deg) translateY(-2px);
 }
 .mad-dropdown[open] > summary span,
 .mad-lab-group[open] > summary::after { transform: rotate(225deg) translate(-1px,-1px); }
+.mad-teachers {
+  margin-left: 8px;
+  border: 1px solid #50638a;
+  border-radius: 10px;
+}
+.mad-teachers > a::before { content: "🔒 "; font-size: .8em; }
 .mad-menu-panel {
   position: absolute;
   inset-inline-start: 0;
-  top: calc(100% + 5px);
-  width: 18.75rem;
-  max-height: 68vh;
+  top: calc(100% + 8px);
+  width: 19rem;
+  max-height: 70vh;
   overflow-y: auto;
-  padding: 7px;
-  background: #132a49;
-  border: 1px solid #53769e;
-  border-radius: 10px;
-  box-shadow: 0 14px 26px #030a1980;
+  padding: 8px;
+  color: #12203a;
+  background: #fff;
+  border: 1px solid #d6deea;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px #0a142a40;
 }
-.mad-menu-group > a[href$="/cafeteria.html"] + .mad-dropdown .mad-menu-panel {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-}
-.mad-menu-panel a,
+.mad-teachers .mad-menu-panel,
+.mad-menu-group > a[href$="/cafeteria.html"] + .mad-dropdown .mad-menu-panel { inset-inline-start: auto; inset-inline-end: 0; }
+.mad-site-header .mad-menu-panel a,
 .mad-lab-group summary {
   display: block;
-  padding: 8px 9px;
-  border-radius: 6px;
+  padding: 10px 11px;
+  border-radius: 8px;
   white-space: normal;
-  font-size: .9rem;
+  font-size: .95rem;
+  color: #12203a;
 }
-.mad-lab-group > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 670;
-}
-.mad-lab-group > ul { margin: 0 4px 6px 10px; padding-left: 6px; border-left: 1px solid #53769e; }
+.mad-site-header .mad-menu-panel a:hover,
+.mad-site-header .mad-menu-panel summary:hover { background: #eef3fb; color: #12203a; }
+.mad-site-header .mad-menu-panel a[aria-current] { box-shadow: inset 3px 0 0 #2453c4; background: #eef3fb; }
+.mad-site-header .mad-menu-panel a[aria-disabled="true"] { color: #6a7790; }
+.mad-site-header .mad-menu-panel a[aria-disabled="true"]::after { border-color: #c3cddd; }
+.mad-lab-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; }
+.mad-lab-group > ul { margin: 0 4px 6px 12px; padding-left: 8px; border-left: 2px solid #d6deea; }
 .mad-mobile-menu { display: none; }
 .mad-page-links {
   display: flex;
@@ -140,50 +176,42 @@
   gap: 7px 16px;
   margin: 12px auto;
   width: min(1160px, calc(100% - 32px));
-  font: 650 .9rem/1.4 Inter, ui-sans-serif, system-ui, sans-serif;
+  font: 700 .95rem/1.4 "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
 }
 .mad-page-links a { color: #bce0ff; text-decoration: underline; text-underline-offset: .18em; }
 
-@media (max-width: 950px) {
+@media (max-width: 1080px) {
   .mad-header-inner { flex-wrap: wrap; gap: 10px; width: calc(100% - 28px); }
   .mad-mobile-menu {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 42px;
-    padding: 6px 10px;
-    color: #e1edff;
-    background: #182e50;
-    border: 1px solid #517097;
-    border-radius: 8px;
-    font: 670 .88rem/1.3 Inter, ui-sans-serif, system-ui, sans-serif;
+    gap: 9px;
+    min-height: 44px;
+    padding: 6px 14px;
+    color: var(--mad-text);
+    background: var(--mad-night-2);
+    border: 1px solid #50638a;
+    border-radius: 10px;
+    font: 700 .95rem/1.3 "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
     cursor: pointer;
   }
-  .mad-main-navigation { display: none; flex: 0 0 100%; }
+  .mad-burger, .mad-burger::before, .mad-burger::after {
+    display: block; width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; content: "";
+  }
+  .mad-burger::before { position: absolute; top: -6px; }
+  .mad-burger::after { position: absolute; top: 6px; }
+  .mad-main-navigation { display: none; flex: 0 0 100%; padding-bottom: 8px; }
   .mad-mobile-menu[aria-expanded="true"] + .mad-main-navigation { display: block; }
-  .mad-primary-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
-  .mad-primary-links > li > a { padding: 9px; white-space: normal; }
+  .mad-primary-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .mad-primary-links > li > a { padding: 12px; white-space: normal; }
   .mad-menu-group { display: block; }
-  .mad-primary-links > .mad-menu-group > a { padding-right: 48px; }
-  .mad-dropdown > summary {
-    position: absolute;
-    top: 0;
-    right: 0;
-    min-width: 44px;
-    min-height: 42px;
-  }
-  .mad-menu-panel {
-    position: static;
-    width: 100%;
-    max-height: none;
-    margin: 2px 0 4px;
-    box-shadow: none;
-  }
+  .mad-primary-links > .mad-menu-group > a { padding-right: 52px !important; }
+  .mad-dropdown > summary { position: absolute; top: 0; right: 0; min-width: 48px; min-height: 46px; }
+  .mad-menu-panel { position: static; width: 100%; max-height: none; margin: 2px 0 6px; box-shadow: none; }
+  .mad-teachers { margin: 8px 0 0; }
 }
-@media (max-width: 365px) {
-  .mad-brand-title > a:first-child { font-size: 1.16rem; }
-  .mad-author { font-size: .75rem; }
-}
+@media (max-width: 365px) { .mad-brand-name { font-size: 1.12rem; } }
+@media (prefers-reduced-motion: reduce) { .mad-site-header * { transition: none !important; } }
 .exam-in-progress > .mad-site-header,
 body.exam-mode:has(#examScreen:not([hidden])) > .mad-site-header,
 body[data-ficha-mode="exam"]:has(#viewExamClock:not([hidden])) > .mad-site-header {
