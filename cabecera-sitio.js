@@ -20,7 +20,8 @@
   ]],
   ['Matemáticas','laboratorios/matematicas.html',[
    ['Bingo Matemático','bingo-matematico.html'],
-   ['Carrera de Cerebros','https://classroom-impostor.onrender.com/carrera.html']
+   ['Carrera de Cerebros','https://classroom-impostor.onrender.com/carrera.html'],
+   ['Jeroglíficos matemáticos','recursos/matematicas-1eso/jeroglificos/index.html']
   ]],
   ['Química','laboratorios/quimica.html',[
    ['Tabla periódica interactiva','recursos/tabla-periodica/index.html']
@@ -67,8 +68,8 @@
 
  const labSection=script.dataset.seccion==='laboratorio'||path==='laboratorio.html'||path.startsWith('laboratorios/')||
   labs.some(([, ,entries])=>entries.some(([,destination])=>path===destination));
- const assignmentSection=path.startsWith('asignaturas/')||path==='tema.html'&&!!subject||
-  /^recursos\/(?:matematicas-|fisica-quimica-|tecnologia-|tic-)/.test(path);
+ const assignmentSection=!labSection&&(path.startsWith('asignaturas/')||path==='tema.html'&&!!subject||
+  /^recursos\/(?:matematicas-|fisica-quimica-|tecnologia-|tic-)/.test(path));
  const gamesSection=script.dataset.seccion==='cafeteria'||path==='cafeteria.html'||path.startsWith('juegos/');
  const header=document.createElement('header');
  header.className='mad-site-header';

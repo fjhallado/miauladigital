@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Francisco José Hallado Fernández">
+  <meta name="description" content="Resuelve jeroglíficos matemáticos con símbolos, secuencias, pirámides y cifras ocultas. Dieciocho retos originales con pistas y soluciones explicadas.">
+  <meta name="theme-color" content="#10172e">
+  <title>Jeroglíficos matemáticos | Mi Aula Digital</title>
+  <link rel="stylesheet" href="../../../cabecera-sitio.css?v=1.4.155">
+  <link rel="stylesheet" href="jeroglificos.css">
+  <script type="module" src="juego.js"></script>
+</head>
+<body>
+<script src="../../../cabecera-sitio.js?v=jeroglificos-1" data-seccion="laboratorio"></script>
+<main id="contenido">
+  <section class="jer-hero" aria-labelledby="main-title">
+    <div class="jer-shell">
+      <nav class="jer-route" aria-label="Ruta de navegación">
+        <a href="../../../laboratorio.html">Laboratorios</a><span aria-hidden="true">/</span>
+        <a href="../../../laboratorios/matematicas.html">Matemáticas</a>
+      </nav>
+      <div class="jer-hero-layout">
+        <div>
+          <h1 id="main-title">Jeroglíficos <span>matemáticos</span></h1>
+          <p>Descifra los símbolos, encuentra el patrón y deduce el número que falta.</p>
+          <a class="jer-link" href="#ejemplo">Ver cómo se resuelve un reto ↓</a>
+        </div>
+        <div class="jer-motif" role="img" aria-label="Triángulo más triángulo es igual a diez. Cada triángulo vale cinco.">
+          <div aria-hidden="true"><span class="jer-figure">▲</span><span>+</span><span class="jer-figure">▲</span><span>=</span><span>10</span></div>
+          <div aria-hidden="true"><span class="jer-figure">▲</span><span>=</span><span class="jer-tile">5</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="jer-shell jer-layout">
+    <section class="jer-panel" id="juego" aria-label="Juego de jeroglíficos">
+      <form id="setup">
+        <h2 tabindex="-1" id="setup-title">Elige el nivel</h2>
+        <p>Juega una ronda de seis retos. Puedes pedir una pista o ver cómo se resuelve cada uno.</p>
+        <fieldset class="jer-levels">
+          <legend class="jer-sr">Dificultad</legend>
+          <label><input type="radio" name="level" value="inicial" checked><span><strong>Inicial</strong><small>Operaciones y patrones sencillos</small></span></label>
+          <label><input type="radio" name="level" value="intermedio"><span><strong>Intermedio</strong><small>Combina pistas y operaciones</small></span></label>
+          <label><input type="radio" name="level" value="avanzado"><span><strong>Avanzado</strong><small>Deduce cifras y reglas de varios pasos</small></span></label>
+        </fieldset>
+        <button class="jer-button jer-primary" type="submit" disabled>Empezar ronda</button>
+        <noscript><p>Activa JavaScript para jugar. Puedes leer el reto de ejemplo al final de la página.</p></noscript>
+      </form>
+
+      <div id="play" hidden>
+        <div class="jer-progress">
+          <label for="round-progress" id="round-status"></label>
+          <span id="round-score"></span>
+          <progress id="round-progress" value="0" max="6"></progress>
+        </div>
+        <p id="challenge-type" class="jer-type"></p>
+        <h2 tabindex="-1" id="challenge-title"></h2>
+        <p id="challenge-rule"></p>
+        <div class="jer-clues" id="challenge-clues"></div>
+        <form id="answer-form">
+          <label id="challenge-question" for="answer"></label>
+          <div class="jer-answer-row">
+            <input id="answer" name="answer" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Tu respuesta" required>
+            <button type="submit" class="jer-button jer-primary">Comprobar</button>
+          </div>
+        </form>
+        <div class="jer-actions" id="help-actions">
+          <button type="button" class="jer-button" id="hint" aria-controls="hint-text" aria-expanded="false">Pedir pista</button>
+          <button type="button" class="jer-button" id="reveal">Ver solución</button>
+        </div>
+        <p class="jer-hint" id="hint-text" hidden></p>
+        <p class="jer-feedback" id="feedback" role="status" aria-atomic="true"></p>
+        <button type="button" class="jer-button jer-primary" id="next" hidden>Siguiente reto</button>
+      </div>
+
+      <div id="finished" hidden>
+        <h2 tabindex="-1" id="finished-title">Ronda completada</h2>
+        <p class="jer-result" id="result"></p>
+        <p id="result-details"></p>
+        <div class="jer-actions">
+          <button type="button" class="jer-button jer-primary" id="replay">Repetir nivel</button>
+          <button type="button" class="jer-button" id="change-level">Elegir otro nivel</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="jer-side" aria-labelledby="example-title">
+      <section id="ejemplo" class="jer-panel">
+        <h2 id="example-title">Un reto de ejemplo</h2>
+        <p>Dos triángulos suman 10. Dos cuadrados y un triángulo suman 17. ¿Cuánto vale un cuadrado?</p>
+        <details>
+          <summary>Ver explicación</summary>
+          <p>El triángulo vale 5. Si lo restas de 17, los dos cuadrados suman 12. Un cuadrado vale 6.</p>
+        </details>
+      </section>
+      <details class="jer-panel jer-sources">
+        <summary>Fuentes de inspiración</summary>
+        <p>Los ejercicios del juego son originales. Estas propuestas muestran otras formas de trabajar la deducción y los patrones.</p>
+        <ul>
+          <li><a href="https://nrich.maths.org/problems/whats-it-worth">Valores ocultos y totales por fila, NRICH</a></li>
+          <li><a href="https://nrich.maths.org/problems/number-pyramids">Pirámides numéricas, NRICH</a></li>
+          <li><a href="https://www.mathsisfun.com/algebra/sequences-series.html">Sucesiones, Math Is Fun</a></li>
+          <li><a href="https://mathworld.wolfram.com/Cryptarithmetic.html">Criptoaritmética, Wolfram MathWorld</a></li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</main>
+<footer class="jer-shell jer-footer">
+  <p>Mi Aula Digital · Francisco José Hallado Fernández</p>
+  <a href="../../../laboratorios/matematicas.html">Volver al Laboratorio de Matemáticas</a>
+</footer>
+</body>
+</html>
