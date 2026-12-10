@@ -56,7 +56,7 @@
 .course-form textarea, .course-form input[type="text"], .course-form input[type="password"], .course-form input[type="url"] { border: 1px solid #6388ad; border-radius: 8px; padding: .65rem; color: #ebf5ff; background: #091c32; }
 .course-form textarea { resize: vertical; min-height: 84px; }
 .course-form textarea:focus-visible { outline: 2px solid #ffd16f; outline-offset: 3px; }
-.course-form textarea[id="prompt"], .course-form textarea[id="deliverable"] { min-height: 140px; }
+.course-form textarea[id="deliverable"] { min-height: 140px; }
 .course-form .primary, .course-form .ghost { justify-self: start; }
 .course-identity { max-width: 34rem; margin: 1rem 0; padding: 1rem; border: 1px solid #476b89; border-radius: 12px; background: #0c2543; }
 .course-identity[hidden], .course-student[hidden], #start-unit[hidden], #student-cancel[hidden] { display: none; }
@@ -131,3 +131,9 @@
   .course-criterion { color: #285e8b; }
   .model-preview { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.course-field-help { color: #bcd6eb; font-size: .88rem; font-weight: 400; }
+.course-draft { margin: .85rem 0; padding: .8rem 1rem; border: 1px solid #507aa4; border-radius: 10px; }
+.course-draft summary { color: #a5ddff; font-weight: 690; cursor: pointer; }
+.course-draft pre { max-height: 18rem; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+.course-review-deliverable { margin-block: 0 1rem; }
