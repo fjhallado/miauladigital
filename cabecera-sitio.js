@@ -20,7 +20,8 @@
   ]],
   ['Matemáticas','laboratorios/matematicas.html',[
    ['Bingo Matemático','bingo-matematico.html'],
-   ['Carrera de Cerebros','https://classroom-impostor.onrender.com/carrera.html']
+   ['Carrera de Cerebros','https://classroom-impostor.onrender.com/carrera.html'],
+   ['Acertijos matemáticos','https://classroom-impostor.onrender.com/acertijos.html']
   ]],
   ['Química','laboratorios/quimica.html',[
    ['Tabla periódica interactiva','recursos/tabla-periodica/index.html']
